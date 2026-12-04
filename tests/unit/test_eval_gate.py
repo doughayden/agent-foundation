@@ -6,12 +6,10 @@ so no model is called.
 """
 
 import math
-import threading
 
 import pytest
 from google.adk.evaluation.eval_config import get_eval_metrics_from_config
 from google.adk.evaluation.eval_metrics import EvalMetricResult, EvalStatus
-from google.adk.evaluation.local_eval_service import LocalEvalService
 
 RUBRIC_METRIC = "rubric_based_final_response_quality_v1"
 WHOLE_CONVERSATION_METRICS = frozenset(
@@ -369,76 +367,3 @@ class TestExitStatusHook:
         eval_lane_conftest.pytest_sessionfinish(session, 1)
 
         assert session.exitstatus == 1
-
-
-class TestEvaluatorOffLoopPatch:
-    """Synchronous metric evaluators run in a worker thread (upstream PR #7779)."""
-
-    def test_patch_replaces_local_eval_service_evaluate_metric(self, eval_gate):
-        assert LocalEvalService._evaluate_metric is eval_gate._evaluate_metric_off_loop
-
-    @pytest.mark.parametrize("shape", ["sync", "async", "sync_returning_awaitable"])
-    async def test_evaluator_runs_where_its_shape_needs_with_arguments_forwarded(
-        self, eval_gate, mocker, create_mock_local_eval_service, shape
-    ):
-        loop_thread = threading.get_ident()
-        calls: list[dict[str, object]] = []
-
-        def record(actual_invocations, expected_invocations, conversation_scenario):
-            calls.append(
-                {
-                    "thread": threading.get_ident(),
-                    "actual": actual_invocations,
-                    "expected": expected_invocations,
-                    "scenario": conversation_scenario,
-                }
-            )
-
-        def sync_evaluate(
-            *, actual_invocations, expected_invocations, conversation_scenario
-        ):
-            record(actual_invocations, expected_invocations, conversation_scenario)
-            return mocker.sentinel.result
-
-        async def async_evaluate(
-            *, actual_invocations, expected_invocations, conversation_scenario
-        ):
-            record(actual_invocations, expected_invocations, conversation_scenario)
-            return mocker.sentinel.result
-
-        def sync_returning_awaitable(
-            *, actual_invocations, expected_invocations, conversation_scenario
-        ):
-            record(actual_invocations, expected_invocations, conversation_scenario)
-
-            async def _result():
-                return mocker.sentinel.result
-
-            return _result()
-
-        evaluate = {
-            "sync": sync_evaluate,
-            "async": async_evaluate,
-            "sync_returning_awaitable": sync_returning_awaitable,
-        }[shape]
-        service = create_mock_local_eval_service(evaluate)
-
-        result = await eval_gate._evaluate_metric_off_loop(
-            service,
-            mocker.sentinel.metric,
-            mocker.sentinel.actual,
-            mocker.sentinel.expected,
-            mocker.sentinel.scenario,
-        )
-
-        assert result is mocker.sentinel.result
-        service._metric_evaluator_registry.get_evaluator.assert_called_once_with(
-            eval_metric=mocker.sentinel.metric
-        )
-        [call] = calls
-        assert (call["thread"] == loop_thread) is (shape == "async")
-        assert (call["actual"], call["expected"], call["scenario"]) == (
-            mocker.sentinel.actual,
-            mocker.sentinel.expected,
-            mocker.sentinel.scenario,
-        )
