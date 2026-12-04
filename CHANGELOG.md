@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file. This projec
 
 From v0.21.0, [release-please](https://github.com/googleapis/release-please) generates each entry from the squash-merge commit titles on `main`, grouped under [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) headings ([Release a Version](docs/releasing.md)). Earlier entries were written by hand in Keep a Changelog format.
 
+## [1.0.1](https://github.com/doughayden/agent-foundation/compare/v1.0.0...v1.0.1) (2026-12-04)
+
+
+### Fixed
+
+* **deps:** bump google-adk to 2.15.1 ([#436](https://github.com/doughayden/agent-foundation/issues/436)) ([c3d2450](https://github.com/doughayden/agent-foundation/commit/c3d245089ec9ac2869805eedb516b21810d82f68))
+
 ## [1.0.0](https://github.com/doughayden/agent-foundation/compare/v0.23.2...v1.0.0) (2026-11-17)
 
 
