@@ -805,34 +805,6 @@ def create_mock_evaluate_eval_set(
 
 
 @pytest.fixture
-def create_mock_local_eval_service(mocker: MockerFixture) -> Callable[..., MockType]:
-    """Factory for a ``LocalEvalService`` double whose registry serves one evaluator.
-
-    Returns:
-        Function taking ``evaluate_invocations`` (the evaluator's method, sync or
-        async). The service's ``_metric_evaluator_registry.get_evaluator`` returns an
-        evaluator carrying it, so tests can assert what the registry was asked for.
-    """
-    from google.adk.evaluation.evaluator import Evaluator
-    from google.adk.evaluation.local_eval_service import LocalEvalService
-    from google.adk.evaluation.metric_evaluator_registry import (
-        MetricEvaluatorRegistry,
-    )
-
-    def _factory(evaluate_invocations: Callable[..., Any]) -> MockType:
-        registry = mocker.Mock(spec=MetricEvaluatorRegistry)
-        registry.get_evaluator.return_value = mocker.Mock(
-            spec=Evaluator, evaluate_invocations=evaluate_invocations
-        )
-        service: MockType = mocker.Mock(
-            spec=LocalEvalService, _metric_evaluator_registry=registry
-        )
-        return service
-
-    return _factory
-
-
-@pytest.fixture
 def mock_set_exit_status(mocker: MockerFixture) -> MockType:
     """Stand-in for the eval lane's ``set_exit_status`` fixture."""
     set_exit_status: MockType = mocker.Mock(spec=lambda code: None)

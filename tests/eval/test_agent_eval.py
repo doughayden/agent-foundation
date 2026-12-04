@@ -62,9 +62,7 @@ Run with ``uv run pytest tests/eval`` (real credentials and LLM cost). It lives
 under ``tests/eval/`` and exercises the live model.
 """
 
-import asyncio
 import importlib
-import inspect
 import json
 import logging
 import math
@@ -76,19 +74,19 @@ from typing import Any
 import pytest
 from dotenv import load_dotenv
 from google.adk.evaluation.agent_evaluator import AgentEvaluator
-from google.adk.evaluation.eval_case import ConversationScenario, Invocation
 from google.adk.evaluation.eval_config import EvalConfig
 from google.adk.evaluation.eval_metrics import (
-    EvalMetric,
     EvalMetricResult,
     EvalStatus,
     PrebuiltMetrics,
 )
-from google.adk.evaluation.eval_result import EvalCaseResult, EvalSetResult
+from google.adk.evaluation.eval_result import (
+    EvalCaseResult,
+    EvalSetResult,
+    MultiRunCaseSummary,
+)
 from google.adk.evaluation.eval_set import EvalSet
 from google.adk.evaluation.eval_set_results_manager import EvalSetResultsManager
-from google.adk.evaluation.evaluator import EvaluationResult
-from google.adk.evaluation.local_eval_service import LocalEvalService
 from google.adk.models import LLMRegistry
 from google.adk.models.llm_request import LlmRequest
 from google.genai import types
@@ -149,46 +147,6 @@ WHOLE_CONVERSATION_METRICS = frozenset(
 LIVENESS_PROMPT = "pls respond with a single 'ready' to confirm you're able to respond"
 LIVENESS_MAX_OUTPUT_TOKENS = 64
 LIVENESS_TIMEOUT_MS = 60_000
-
-# --- Monkey-patch: run synchronous metric evaluators off the event loop ---
-# The Gen AI evaluation service metrics (`safety_v1`, `multi_turn_*`) make a blocking
-# client call that ADK 2.14 runs on the event loop, so each call (~20 s) freezes every
-# concurrent judge call, and the judge's per-call timeout fires on responses that had
-# already arrived. This mirrors the `LocalEvalService` half of the upstream fix:
-# synchronous evaluators run through `asyncio.to_thread`, async ones are still awaited
-# on the loop. Synchronous `custom_metrics` functions still run on the loop, and only
-# pytest imports this module, so `adk eval` and the adk web eval tab stay unpatched.
-# Upstream: https://github.com/google/adk-python/pull/7779
-# TODO: Remove when google-adk is bumped to a release containing PR #7779, together
-# with the agent-evals.md notes that `adk eval` and adk web run unpatched.
-
-
-async def _evaluate_metric_off_loop(
-    self: LocalEvalService,
-    eval_metric: EvalMetric,
-    actual_invocations: list[Invocation],
-    expected_invocations: list[Invocation] | None,
-    conversation_scenario: ConversationScenario | None,
-) -> EvaluationResult:
-    evaluate = self._metric_evaluator_registry.get_evaluator(
-        eval_metric=eval_metric
-    ).evaluate_invocations
-    kwargs: dict[str, Any] = {
-        "actual_invocations": actual_invocations,
-        "expected_invocations": expected_invocations,
-        "conversation_scenario": conversation_scenario,
-    }
-    if inspect.iscoroutinefunction(evaluate):
-        awaited: EvaluationResult = await evaluate(**kwargs)
-        return awaited
-    result = await asyncio.to_thread(evaluate, **kwargs)
-    if inspect.isawaitable(result):
-        return await result
-    return result
-
-
-LocalEvalService._evaluate_metric = _evaluate_metric_off_loop  # type: ignore[method-assign]
-# --- End monkey-patch ---
 
 
 def _judge_models(config_data: dict[str, Any]) -> list[str]:
@@ -352,6 +310,7 @@ class _CapturingEvalSetResultsManager(EvalSetResultsManager):
         app_name: str,
         eval_set_id: str,
         eval_case_results: list[EvalCaseResult],
+        multi_run_case_summaries: list[MultiRunCaseSummary] | None = None,
     ) -> None:
         self.eval_case_results.extend(eval_case_results)
 
