@@ -22,7 +22,7 @@ jobs:
           sparse-checkout: |
             docs/releasing.md
             .release-please-manifest.json
-            .github/workflows/scripts/promotion-summary.sh
+            scripts/promotion-summary.sh
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - name: Report the promotion step
@@ -34,4 +34,4 @@ jobs:
           DOCS_URL: ${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}/docs/releasing.md#promote-to-production-production-mode
           DOC: docs/releasing.md
           MANIFEST: .release-please-manifest.json
-        run: bash .github/workflows/scripts/promotion-summary.sh
+        run: bash scripts/promotion-summary.sh

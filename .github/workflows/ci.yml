@@ -182,33 +182,34 @@ jobs:
   # Always-runs sentinel for branch protection
   status:
     runs-on: ubuntu-latest
-    timeout-minutes: 5  # Typical run: <1 min (status check). 5 min is generous buffer
+    timeout-minutes: 5  # Typical run: <1 min (reads job results). 5 min is generous buffer
     needs: [changes, code-quality, integration, agent-eval]
     if: always()
     steps:
-      - name: Check required status
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: scripts
+
+      - name: Report skip reason
+        if: needs.changes.result == 'success'
+        env:
+          RELEASE_PR: ${{ needs.changes.outputs.release_pr }}
+          CODE: ${{ needs.changes.outputs.code }}
         run: |
-          if [[ "${{ needs.changes.result }}" != "success" ]]; then
-            echo "❌ Changes detection failed (result: ${{ needs.changes.result }})"
-            exit 1
-          fi
-
-          if [[ "${{ needs.code-quality.result }}" != "success" ]]; then
-            echo "❌ Code quality and tests failed"
-            exit 1
-          fi
-          echo "✅ Code quality and tests passed"
-
-          if [[ "${{ needs.changes.outputs.release_pr }}" == "true" ]]; then
-            echo "⏭️ Integration and agent evals skipped - release PR (version and changelog only)"
-          elif [[ "${{ needs.changes.outputs.code }}" != "true" ]]; then
-            echo "⏭️ Integration and agent evals skipped - no relevant files changed"
-          elif [[ "${{ needs.integration.result }}" != "success" ]]; then
-            echo "❌ Integration tests failed"
-            exit 1
-          elif [[ "${{ needs.agent-eval.result }}" != "success" ]]; then
-            echo "❌ Agent eval gate failed"
-            exit 1
+          if [[ "$RELEASE_PR" == "true" ]]; then
+            reason="release PR (version and changelog only)"
+          elif [[ "$CODE" != "true" ]]; then
+            reason="no relevant files changed"
           else
-            echo "✅ Integration and agent evals passed"
+            exit 0
           fi
+          echo "::notice title=Integration and agent evals skipped::${reason}"
+          echo "⏭️ Integration and agent evals skipped - ${reason}"
+
+      - name: Require every needed job to pass or skip
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: bash scripts/check-ci-status.sh

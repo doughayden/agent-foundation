@@ -24,6 +24,7 @@ Read the matching file before working in its directory. Claude Code also loads i
 | File | Covers | Ownership |
 |---|---|---|
 | `.github/workflows/AGENTS.md` | Orchestration, path filters, stage-success gate, release automation, required checks, workflow patterns, actionlint | Template Internals |
+| `scripts/AGENTS.md` | Shell scripts shared by CI, hooks and people: writing and testing rules | Template Internals |
 | `terraform/AGENTS.md` | Pre-bootstrap, bootstrap roots, main module, Cloud Run env vars, Cloud Run probes | Template Internals (except `services.tf`/`iam.tf`/`env.tf`/`monitoring.tf` locals) |
 | `tests/AGENTS.md` | Lanes, eval gate, smoke lane, conftests, fixtures, mocks, organization | Consumer-owned; eval-gate internals marked |
 
@@ -208,7 +209,7 @@ uv lock --upgrade               # Update all
 - Single source of truth: env vars only in `docs/environment-variables.md`
 - Never name the Python version in docs (prose or examples); point to `.python-version`, use `X.Y` in snippets. Literals drift on every bump
 - Committed docs name the symbol or section, never `file:line`: line numbers drift on every edit
-- **The `docs/releasing.md` promotion block is CI input** (`promotion-summary.sh` copies it): keep one closed block with the `prod-${VERSION}` push and the `VERSION=$(git describe ...) &&` line; `test_promotion_summary.py` guards it
+- **The `docs/releasing.md` promotion block is CI input** (`promotion-summary.sh` copies it): keep one closed block with the `prod-${VERSION}` push and the `VERSION=$(git describe ...) &&` line; `test_scripts_promotion_summary.py` guards it
 - Update `docs/README.md` when adding docs
 - Keep guides digestible (<300 lines). Move details to `references/`.
 

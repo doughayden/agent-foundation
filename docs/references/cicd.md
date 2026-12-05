@@ -20,6 +20,7 @@ GitHub Actions workflow architecture, mechanics, and customization.
 - **`terraform-plan-apply.yml`** - Terraform deployment
 
 **Workflow scripts:**
+- **`scripts/check-ci-status.sh`** - `ci.yml`'s `status` gate: fails unless every needed job succeeded or was skipped; see [Workflow Scripts](#workflow-scripts)
 - **`scripts/promotion-summary.sh`** - Merge-run summary that prints the prod promotion block once a release commit is promotable (production mode); see [Workflow Scripts](#workflow-scripts)
 
 **Standalone CI Workflow:**
@@ -450,11 +451,17 @@ Practically, a release belongs on a commit whose merge deployed and smoked stage
 
 ## Workflow Scripts
 
-A workflow script lives in `.github/workflows/scripts/<name>.sh`. The workflow step sets the script's inputs as `env:` values, checks the script out (a sparse checkout of only what it reads), and runs it with `bash <path>`, so no executable bit is needed. A script starts with `set -euo pipefail` and a header comment giving its usage and inputs, and the step that runs it stays one line. Each script has unit tests in `tests/unit/` that run the real script with fake binaries (like `gh`, built by factory fixtures in `tests/unit/conftest.py`) first on `PATH`, one test per outcome, and the `shellcheck` pre-commit hook lints it, since actionlint only checks inline `run:` blocks ([Code Quality: Workflow Lint and Version Pins](code-quality.md#workflow-lint-and-version-pins)). `.github/workflows/scripts/**` is in the `changes` job's `deploy` filter, so a script change runs the pipeline it feeds.
+A workflow script lives in root `scripts/<name>.sh`, the one place CI, Git hooks and people all run it from. Writing and testing rules: `scripts/AGENTS.md`. The workflow step sets the script's inputs as `env:` values, checks the script out (a sparse checkout of only what it reads), and runs it with `bash <path>`, so no executable bit is needed. A script starts with `set -euo pipefail` and a header comment giving its usage and inputs, and the step that runs it stays one line. Each script has unit tests in `tests/unit/test_scripts_<name>.py` that run the real script, with fake binaries (like `gh`, built by factory fixtures in `tests/unit/conftest.py`) first on `PATH`, one test per outcome, and the `shellcheck` pre-commit hook lints it, since actionlint only checks inline `run:` blocks ([Code Quality: Workflow Lint and Version Pins](code-quality.md#workflow-lint-and-version-pins)). A script that feeds the deploy pipeline is listed in `ci-cd.yml`'s `changes` job `deploy` filter, so a change to it runs that pipeline.
+
+### check-ci-status.sh
+
+**Purpose:** `ci.yml`'s `status` job, the check branch protection requires. The job sparse-checks out `scripts/` and passes `toJSON(needs)` as `NEEDS`.
+
+**How it works:** prints one line per needed job and exits non-zero if any job finished with a result other than `success` or `skipped`, after reporting every job. Under GitHub Actions each failed job also gets an `::error::` annotation, so the pull request's checks page names it. Unset, empty or malformed `NEEDS` fails closed. `tests/unit/test_scripts_check_ci_status.py` runs the real script for each result and for the annotations.
 
 ### promotion-summary.sh
 
-**Purpose:** Tells the admin, in the merge run's summary, whether the commit is ready for prod promotion, and hands over the command when it is. `ci-cd.yml`'s `promotion-summary` job calls `promotion-summary.yml`, which sparse-checks out the doc, the release manifest and the script, then runs `.github/workflows/scripts/promotion-summary.sh`.
+**Purpose:** Tells the admin, in the merge run's summary, whether the commit is ready for prod promotion, and hands over the command when it is. `ci-cd.yml`'s `promotion-summary` job calls `promotion-summary.yml`, which sparse-checks out the doc, the release manifest and the script, then runs `scripts/promotion-summary.sh`.
 
 **How it works:**
 1. Treats a commit that changes `.release-please-manifest.json` as a release commit (every release-please merge bumps it), reads its version from the manifest, and checks whether the `vX.Y.Z` tag resolves to this commit
@@ -465,7 +472,7 @@ A workflow script lives in `.github/workflows/scripts/<name>.sh`. The workflow s
    - **Any other commit:** nothing to promote
    - **GitHub API error:** a warning annotation and a note naming that docs section
 
-If the doc has no single closed block that pushes the promotion tag, the tagged-release message warns and links the docs section instead of printing a block. `tests/unit/test_promotion_summary.py` runs the real script: `--extract` against the real doc and crafted ones, and each message against a fake `gh` that pipes GitHub-shaped JSON through the script's own `--jq` filters. The block also gets `bash -n`, and `zsh -n` where zsh is installed (not on the CI runner). A doc edit that breaks the block, or a script change that drops a message, fails the unit lane first.
+If the doc has no single closed block that pushes the promotion tag, the tagged-release message warns and links the docs section instead of printing a block. `tests/unit/test_scripts_promotion_summary.py` runs the real script: `--extract` against the real doc and crafted ones, and each message against a fake `gh` that pipes GitHub-shaped JSON through the script's own `--jq` filters. The block also gets `bash -n`, and `zsh -n` where zsh is installed (not on the CI runner). A doc edit that breaks the block, or a script change that drops a message, fails the unit lane first.
 
 **Permissions:** the job declares `contents: read` (sparse checkout, commit files, tag lookup). No GCP credentials.
 
@@ -482,13 +489,13 @@ If the doc has no single closed block that pushes the promotion tag, the tagged-
 2. `code-quality` - runs every pre-commit hook on all files (`uv run pre-commit run --all-files --show-diff-on-failure`, the hooks in `.pre-commit-config.yaml`), then pytest with coverage even when a hook fails. Installs Terraform from `.terraform-version` for the fmt hook and caches hook environments. Restores `.mypy_cache` on every run so mypy re-checks only what changed, and saves it only on pushes to main: pull requests read main's cache without adding entries to the repository's Actions cache quota. Runs on every push and pull request, since the hooks cover every file type. Checks out with `persist-credentials: false`, since the hooks run third-party code.
 3. `integration` - runs `pytest tests/integration`, which starts a throwaway `postgres:18` via `testcontainers` on the runner's Docker daemon (no coverage gate; the 100% gate is unit-lane-only). The `postgres:18` image matches the deployed Cloud SQL `POSTGRES_18` major. Gated on `changes.outputs.code == 'true'`, skipped on release-please pull requests.
 4. `agent-eval` - runs the deterministic agent eval (`uv run pytest tests/eval -m "deterministic"`) against Vertex AI, authenticating with the dev environment's WIF principal (no coverage gate). Gated on `changes.outputs.code == 'true'`, skipped on release-please pull requests.
-5. `status` - always-runs sentinel that aggregates results for branch protection
+5. `status` - always-runs sentinel for branch protection: passes `toJSON(needs)` to `scripts/check-ci-status.sh`, which fails unless every needed job succeeded or was skipped, and annotates each failed job on the checks page. A step before it logs why `integration` and `agent-eval` skipped (release-please pull request, or no code paths changed) and adds a notice annotation
 
 **Timeout:** 10 minutes each for the `code-quality`, `integration`, and `agent-eval` jobs (typical: 2-3 minutes)
 
 **When it runs:** Every push to main and every pull request. `code-quality` always runs; `integration` and `agent-eval` are skipped when no code paths changed and on release-please pull requests, whose diff is the version bump and generated changelog on code `main` already tested (`code-quality` still checks the changelog); the `status` sentinel always reports.
 
-**Branch protection:** Require `CI / status` (the `status` job). The sentinel requires `code-quality` to pass, and `integration` and `agent-eval` to pass or be skipped (no code paths changed, or a release-please pull request).
+**Branch protection:** Require `CI / status` (the `status` job). The sentinel requires every job it needs to pass or be skipped: `changes` and `code-quality` always run, and `integration` and `agent-eval` skip only when no code paths changed or on a release-please pull request. Unreadable job results fail the gate.
 
 ## Standalone Release Workflow
 
