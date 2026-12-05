@@ -8,7 +8,7 @@ Rules for editing `.github/workflows/`. **Template Internals:** this whole file 
 
 - **Deploy by immutable digest** (not tag) so every deploy creates a new Cloud Run revision
 - **A reusable-workflow caller job may not use `continue-on-error`** (nor `env`/`steps`/`timeout-minutes`): non-blocking behavior is an input the callee honors by exiting 0 (`judge-eval.yml` `gating`)
-- **Path filtering is two layers with opposite polarity:** trigger `paths-ignore` DENYLIST (does a run start) + `changes` job ALLOWLIST (`deploy`, `eval`: which jobs run). **Never invert the allowlist** (a denylist on the deploy decision fails open). **Every `paths-ignore` entry MUST be absent from both filters** (else the allowlist entry is unreachable). Markdown pattern is root-only `'*.md'`; **do not make it recursive** (it would swallow markdown under `src/`). `deploy` lists every reusable workflow `ci-cd.yml` calls, tag-only ones included. Rationale: `docs/references/cicd.md` ci-cd.yml (Orchestrator)
+- **Path filtering is two layers with opposite polarity:** trigger `paths-ignore` DENYLIST (does a run start) + `changes` job ALLOWLIST (`deploy`, `eval`: which jobs run). **Never invert the allowlist** (a denylist on the deploy decision fails open). **Every `paths-ignore` entry MUST be absent from both filters** (else the allowlist entry is unreachable). **Every `scripts/` file a deploy-pipeline workflow runs MUST be listed in `deploy`** (else a change to it never runs that pipeline). Markdown pattern is root-only `'*.md'`; **do not make it recursive** (it would swallow markdown under `src/`). `deploy` lists every reusable workflow `ci-cd.yml` calls, tag-only ones included. Rationale: `docs/references/cicd.md` ci-cd.yml (Orchestrator)
 - An eval-data-only merge builds nothing, so promoting it fails `require-stage-success` closed. Correct; do not relax. Release a commit whose merge deployed stage
 
 ## Require Stage Success
@@ -29,7 +29,7 @@ Standalone `release.yml` (not called by the orchestrator): release-please only, 
 
 ## Required Checks
 
-Standalone `ci.yml` (not called by the orchestrator). Branch protection requires `CI / status`, an always-run sentinel over `code-quality` (unfiltered, `persist-credentials: false` since hooks run third-party code) and the path-gated `integration` and `agent-eval` jobs. **Release-please PRs** (`release_pr`: bot author AND bot sender AND `release-please--` branch; never the branch alone, so a human push runs every check) skip `integration`, `agent-eval` and `ci-cd.yml`'s `build` (so `dev-plan`); the merge run is unchanged. Job detail: `docs/references/cicd.md` ci.yml.
+Standalone `ci.yml` (not called by the orchestrator). Branch protection requires `CI / status`, an always-run sentinel (`scripts/check-ci-status.sh` over `toJSON(needs)`: every needed job must succeed or skip) over `code-quality` (unfiltered, `persist-credentials: false` since hooks run third-party code) and the path-gated `integration` and `agent-eval` jobs. **Release-please PRs** (`release_pr`: bot author AND bot sender AND `release-please--` branch; never the branch alone, so a human push runs every check) skip `integration`, `agent-eval` and `ci-cd.yml`'s `build` (so `dev-plan`); the merge run is unchanged. Job detail: `docs/references/cicd.md` ci.yml.
 
 ## Workflow Patterns
 

@@ -79,7 +79,7 @@ jobs:
               - '.github/workflows/require-stage-success.yml'
               - '.github/workflows/smoke.yml'
               - '.github/workflows/terraform-plan-apply.yml'
-              - '.github/workflows/scripts/**'
+              - 'scripts/promotion-summary.sh'
             eval:
               - *deploy
               - 'tests/eval/**'

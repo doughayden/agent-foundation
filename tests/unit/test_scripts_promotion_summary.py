@@ -1,4 +1,4 @@
-"""Tests for ``.github/workflows/scripts/promotion-summary.sh``.
+"""Tests for ``scripts/promotion-summary.sh``.
 
 The script copies the promotion block from ``docs/releasing.md`` (the one fenced block
 that pushes the promotion tag) and writes one merge-run summary. These tests run the
@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SCRIPT = REPO_ROOT / ".github" / "workflows" / "scripts" / "promotion-summary.sh"
+SCRIPT = REPO_ROOT / "scripts" / "promotion-summary.sh"
 RELEASING_DOC = REPO_ROOT / "docs" / "releasing.md"
 SHA = "f16ea7f571f4a962f32a3bde63c41692196c8704"
 OTHER_SHA = "0a8180a0000000000000000000000000000000ff"
