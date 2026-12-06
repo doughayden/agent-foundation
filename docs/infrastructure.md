@@ -22,7 +22,7 @@ Setting up production mode or need full detail? See [Bootstrap Reference](refere
 
 Configure protection rules after bootstrap (manual setup):
 
-**Branch Protection (main):**
+**Branch Protection (main):** set these by hand, or set `protect_main_branch = true` in the dev bootstrap root to create them as a ruleset ([Protection Strategies: Opt In](references/protection-strategies.md#opt-in-bootstrap-ruleset)).
 1. Settings → Branches → Add rule for `main`
 2. Require PR with 1 approval, dismiss stale reviews
 3. Require status checks: `CI / status` and `title` (`Conventional PR`)

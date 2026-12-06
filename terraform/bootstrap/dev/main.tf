@@ -43,3 +43,59 @@ resource "github_repository_dependabot_security_updates" "repo" {
 
   depends_on = [github_repository_vulnerability_alerts.repo]
 }
+
+# Opt-in: a team with its own branch policy leaves this off and manages main by hand
+resource "github_repository_ruleset" "main" {
+  count = var.protect_main_branch ? 1 : 0
+
+  name        = "main"
+  repository  = var.repository_name
+  target      = "branch"
+  enforcement = "active"
+
+  conditions {
+    ref_name {
+      include = ["~DEFAULT_BRANCH"]
+      exclude = []
+    }
+  }
+
+  # Allow repository admins to bypass
+  bypass_actors {
+    actor_id    = 5
+    actor_type  = "RepositoryRole"
+    bypass_mode = "always"
+  }
+
+  rules {
+    deletion                = true
+    non_fast_forward        = true
+    required_signatures     = true
+    required_linear_history = true
+
+    pull_request {
+      required_approving_review_count   = 1
+      dismiss_stale_reviews_on_push     = true
+      require_code_owner_review         = true
+      require_last_push_approval        = false
+      required_review_thread_resolution = false
+      allowed_merge_methods             = ["squash"]
+    }
+
+    # integration_id 15368 is the GitHub Actions app, so only Actions can report these checks
+    required_status_checks {
+      strict_required_status_checks_policy = true
+      do_not_enforce_on_create             = false
+
+      required_check {
+        context        = "status"
+        integration_id = 15368
+      }
+
+      required_check {
+        context        = "title"
+        integration_id = 15368
+      }
+    }
+  }
+}

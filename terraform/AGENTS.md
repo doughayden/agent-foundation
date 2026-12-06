@@ -12,7 +12,7 @@ Rules for editing `terraform/`. **Template Internals:** everything here except `
 
 ## Bootstrap
 
-One root per env (`dev/`, `stage/`, `prod/`) over shared modules (`gcp/`, `github/`), GCS remote state. Stage/prod roots also grant the WIF principal cross-project Artifact Registry read for promotion (`terraform/bootstrap/{stage,prod}/main.tf`). **WIF trust = repository AND environment:** each root's `github_environments` feeds the provider's `attribute_condition`; deployment policies on `stage`/`prod`/`prod-apply` decide which refs get that claim (`docs/references/security-posture.md` Identity Layer). Base-template services/roles ONLY — **do not modify to add custom services/roles** (extend `terraform/main/services.tf` / `iam.tf`). Detail: `docs/references/bootstrap.md`.
+One root per env (`dev/`, `stage/`, `prod/`) over shared modules (`gcp/`, `github/`), GCS remote state. Stage/prod roots also grant the WIF principal cross-project Artifact Registry read for promotion (`terraform/bootstrap/{stage,prod}/main.tf`). **WIF trust = repository AND environment:** each root's `github_environments` feeds the provider's `attribute_condition`; deployment policies on `stage`/`prod`/`prod-apply` decide which refs get that claim (`docs/references/security-posture.md` Identity Layer). Base-template services/roles ONLY — **do not modify to add custom services/roles** (extend `terraform/main/services.tf` / `iam.tf`). **`github_repository_ruleset.main` (dev root) stays opt-in:** `protect_main_branch` defaults to `false` permanently (branch policy is the team's); its rules MUST match `docs/references/protection-strategies.md` What to Configure, so change both together. Detail: `docs/references/bootstrap.md`.
 
 ## Main Module
 

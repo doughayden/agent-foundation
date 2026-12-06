@@ -71,3 +71,9 @@ variable "promotion_source_artifact_registry_name" {
   nullable    = true
   default     = null
 }
+
+variable "protect_main_branch" {
+  description = "Create a ruleset that protects main (off: manage branch protection by hand)"
+  type        = bool
+  default     = false
+}

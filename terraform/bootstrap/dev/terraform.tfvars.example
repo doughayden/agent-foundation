@@ -30,3 +30,6 @@ repository_name  = "your-agent-repository"
 registry_cleanup_general_retention_days = 90   # All images expire after 90 days
 registry_cleanup_keep_count             = 20   # Keep 20 most recent
 registry_cleanup_pr_retention_days      = 30   # PR images expire after 30 days
+
+# Main branch protection: true creates the documented main ruleset; false leaves it to you
+protect_main_branch = false
