@@ -41,7 +41,7 @@ A change that removes, renames or changes the meaning of anything in this sectio
 
 **GitHub configuration:**
 - Repository and environment variables, secrets, environments and their protection rules that a consumer provides or bootstrap writes
-- The `CI / status` required check and the `<Name> / status` pattern for subproject lanes
+- The `CI / status` and `Conventional PR / title` required checks, and the `<Name> / status` pattern for subproject lanes
 - Deployment modes (`production_mode`) and the tag scheme: `vX.Y.Z` releases, `prod-vX.Y.Z` promotions
 - Inputs and outputs of the reusable workflows a consumer calls from its own jobs: `docker-build.yml`, `pull-and-promote.yml` and `resolve-image-digest.yml`
 

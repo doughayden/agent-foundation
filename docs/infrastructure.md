@@ -25,8 +25,24 @@ Configure protection rules after bootstrap (manual setup):
 **Branch Protection (main):**
 1. Settings → Branches → Add rule for `main`
 2. Require PR with 1 approval, dismiss stale reviews
-3. Require status checks: `CI / status`
+3. Require status checks: `CI / status` and `title` (`Conventional PR`)
 4. No force pushes, no deletions
+
+**Squash Title (main):**
+
+The `title` check validates the pull request title, and release-please reads the squash commit title to pick the next version and changelog entry. By default GitHub fills in the squash title from the commit when a pull request has one commit, which can differ from the checked title. Make the merge dialog default to the pull request title, and keep the default body of commit messages. First see the current values:
+
+```bash
+gh api repos/{owner}/{repo} --jq '{squash_merge_commit_title, squash_merge_commit_message}'
+```
+
+Then set them:
+
+```bash
+gh api --method PATCH repos/{owner}/{repo} -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=COMMIT_MESSAGES
+```
+
+The same setting is under **Settings → General → Pull Requests → Allow squash merging → Default commit message** ([Configuring commit squashing](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/configuring-commit-squashing-for-pull-requests), [Update a repository](https://docs.github.com/en/rest/repos/repos#update-a-repository)).
 
 **Tag Protection (production mode, automated):**
 - Bootstrap creates a ruleset that lets only repository admins create `prod-v*` promotion tags
@@ -198,7 +214,7 @@ See [Deployment Modes: Terraform Structure](references/deployment.md#terraform-s
 Dependabot keeps providers current through two `terraform` entries in `.github/dependabot.yml`, both with the same cooldown as actions and hooks. Constraints allow any release below the next major, so minor and patch releases need no constraint edit.
 
 - **`terraform/main`:** one pull request with every provider update. Its Plan Dev shows what the new version changes, and merging applies it to dev, so confirm the plan before you merge.
-- **Bootstrap roots and modules:** one pull request per provider across all of them. CI never runs bootstrap, so after merging, run `terraform init` and `terraform plan` in each bootstrap root, confirm the plan, and apply if it shows changes.
+- **Bootstrap roots and modules:** one pull request per provider across all of them. CI never runs bootstrap, so before merging, check out the pull request branch, run `terraform init` and `terraform plan` in each bootstrap root, and confirm the plan, so a bad provider bump never reaches `main`. After merging, apply any root whose plan showed changes.
 
 > [!TIP]
 > If you don't plan to re-run bootstrap after the initial setup, delete the bootstrap entry from `.github/dependabot.yml` to stop those pull requests. Upgrade the bootstrap lockfiles by hand before you next run it.

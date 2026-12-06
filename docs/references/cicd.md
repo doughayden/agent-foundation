@@ -20,11 +20,15 @@ GitHub Actions workflow architecture, mechanics, and customization.
 - **`terraform-plan-apply.yml`** - Terraform deployment
 
 **Workflow scripts:**
+- **`scripts/check-pr-title.sh`** - `conventional-pr.yml`'s `title` check and the `commit-msg` hook: fails a title that is not a Conventional Commit with an allowed type, or is misspelled; see [Workflow Scripts](#workflow-scripts)
 - **`scripts/check-ci-status.sh`** - `ci.yml`'s `status` gate: fails unless every needed job succeeded or was skipped; see [Workflow Scripts](#workflow-scripts)
 - **`scripts/promotion-summary.sh`** - Merge-run summary that prints the prod promotion block once a release commit is promotable (production mode); see [Workflow Scripts](#workflow-scripts)
 
 **Standalone CI Workflow:**
 - **`ci.yml`** - Code quality (ruff, mypy, pytest with coverage), Postgres integration lane, and deterministic agent eval gate
+
+**Standalone Title Workflow:**
+- **`conventional-pr.yml`** - Checks the pull request title as a Conventional Commit (required check `title`)
 
 **Standalone Release Workflow:**
 - **`release.yml`** - release-please: keeps the release pull request open and tags `vX.Y.Z` with a GitHub Release when it merges
@@ -459,6 +463,12 @@ A workflow script lives in root `scripts/<name>.sh`, the one place CI, Git hooks
 
 **How it works:** prints one line per needed job and exits non-zero if any job finished with a result other than `success` or `skipped`, after reporting every job. Under GitHub Actions each failed job also gets an `::error::` annotation, so the pull request's checks page names it. Unset, empty or malformed `NEEDS` fails closed. `tests/unit/test_scripts_check_ci_status.py` runs the real script for each result and for the annotations.
 
+### check-pr-title.sh
+
+**Purpose:** Keeps the squash commit title, which release-please reads for the changelog entry and version bump, a Conventional Commit. Two callers: `conventional-pr.yml` passes the pull request title in `TITLE`, and the `commit-msg` pre-commit hook passes the message file.
+
+**How it works:** checks the first line against the allowed types (all 11 Conventional Commits types; `changelog-sections` in `release-please-config.json` decides which get an entry), then runs the locked `codespell` over the title or message. For a message file it first applies git's own cleanup (cuts the verbose diff that `-v` appends, strips comments per `commit.cleanup`) and lets git-generated `fixup!`, `squash!`, `Revert "` and merge messages through; CI still rejects a `Revert "..."` title. Under GitHub Actions a failure also prints an `::error::` annotation. `tests/unit/test_scripts_check_pr_title.py` runs the real script.
+
 ### promotion-summary.sh
 
 **Purpose:** Tells the admin, in the merge run's summary, whether the commit is ready for prod promotion, and hands over the command when it is. `ci-cd.yml`'s `promotion-summary` job calls `promotion-summary.yml`, which sparse-checks out the doc, the release manifest and the script, then runs `scripts/promotion-summary.sh`.
@@ -496,6 +506,20 @@ If the doc has no single closed block that pushes the promotion tag, the tagged-
 **When it runs:** Every push to main and every pull request. `code-quality` always runs; `integration` and `agent-eval` are skipped when no code paths changed and on release-please pull requests, whose diff is the version bump and generated changelog on code `main` already tested (`code-quality` still checks the changelog); the `status` sentinel always reports.
 
 **Branch protection:** Require `CI / status` (the `status` job). The sentinel requires every job it needs to pass or be skipped: `changes` and `code-quality` always run, and `integration` and `agent-eval` skip only when no code paths changed or on a release-please pull request. Unreadable job results fail the gate.
+
+## Standalone Title Workflow
+
+### conventional-pr.yml
+
+**Purpose:** Check the pull request title, which becomes the squash commit title, with `scripts/check-pr-title.sh`.
+
+**When it runs:** on `pull_request` `opened`, `edited`, `synchronize` and `reopened`, so a title or description edit reruns only this check, not CI. A newer run on the same branch cancels the older one.
+
+**How it works:** one job, `title`: sparse-checks out `scripts/` (cone mode adds the root files uv reads), installs the pinned uv, and runs the script through `uv run --locked --only-dev`, which installs the locked dev tools (codespell) without building the project.
+
+**Branch protection:** Require `title` alongside `CI / status`. A job name must stay unique across workflows, since branch protection matches checks by name.
+
+**Permissions:** `contents: read`. No GCP credentials.
 
 ## Standalone Release Workflow
 
