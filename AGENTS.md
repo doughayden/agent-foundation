@@ -134,7 +134,7 @@ uv run pre-commit run --all-files                         # whole tree, as CI ru
 
 **Hook order:** mutators before readers: `ruff-check --fix` → `ruff-format` → mypy (`docs/development.md` Pre-commit Hooks). **NEVER set `[tool.ruff] fix = true`** — a bare `ruff check` then rewrites and exits 0, so a lint gate passes every auto-fixable rule; pass `--fix` per call site.
 
-**Pre-commit:** fix-in-place hooks in `.pre-commit-config.yaml`; CI's `code-quality` job runs the same suite (`--all-files --show-diff-on-failure`), so the merge gate cannot drift from local hooks. **Never add a separate CI step for a tool a hook already runs** — change the hook. **`terraform validate` is deliberately NOT a hook** (per-root init; CI validates). Version sources per hook (`autoupdate` is a no-op for `language: system`) and tenv: `docs/development.md` Pre-commit Hooks.
+**Pre-commit:** fix-in-place hooks in `.pre-commit-config.yaml`; CI's `quality` job runs the same suite (`--all-files --show-diff-on-failure`), so the merge gate cannot drift from local hooks. **Never add a separate CI step for a tool a hook already runs** — change the hook. **`terraform validate` is deliberately NOT a hook** (per-root init; CI validates). Version sources per hook (`autoupdate` is a no-op for `language: system`) and tenv: `docs/development.md` Pre-commit Hooks.
 
 **Terraform version:** `.terraform-version` (exact `X.Y.Z`) is the single pin for tenv and every CI `setup-terraform` step; `TestTerraformVersionPin` (`tests/unit/test_pinned_versions.py`) fails on a hard-coded `terraform_version`. **NEVER set a Terraform version literal in a workflow.** `required_version` in each root stays a range. **Add a pin-parity case there whenever a pin gains a second home.**
 

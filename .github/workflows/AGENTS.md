@@ -31,7 +31,7 @@ Standalone `release.yml` (not called by the orchestrator): release-please only, 
 
 Standalone `conventional-pr.yml`: job `title` runs `scripts/check-pr-title.sh` on the PR title, a second required check; separate from `ci.yml` so a title edit (`edited`) reruns only it. **Keep job name `title` unique across workflows** (branch protection matches checks by name).
 
-Standalone `ci.yml` (not called by the orchestrator). Branch protection requires `CI / status`, an always-run sentinel (`scripts/check-ci-status.sh` over `toJSON(needs)`: every needed job must succeed or skip) over `code-quality` (unfiltered, `persist-credentials: false` since hooks run third-party code) and the path-gated `integration` and `agent-eval` jobs. **Release-please PRs** (`release_pr`: bot author AND bot sender AND `release-please--` branch; never the branch alone, so a human push runs every check) skip `integration`, `agent-eval` and `ci-cd.yml`'s `build` (so `dev-plan`); the merge run is unchanged. Job detail: `docs/references/cicd.md` ci.yml.
+Standalone `ci.yml` (not called by the orchestrator). Branch protection requires `CI / status`, an always-run sentinel (`scripts/check-ci-status.sh` over `toJSON(needs)`: every needed job must succeed or skip) over `quality` (unfiltered, `persist-credentials: false` since hooks run third-party code) and the path-gated `integration` and `agent-eval` jobs. **Release-please PRs** (`release_pr`: bot author AND bot sender AND `release-please--` branch; never the branch alone, so a human push runs every check) skip `integration`, `agent-eval` and `ci-cd.yml`'s `build` (so `dev-plan`); the merge run is unchanged. Job detail: `docs/references/cicd.md` ci.yml.
 
 ## Workflow Patterns
 

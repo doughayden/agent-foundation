@@ -16,7 +16,8 @@ Bootstrap creates one-time CI/CD infrastructure per environment:
 4. GitHub Environment Variables - Auto-configured per environment
 5. Tag Protection - Production promotion (`prod-v*`) tag ruleset (prod bootstrap only)
 6. Dependabot Alerts and Security Updates - Repository-wide vulnerability alerts and fix pull requests for every locked dependency (dev bootstrap only, since every mode applies it)
-7. Cross-Project IAM - Artifact Registry reader for image promotion (stage/prod)
+7. Main Branch Ruleset - Opt-in `main` protection when `protect_main_branch = true` (dev bootstrap only; [Protection Strategies](protection-strategies.md#opt-in-bootstrap-ruleset))
+8. Cross-Project IAM - Artifact Registry reader for image promotion (stage/prod)
 
 **State management:** Remote state in GCS per environment project using `bootstrap/` prefix (bucket created by pre-bootstrap)
 

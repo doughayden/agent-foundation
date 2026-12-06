@@ -6,13 +6,13 @@ Branch, tag, and environment protection setup and rationale.
 
 Three protection layers ensure code quality and security:
 
-1. **Branch Protection (main)** - Manual setup, requires PR approval and status checks
+1. **Branch Protection (main)** - Manual setup, or an opt-in bootstrap ruleset (`protect_main_branch`); requires PR approval and status checks
 2. **Tag Protection (`prod-v*`)** - Automated by bootstrap (production mode), limits prod promotion to admins
 3. **Environment Protection (prod, prod-apply)** - Automated by bootstrap from `terraform.tfvars`, approval gate for production
 
 ## Branch Protection (Manual Setup Required)
 
-Main branch protection ensures code quality and prevents accidental commits to main.
+Main branch protection ensures code quality and prevents accidental commits to main. Set it up by hand as below, or, to adopt these rules unchanged, let bootstrap manage them as a ruleset ([Opt In: Bootstrap Ruleset](#opt-in-bootstrap-ruleset)).
 
 ### Prerequisites
 
@@ -27,6 +27,8 @@ Main branch protection ensures code quality and prevents accidental commits to m
 1. **Require pull request before merging:**
    - Require approvals: 1 (minimum)
    - Dismiss stale reviews when new commits are pushed: ✅
+   - Require review from Code Owners: ✅
+   - Allow only squash merges (a ruleset setting; with a classic rule, turn off merge commits and rebase merging under **Settings** → **General** → **Pull Requests**)
 
 2. **Require status checks to pass:**
    - Require branches to be up to date: ✅
@@ -38,7 +40,8 @@ Main branch protection ensures code quality and prevents accidental commits to m
    - Allow specific actors to bypass: Repository admins only
 
 4. **Other settings:**
-   - ❌ Require linear history (optional, not required)
+   - ✅ Require signed commits
+   - ✅ Require linear history
    - ❌ Allow force pushes (keep disabled)
    - ❌ Allow deletions (keep disabled)
 
@@ -51,12 +54,14 @@ Main branch protection ensures code quality and prevents accidental commits to m
    - ✅ **Require a pull request before merging**
      - Required approvals: `1`
      - ✅ Dismiss stale pull request approvals when new commits are pushed
+     - ✅ Require review from Code Owners
    - ✅ **Require status checks to pass before merging**
      - ✅ Require branches to be up to date before merging
      - Search for and select: `CI / status` and `title`
    - ✅ **Do not allow bypassing the above settings**
      - Allow specific actors to bypass: Repository admins (optional)
-   - ❌ Require linear history (optional)
+   - ✅ Require signed commits
+   - ✅ Require linear history
    - ❌ Allow force pushes (disabled)
    - ❌ Allow deletions (disabled)
 5. Click **Create** or **Save changes**
@@ -77,9 +82,26 @@ gh api repos/:owner/:repo/branches/main/protection | jq '{
 }'
 ```
 
-### Why Manual?
+### Opt In: Bootstrap Ruleset
 
-Branch protection rules are repository-wide policy decisions that vary by team workflow. Terraform would override manual adjustments on every apply.
+Teams that adopt the rules above unchanged can let bootstrap create them as a `main` ruleset instead of clicking through them. Set `protect_main_branch = true` in `terraform/bootstrap/dev/terraform.tfvars` (the dev root, which every deployment mode applies) and apply it. The ruleset targets the default branch and enforces every rule in [What to Configure](#what-to-configure), with repository admins able to bypass. The variable defaults to `false`, so bootstrap leaves branch protection alone unless you opt in.
+
+To move from a classic branch protection rule to the ruleset:
+
+1. Set `protect_main_branch = true` and apply the dev bootstrap root.
+2. Confirm the ruleset is active:
+
+   ```bash
+   gh api 'repos/{owner}/{repo}/rules/branches/main?per_page=100' --paginate --jq '.[] | .type + " (" + .ruleset_source_type + ")"'
+   ```
+
+3. Delete the classic rule: **Settings** → **Branches** → `main` → **Delete**. Rules from both apply until you do, and the stricter one wins.
+
+Once bootstrap manages the ruleset, change the rules in Terraform, not in the GitHub UI: the next apply reverts UI edits.
+
+### Why Manual by Default?
+
+Branch protection rules are repository-wide policy decisions that vary by team workflow. Terraform would override manual adjustments on every apply, so bootstrap manages them only when a team opts in.
 
 Different teams may want:
 - Different approval counts (1 vs 2)

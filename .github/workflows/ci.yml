@@ -1,3 +1,6 @@
+# `status` is CI's only required check in the main ruleset.
+# Every other job goes in its `needs`, so a new job, conditional or not, gates merges
+# without a ruleset edit. A needed job that was skipped, not failed, passes.
 name: CI
 
 on:
@@ -8,6 +11,11 @@ on:
 permissions:
   pull-requests: read
   contents: read
+
+# Supersede stale PR runs; never cancel a run on main
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   changes:
@@ -34,7 +42,7 @@ jobs:
               - '.github/workflows/ci.yml'
 
   # Unfiltered: the hooks check every file type, not only the code paths
-  code-quality:
+  quality:
     name: Code Quality and Tests
     runs-on: ubuntu-latest
     timeout-minutes: 10  # Typical run: 2-3 min (hooks + tests). 10 min prevents hanging
@@ -121,7 +129,7 @@ jobs:
           version: "0.13.6"
           enable-cache: true
           cache-dependency-glob: "uv.lock"
-          # Restore-only: same key as code-quality, which is the sole saver (avoids reserve race)
+          # Restore-only: same key as quality, which is the sole saver (avoids reserve race)
           save-cache: false
 
       - name: Set up Python
@@ -161,7 +169,7 @@ jobs:
           version: "0.13.6"
           enable-cache: true
           cache-dependency-glob: "uv.lock"
-          # Restore-only: same key as code-quality, which is the sole saver (avoids reserve race)
+          # Restore-only: same key as quality, which is the sole saver (avoids reserve race)
           save-cache: false
 
       - name: Set up Python
@@ -183,7 +191,7 @@ jobs:
   status:
     runs-on: ubuntu-latest
     timeout-minutes: 5  # Typical run: <1 min (reads job results). 5 min is generous buffer
-    needs: [changes, code-quality, integration, agent-eval]
+    needs: [changes, quality, integration, agent-eval]
     if: always()
     steps:
       - name: Checkout repository

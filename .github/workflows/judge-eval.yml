@@ -59,7 +59,7 @@ jobs:
           version: "0.13.6"
           enable-cache: true
           cache-dependency-glob: "uv.lock"
-          save-cache: false  # Restore-only: same key as ci.yml's code-quality, which runs concurrently and owns the save
+          save-cache: false  # Restore-only: same key as ci.yml's quality, which runs concurrently and owns the save
 
       - name: Set up Python
         run: uv python install
