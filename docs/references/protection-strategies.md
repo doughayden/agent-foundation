@@ -32,6 +32,7 @@ Main branch protection ensures code quality and prevents accidental commits to m
    - Require branches to be up to date: ✅
    - Status checks required:
      - `CI / status` (from `.github/workflows/ci.yml`)
+     - `title` (from `.github/workflows/conventional-pr.yml`)
 
 3. **Do not allow bypassing settings:**
    - Allow specific actors to bypass: Repository admins only
@@ -52,7 +53,7 @@ Main branch protection ensures code quality and prevents accidental commits to m
      - ✅ Dismiss stale pull request approvals when new commits are pushed
    - ✅ **Require status checks to pass before merging**
      - ✅ Require branches to be up to date before merging
-     - Search for and select: `CI / status`
+     - Search for and select: `CI / status` and `title`
    - ✅ **Do not allow bypassing the above settings**
      - Allow specific actors to bypass: Repository admins (optional)
    - ❌ Require linear history (optional)

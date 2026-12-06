@@ -10,6 +10,7 @@ import importlib.util
 import json
 import os
 from collections.abc import Callable
+from itertools import count
 from pathlib import Path
 from types import ModuleType
 from typing import TYPE_CHECKING, Any
@@ -920,5 +921,18 @@ def create_mock_gh(tmp_path: Path) -> Callable[..., Path]:
         )
         script.chmod(0o755)
         return bin_dir
+
+    return _factory
+
+
+@pytest.fixture
+def create_commit_message_file(tmp_path: Path) -> Callable[[str], Path]:
+    """Return a factory that writes the message file git passes to commit-msg."""
+    counter = count()
+
+    def _factory(message: str) -> Path:
+        path = tmp_path / f"COMMIT_EDITMSG-{next(counter)}"
+        path.write_text(message)
+        return path
 
     return _factory

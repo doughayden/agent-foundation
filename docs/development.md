@@ -66,9 +66,9 @@ Ruff's linter runs before its formatter. `ruff check --fix` can change layout (r
 
 `terraform validate` is deliberately not a hook: it needs `terraform init` per root, which is too slow for a commit. CI validates instead.
 
-**Local tooling:** the Terraform hook calls the `terraform` binary that tenv provides (a [prerequisite](getting-started.md#prerequisites)). tenv reads `.terraform-version`, the same pin CI installs, so the hook formats exactly as CI does. After the pin changes, run `tenv terraform install` to fetch the new version. pre-commit builds actionlint itself, using the Go toolchain on `PATH` if there is one and otherwise downloading one into its own cache. The `shellcheck` hook runs the `shellcheck-py` dev dependency. actionlint's own shellcheck pass over workflow `run:` scripts needs `shellcheck` on `PATH`: `uv run pre-commit run` provides it, but the git commit hook does not, so install [shellcheck](https://github.com/koalaman/shellcheck#installing) or that pass is skipped on each commit and its findings surface only in CI's `code-quality` job.
+**Local tooling:** the Terraform hook calls the `terraform` binary that tenv provides (a [prerequisite](getting-started.md#prerequisites)). tenv reads `.terraform-version`, the same pin CI installs, so the hook formats exactly as CI does. After the pin changes, run `tenv terraform install` to fetch the new version. pre-commit builds actionlint itself, using the Go toolchain on `PATH` if there is one and otherwise downloading one into its own cache. The `shellcheck` hook and actionlint's shellcheck pass over workflow `run:` scripts both use the `shellcheck-py` dev dependency: their hooks run through `uv run`, which puts it on `PATH` in the commit hook, in `uv run pre-commit run` and in CI alike. Keep `shellcheck-py` in the dev group: without a shellcheck on `PATH`, actionlint skips that pass without an error.
 
-**One-time setup** (writes `.git/hooks/pre-commit`):
+**One-time setup** (writes `.git/hooks/pre-commit` and `.git/hooks/commit-msg`; the `commit-msg` hook checks each message as a Conventional Commit, the same check CI runs on pull request titles):
 
 ```bash
 uv run pre-commit install
@@ -126,7 +126,7 @@ To go back to local storage, comment the service URIs out again and use `uv run 
 
 ### Dependencies
 
-On the schedule in `.github/dependabot.yml`, Dependabot opens a pull request with minor and patch updates to `uv.lock`, and a separate one for each major update, which also widens the upper bound in `pyproject.toml`. Security fixes skip that schedule: Dependabot opens them when an advisory is published, with all open fixes in one pull request. `google-adk` stays out of both groups, so each ADK bump, version or security, gets its own pull request. Lower bounds stay where they are; to raise one, re-run `uv add` with the full new constraint, like `uv add "pydantic>=2.14.2,<3.0.0"` ([CI/CD: Action and Hook Pinning](references/cicd.md#action-and-hook-pinning)). To add or update by hand:
+On the schedule in `.github/dependabot.yml`, Dependabot opens a pull request with minor and patch updates to `uv.lock`, and a separate one for each major update, which also widens the upper bound in `pyproject.toml`. Security fixes skip that schedule and the cooldown: Dependabot opens them when an advisory is published, with all open fixes in one pull request. They still resolve under `exclude-newer` in `pyproject.toml`, so a fix younger than that window opens only once it ages past it. Dependabot runs its own bundled uv and ignores `[tool.uv] required-version` ([dependabot-core#13199](https://github.com/dependabot/dependabot-core/issues/13199)), so once that uv leaves the range, uv refuses to run and every `uv.lock` update fails, security fixes included, until the range moves. `google-adk` stays out of both groups, so each ADK bump, version or security, gets its own pull request. Lower bounds stay where they are; to raise one, re-run `uv add` with the full new constraint, like `uv add "pydantic>=2.14.2,<3.0.0"` ([CI/CD: Action and Hook Pinning](references/cicd.md#action-and-hook-pinning)). To add or update by hand:
 
 ```bash
 # Add runtime dependency
