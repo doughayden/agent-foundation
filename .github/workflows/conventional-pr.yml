@@ -1,0 +1,41 @@
+# The squash commit takes the PR title, and release-please reads it for the version and changelog entry.
+# `title` is an independent required check (branch protection on main), so a title or description edit reruns only this.
+name: Conventional PR
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  title:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5  # Typical run: <1 min (dev tools from cache, one regex, codespell). 5 min is generous buffer
+    steps:
+      # Cone mode also checks out the root files uv reads: pyproject.toml, uv.lock, .python-version (https://git-scm.com/docs/git-sparse-checkout#_internalscone_mode_handling)
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: scripts
+
+      # Exact uv, inside [tool.uv] required-version, and known to this setup-uv's checksum table
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+        with:
+          version: "0.13.6"
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+
+      # --only-dev installs the locked codespell without building the project
+      - name: Require a Conventional Commit title, spelled right
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: uv run --locked --only-dev bash scripts/check-pr-title.sh

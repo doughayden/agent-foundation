@@ -1,3 +1,7 @@
+# uv run pre-commit install sets up both stages
+default_install_hook_types: [pre-commit, commit-msg]
+# Hooks without stages run at every stage; keep file checks off the commit message
+default_stages: [pre-commit]
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c  # frozen: v6.0.0
@@ -15,7 +19,9 @@ repos:
   - repo: https://github.com/rhysd/actionlint
     rev: 914e7df21a07ef503a81201c76d2b11c789d3fca  # frozen: v1.7.12
     hooks:
+      # uv run puts shellcheck-py on PATH; without it, actionlint silently skips `run:` blocks
       - id: actionlint
+        entry: uv run actionlint
   - repo: local
     hooks:
       # Your own uv, held inside [tool.uv] required-version; CI runs the pinned setup-uv version
@@ -25,7 +31,6 @@ repos:
         language: system
         files: ^(uv\.(lock|toml)|pyproject\.toml)$
         pass_filenames: false
-      # check --fix can change layout, so the formatter runs after it
       - id: ruff-check
         name: ruff check
         entry: uv run ruff check --fix --force-exclude
@@ -51,7 +56,7 @@ repos:
         language: system
         types: [text]
         require_serial: true
-      # Inline run: blocks get shellcheck through actionlint; this covers extracted .sh files
+      # actionlint covers inline `run:` blocks; this covers extracted .sh files
       - id: shellcheck
         name: shellcheck
         entry: uv run shellcheck
@@ -59,6 +64,12 @@ repos:
         types: [shell]
         exclude_types: [zsh]  # shellcheck rejects zsh
         require_serial: true
+      # Same check CI runs on PR titles; a single-commit PR takes its title from the commit
+      - id: commit-msg
+        name: conventional commit message
+        entry: uv run bash scripts/check-pr-title.sh
+        language: system
+        stages: [commit-msg]
       - id: terraform-fmt
         name: terraform fmt
         entry: terraform fmt
