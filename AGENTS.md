@@ -24,8 +24,8 @@ Read the matching file before working in its directory. Claude Code also loads i
 | File | Covers | Ownership |
 |---|---|---|
 | `.github/AGENTS.md` | Workflow patterns and header rule, orchestration, path filters, stage-success gate, required checks, release automation, pins, actionlint | Template Internals |
-| `docs/AGENTS.md` | Doc structure, where content lives, writing style, Markdown, alerts | Template Internals (text shared with the scaffold base) |
-| `src/AGENTS.md` | Module layout, typing, comments and docstrings, lint and coverage exclusions, monkey-patching, mypy imports, asyncpg binds | Consumer-owned (text shared with the scaffold base) |
+| `docs/AGENTS.md` | Doc structure, where content lives, writing style, Markdown, alerts | Template Internals |
+| `src/AGENTS.md` | Module layout, typing, comments and docstrings, lint and coverage exclusions, monkey-patching, mypy imports, asyncpg binds | Consumer-owned |
 | `scripts/AGENTS.md` | Shell scripts shared by CI, hooks and people: writing and testing rules | Template Internals |
 | `terraform/AGENTS.md` | Pre-bootstrap, bootstrap roots, main module, Cloud Run env vars, Cloud Run probes | Template Internals (except `services.tf`/`iam.tf`/`env.tf`/`monitoring.tf` locals) |
 | `tests/AGENTS.md` | Lanes, eval gate, smoke lane, conftests, fixtures, mocks, organization | Consumer-owned; eval-gate internals marked |
