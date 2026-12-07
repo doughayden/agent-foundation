@@ -22,7 +22,7 @@ Full surface: `docs/references/agent-evals.md`.
 
 ## Smoke lane
 
-Post-deploy only (`smoke.yml`, called from `ci-cd.yml` after each env apply), never in `ci.yml`. Single module, no conftest, real creds; authenticates by impersonating the invoker SA in-process for an OIDC ID token (no token through env). Layers, auth, and CI wiring: `docs/references/smoke-tests.md`.
+Post-deploy only (`smoke.yml`, called from `cd.yml` after each env apply), never in `ci.yml`. Single module, no conftest, real creds; authenticates by impersonating the invoker SA in-process for an OIDC ID token (no token through env). Layers, auth, and CI wiring: `docs/references/smoke-tests.md`.
 
 ## Conftests and pytest_configure()
 

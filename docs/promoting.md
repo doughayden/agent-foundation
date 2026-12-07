@@ -36,7 +36,7 @@ The release commit's merge run builds the release candidate: prod receives exact
    }
    ```
    In production mode, the release commit's merge run shows this same block in its summary, pinned to that release. The braces make the shell read the whole block before running it, so the prompt waits for your answer instead of taking the next pasted line. Any answer other than `y` creates no tag. Push one promotion tag at a time: GitHub starts no workflow when more than three tags arrive in one push. The run fails at metadata extraction unless the tag has the form `prod-vX.Y.Z` and `vX.Y.Z` marks the same commit. Only commits that contain the `prod-v*` pipeline can be promoted; for an older build, use a Cloud Run traffic split ([Roll back](#roll-back))
-3. Monitor the workflow: Actions tab → CI/CD Pipeline
+3. Monitor the workflow: Actions tab → CD
 4. **Approved reviewer:** Actions → prod-apply job → Review deployments → Approve
 5. Verify the production deployment
 

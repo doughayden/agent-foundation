@@ -87,7 +87,7 @@ Look for `exporting manifest sha256:...` (platform image) followed by `exporting
 - **Artifact Registry:** Console → Artifact Registry → Repositories → `{agent_name}-{env}` → image name; the digest list shows the index (carries the tags) and its children; click a digest → Manifest tab for the raw JSON
 - **Cloud Run service (deployed index):** Console → Cloud Run → service → Revisions tab → "Image URL" column header area shows the service-level image; YAML view shows `spec.template.spec.containers[0].image`
 - **Cloud Run revision (running platform image):** Console → Cloud Run → service → Revisions tab → select revision → Containers section → "Image" shows the digest-qualified URI Cloud Run recorded at import
-- **Build provenance:** GitHub → Actions → CI/CD Pipeline run → Build Docker Image job → "Build and Push to Artifact Registry" step log
+- **Build provenance:** GitHub → Actions → CD run → Build Docker Image job → "Build and Push to Artifact Registry" step log
 
 ## Worked example
 

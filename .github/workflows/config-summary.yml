@@ -1,4 +1,4 @@
-# Passes the production_mode flag from ci-cd.yml's config job through as an output, so
+# Passes the production_mode flag from cd.yml's config job through as an output, so
 # every job gates on one value, and writes the run's configuration and deployment plan
 # to the job summary. Deployment modes: docs/references/deployment.md
 name: Configuration Summary

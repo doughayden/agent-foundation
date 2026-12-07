@@ -161,7 +161,7 @@ gh pr create --title "feat: initial setup" --body "Initial agent deployment"
 ### 3. Monitor deployment
 
 ```bash
-gh run list --workflow=ci-cd.yml --limit 5
+gh run list --workflow=cd.yml --limit 5
 gh run view <run-id> --web   # Job summary: Cloud Run URL and resource URIs
 gh run view <run-id> --log   # Full logs
 ```

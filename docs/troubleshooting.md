@@ -105,10 +105,10 @@ See [Terraform state lock](#state-lock-timeout) in Terraform section below.
 ### Workflow not triggering
 
 **Check path filters:**
-- `ci.yml` has no path filter, so it runs on every push and pull request; `ci-cd.yml` and `deploy-docs.yml` both filter
-- Only `prod-v*` promotion tags start `ci-cd.yml`, and they run regardless of paths; a `v*` release tag alone starts nothing
+- `ci.yml` has no path filter, so it runs on every push and pull request; `cd.yml` and `deploy-docs.yml` both filter
+- Only `prod-v*` promotion tags start `cd.yml`, and they run regardless of paths; a `v*` release tag alone starts nothing
 - GitHub creates no push event for tags when more than three tags arrive in one push ([push event](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#push)), so `git push origin --tags` with several releases starts nothing; push each promotion tag on its own
-- `ci-cd.yml` filters in two layers: `paths-ignore` exclusions on the trigger prevent the CI/CD workflow from running on docs or local development changes, and the `changes` job's `deploy` and `eval` filters select which downstream jobs run when the change set passes exclusion ([CI/CD reference: Path filtering](references/cicd.md#ci-cdyml-orchestrator))
+- `cd.yml` filters in two layers: `paths-ignore` exclusions on the trigger prevent the CD workflow from running on docs or local development changes, and the `changes` job's `deploy` and `eval` filters select which downstream jobs run when the change set passes exclusion ([CI/CD reference: Path filtering](references/cicd.md#cdyml-orchestrator))
 - No run at all points at the `paths-ignore` exclusions; a run where everything after `Detect Changes` skipped points at the `changes` job filters
 
 **Verify branch protection:**

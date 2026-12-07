@@ -34,7 +34,7 @@ Read the matching file before working in its directory. Claude Code also loads i
 - **Never commit to main** (branch protection enforced); workflow: feature branch → PR → merge
 - **Never bump the version or edit released `CHANGELOG.md` entries by hand while the release App is set up:** release-please owns the version in `pyproject.toml`, `uv.lock` and `.release-please-manifest.json` and every new changelog entry; without the App, follow `docs/releasing.md` Release without the App
 - **Commit and PR titles are release input:** the squash title becomes the changelog entry and picks the bump; the required `title` check and the `commit-msg` hook (`scripts/check-pr-title.sh`) enforce Conventional Commits; type → section map in `release-please-config.json`; unmapped types (`build`, `docs`, `chore`, ...) get no entry; retitle a dependency bump that changes what ships to `fix(deps)` at merge; **breaking = changes a surface in `docs/public-contract.md` Covered** (remove, rename or change meaning): mark it `!` plus a `BREAKING CHANGE:` footer with the migration steps, under a visible type; agent code (`agent.py`, `tools.py`, `callbacks.py`, `prompt.py`, `plugins.py`, shipped eval cases) is illustrative and never breaking; an additive change to a covered surface is a `feat`; new covered surface → add it to the contract in the same PR
-- **`tests/eval/**` changes run the paid judge eval on merge**, comment edits included (`eval` filter in `ci-cd.yml`'s `changes` job): keep them out of `docs:` and sweep PRs; bundle them with the next eval change
+- **`tests/eval/**` changes run the paid judge eval on merge**, comment edits included (`eval` filter in `cd.yml`'s `changes` job): keep them out of `docs:` and sweep PRs; bundle them with the next eval change
 - **Never lose `terraform/bootstrap/pre/terraform.tfstate`** (pre-bootstrap is local state only)
 
 ## Template initialization (one-time)
@@ -92,7 +92,7 @@ Entry-point map for "I want to add X". Each row points to the file where the cha
 | Tune or activate alerts | `alert_thresholds` / `alert_notification_channels` in `terraform/main/monitoring.tf` | Dry-run by default (no channel). Conditions read native Cloud Run metrics only, each mirroring a Metrics-tab chart: `docs/observability.md` Alerting |
 | Override runtime config | `run_app_env_config` in `terraform/main/env.tf` | Cloud Run env vars per environment; merge and validation rules: `terraform/AGENTS.md` Main module |
 | Add a CI lane for a subproject | new `.github/workflows/ci-<name>.yml` (copy `ci.yml`) | Unique top-level `name:` and a unique status job name (like `status-<name>`, since checks match by job name), scoped filters, that job name in `.github/rulesets/main.json` required checks: `docs/references/cicd.md` Subproject builds |
-| Add a subproject Docker image to the deploy pipeline | new `build-<name>` job in `ci-cd.yml` calling `docker-build.yml` with `image_name`/`context`; mirror the promote/resolve calls and pass the digest to `terraform-plan-apply.yml` as a new `TF_VAR_*` | Add the context path to the `changes` job's `deploy` filter or the job never fires. `.dockerignore` is read from the context root, so add `<context>/.dockerignore` if needed. Pattern and registry constraint: `docs/references/cicd.md` Subproject builds |
+| Add a subproject Docker image to the deploy pipeline | new `build-<name>` job in `cd.yml` calling `docker-build.yml` with `image_name`/`context`; mirror the promote/resolve calls and pass the digest to `terraform-plan-apply.yml` as a new `TF_VAR_*` | Add the context path to the `changes` job's `deploy` filter or the job never fires. `.dockerignore` is read from the context root, so add `<context>/.dockerignore` if needed. Pattern and registry constraint: `docs/references/cicd.md` Subproject builds |
 
 **Template internals** (higher upstream-sync cost if customized; consumers may still modify, but expect merge complexity on future upstream syncs):
 - `terraform/bootstrap/`: bootstrap roots and shared modules
@@ -181,7 +181,7 @@ uv lock --upgrade               # Update all
 
 ## CI/CD & deployment
 
-**Deployment Modes:** Dev-only (default, `production_mode: false` in ci-cd.yml config job) deploys to dev on merge. Production mode (`production_mode: true`) deploys dev+stage on merge, prod on an admin-pushed `prod-vX.Y.Z` promotion tag (on the commit a `vX.Y.Z` release tag marks; `v*` alone deploys nothing) with approval gate. See [Infrastructure](docs/infrastructure.md).
+**Deployment Modes:** Dev-only (default, `production_mode: false` in cd.yml config job) deploys to dev on merge. Production mode (`production_mode: true`) deploys dev+stage on merge, prod on an admin-pushed `prod-vX.Y.Z` promotion tag (on the commit a `vX.Y.Z` release tag marks; `v*` alone deploys nothing) with approval gate. See [Infrastructure](docs/infrastructure.md).
 
 **Template Internals:** orchestration, the stage-success gate, release automation, required checks and workflow patterns: `.github/AGENTS.md`. Terraform bootstrap and main module: `terraform/AGENTS.md`.
 

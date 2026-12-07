@@ -62,8 +62,8 @@ cmd_prepare() {
     || die "Application Default Credentials missing or expired: gcloud auth application-default login"
 
   local running
-  running=$(gh run list --workflow ci-cd.yml --status in_progress --json headBranch --jq 'length')
-  echo "ci-cd.yml runs in progress: $running"
+  running=$(gh run list --workflow cd.yml --status in_progress --json headBranch --jq 'length')
+  echo "cd.yml runs in progress: $running"
 
   local vars
   vars=$(gh variable list --env "$ENV" --json name,value) || die "cannot read GitHub environment $ENV"

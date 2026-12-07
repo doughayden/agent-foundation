@@ -463,7 +463,7 @@ resource "google_pubsub_subscription" "example" {
 
 ### How the WIF principal identifier flows
 
-Bootstrap creates the WIF principal and exports it as a GitHub Environment Variable (`WORKLOAD_IDENTITY_POOL_PRINCIPAL_IDENTIFIER`). The CI/CD workflow passes it to Terraform as `TF_VAR_workload_identity_pool_principal_identifier`, making it available in `iam.tf` as `var.workload_identity_pool_principal_identifier`, with no hardcoding or bootstrap output look-up needed.
+Bootstrap creates the WIF principal and exports it as a GitHub Environment Variable (`WORKLOAD_IDENTITY_POOL_PRINCIPAL_IDENTIFIER`). `cd.yml` passes it to Terraform as `TF_VAR_workload_identity_pool_principal_identifier`, making it available in `iam.tf` as `var.workload_identity_pool_principal_identifier`, with no hardcoding or bootstrap output look-up needed.
 
 ### Why not re-run bootstrap instead?
 
