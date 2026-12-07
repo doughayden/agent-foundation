@@ -205,6 +205,8 @@ The deployed service serves the web interface only when `SERVE_WEB_INTERFACE` is
 - [GitHub setup](github-setup.md): the `main` ruleset, code owners and the release App
 - [Release a version](releasing.md): release pull requests and hotfixes
 - [Promote to production](promoting.md): production promotion and rollback
+- [Spec-driven changes](spec-driven-changes.md): plan, build and archive a change with OpenSpec and your AI assistant
+- [Decisions](decisions/README.md): why the project is built the way it is
 - [Observability](observability.md): traces and logs in Cloud Trace and Cloud Logging, with query examples
 
 ← [Back to Documentation](README.md)

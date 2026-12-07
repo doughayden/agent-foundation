@@ -1,0 +1,18 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  Architecture decision records (ADRs) live in docs/decisions/, indexed and formatted per docs/decisions/README.md.
+  Specs say what the system does; ADRs say why it's built that way. Changes keep both current.
+  User and developer guides live in docs/, indexed in docs/README.md.
+
+rules:
+  design:
+    - Name each architecture decision the change makes, revises or reverses, and whether it needs a new ADR or an update to an existing one in docs/decisions/
+  tasks:
+    - For each decision named in design.md, include a task that writes or updates its ADR, including its front matter status and date, and its entry in docs/decisions/README.md
+    - When a task verifies something an ADR leaves open, the same task updates that ADR with the finding and the date
+    - For each scenario in the change's specs that a machine can check, include a task that writes or updates its automated test
+    - Include a task that updates the guides in docs/ when the change alters setup, commands or behavior they describe
+    - Mark tasks the assistant can't or shouldn't run, like changes to live resources, cloud consoles or shared infrastructure, as (user-run); the user runs them and the assistant records the result in the task
+    - End each task with how it's verified; when it's done, record what was observed (output, log entry, date) in the task line

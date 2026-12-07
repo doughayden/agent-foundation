@@ -15,6 +15,7 @@ Rules for guides under `docs/`.
   - Each guide uses `← [Back to Documentation](README.md)`
   - `docs/README.md` uses `← [Back to Project](../README.md)`
   - Each reference uses `← [Back to References](README.md) | [Documentation](../README.md)`
+- ADR format and index: `docs/decisions/README.md`
 
 ## Where content lives
 
@@ -59,9 +60,3 @@ Rules for guides under `docs/`.
 
 - Use GFM alerts sparingly, only for content that needs attention when skimming: `[!NOTE]` context, `[!TIP]` optional shortcuts, `[!IMPORTANT]` must-do steps, `[!WARNING]` prohibitions, `[!CAUTION]` irreversible actions
 - `[!WARNING]` and `[!CAUTION]` state the consequence; `[!CAUTION]` is only for data loss or hard-to-reverse operations
-
-## This project
-
-- `docs/references/cicd.md` keeps the inputs and outputs of every reusable workflow `docs/public-contract.md` covers
-- **The `docs/promoting.md` promotion block is CI input** (`scripts/promotion-summary.sh` copies it): keep one closed block with the `prod-${VERSION}` push and the `VERSION=$(git describe ...) &&` line; `tests/unit/test_scripts_promotion_summary.py` guards it
-- MkDocs publishes `docs/`; `exclude_docs` in `mkdocs.yml` keeps this file off the site
