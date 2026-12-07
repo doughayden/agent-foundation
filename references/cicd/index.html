@@ -1,0 +1,3146 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://doughayden.github.io/agent-foundation/references/cicd/">
+      
+      
+        <link rel="prev" href="../deployment/">
+      
+      
+        <link rel="next" href="../bastion/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>CI/CD workflows - Agent Foundation Docs</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#cicd-workflows-reference" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Agent Foundation Docs" class="md-header__button md-logo" aria-label="Agent Foundation Docs" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2M7.5 13A2.5 2.5 0 0 0 5 15.5 2.5 2.5 0 0 0 7.5 18a2.5 2.5 0 0 0 2.5-2.5A2.5 2.5 0 0 0 7.5 13m9 0a2.5 2.5 0 0 0-2.5 2.5 2.5 2.5 0 0 0 2.5 2.5 2.5 2.5 0 0 0 2.5-2.5 2.5 2.5 0 0 0-2.5-2.5"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Agent Foundation Docs
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              CI/CD workflows
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/doughayden/agent-foundation" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/" class="md-tabs__link">
+          
+  
+  
+  Getting started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../development/" class="md-tabs__link">
+          
+  
+  
+  Guides
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../template-management/" class="md-tabs__link">
+          
+  
+  
+  Template
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Agent Foundation Docs" class="md-nav__button md-logo" aria-label="Agent Foundation Docs" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2M7.5 13A2.5 2.5 0 0 0 5 15.5 2.5 2.5 0 0 0 7.5 18a2.5 2.5 0 0 0 2.5-2.5A2.5 2.5 0 0 0 7.5 13m9 0a2.5 2.5 0 0 0-2.5 2.5 2.5 2.5 0 0 0 2.5 2.5 2.5 2.5 0 0 0 2.5-2.5 2.5 2.5 0 0 0-2.5-2.5"/></svg>
+
+    </a>
+    Agent Foundation Docs
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/doughayden/agent-foundation" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    First deployment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../environment-variables/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Environment variables
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development workflow
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../infrastructure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Infrastructure & deployment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../github-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GitHub setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../releasing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release a version
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../promoting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Promote to production
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../spec-driven-changes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Spec-driven changes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../decisions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decisions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Observability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Template
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Template
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template-management/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Syncing upstream changes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../public-contract/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Public contract
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Infrastructure
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Infrastructure
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bootstrap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bootstrap setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../protection-strategies/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Protection strategies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../manual-environment-protection/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Manual environment protection
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deployment modes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CI/CD workflows
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CI/CD workflows
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#github-variables-auto-created-by-bootstrap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GitHub variables (auto-created by bootstrap)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cdyml-orchestrator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cd.yml (orchestrator)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#workflow-flows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Workflow flows
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Workflow flows">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pr-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PR flow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#merge-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Merge flow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tag-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tag flow
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#image-tagging-strategy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Image tagging strategy
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Image tagging strategy">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tags-by-event" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tags by event
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#build-once-promote-by-digest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build once, promote by digest
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#registry-tags-stay-mutable" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Registry tags stay mutable
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#re-running-a-merge-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Re-running a merge run
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#registry-cleanup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Registry cleanup
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reusable-workflows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reusable workflows
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Reusable workflows">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#docker-buildyml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        docker-build.yml
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pull-and-promoteyml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pull-and-promote.yml
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#resolve-image-digestyml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        resolve-image-digest.yml
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#judge-evalyml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        judge-eval.yml
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#require-stage-successyml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        require-stage-success.yml
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#workflow-scripts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Workflow scripts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#standalone-workflows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Standalone workflows
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Standalone workflows">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ciyml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ci.yml
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#conventional-pryml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        conventional-pr.yml
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#releaseyml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        release.yml
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#claudeyml-and-deploy-docsyml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        claude.yml and deploy-docs.yml
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-you-see-in-a-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What you see in a run
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#authentication" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Authentication
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#action-and-hook-pinning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Action and hook pinning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#customization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Customization
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Customization">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#change-deployment-mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Change deployment mode
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#add-environment-variables" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Add environment variables
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#add-build-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Add build steps
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#subproject-builds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Subproject builds
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#modify-triggers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Modify triggers
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bastion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bastion and IAP tunnel
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cloud-sql/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cloud SQL scaling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../environment-teardown/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Environment teardown
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_3" id="__nav_5_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Security
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../security-posture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security posture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_4" id="__nav_5_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operations
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Operations
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../adk-origin-check-middleware/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADK origin check middleware
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../image-digest-resolution/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Image digest resolution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../opentelemetry-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OpenTelemetry architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_5" id="__nav_5_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing patterns
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../integration-tests/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Integration tests
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../smoke-tests/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Smoke tests
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../agent-evals/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Agent evals
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../code-quality/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code quality tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cloud-backend-options/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cloud backend options
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docker-compose-workflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker Compose
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dockerfile-strategy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Dockerfile strategy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../mkdocs-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MkDocs setup
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#github-variables-auto-created-by-bootstrap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GitHub variables (auto-created by bootstrap)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cdyml-orchestrator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        cd.yml (orchestrator)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#workflow-flows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Workflow flows
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Workflow flows">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pr-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PR flow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#merge-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Merge flow
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tag-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tag flow
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#image-tagging-strategy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Image tagging strategy
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Image tagging strategy">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tags-by-event" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tags by event
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#build-once-promote-by-digest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build once, promote by digest
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#registry-tags-stay-mutable" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Registry tags stay mutable
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#re-running-a-merge-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Re-running a merge run
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#registry-cleanup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Registry cleanup
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reusable-workflows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reusable workflows
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Reusable workflows">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#docker-buildyml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        docker-build.yml
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pull-and-promoteyml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        pull-and-promote.yml
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#resolve-image-digestyml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        resolve-image-digest.yml
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#judge-evalyml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        judge-eval.yml
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#require-stage-successyml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        require-stage-success.yml
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#workflow-scripts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Workflow scripts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#standalone-workflows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Standalone workflows
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Standalone workflows">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ciyml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ci.yml
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#conventional-pryml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        conventional-pr.yml
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#releaseyml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        release.yml
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#claudeyml-and-deploy-docsyml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        claude.yml and deploy-docs.yml
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-you-see-in-a-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What you see in a run
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#authentication" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Authentication
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#action-and-hook-pinning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Action and hook pinning
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#customization" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Customization
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Customization">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#change-deployment-mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Change deployment mode
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#add-environment-variables" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Add environment variables
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#add-build-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Add build steps
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#subproject-builds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Subproject builds
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#modify-triggers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Modify triggers
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="cicd-workflows-reference">CI/CD workflows reference</h1>
+<p>What each workflow does for a consumer: job graphs, image tagging, reusable workflow inputs and outputs, and customization. Each workflow's header comment explains its own design.</p>
+<h2 id="github-variables-auto-created-by-bootstrap">GitHub variables (auto-created by bootstrap)</h2>
+<p><strong>Dev-only mode:</strong><br />
+- Variables scoped to the <code>dev</code> environment</p>
+<p><strong>Production mode:</strong><br />
+- Variables scoped to each environment (<code>dev</code>, <code>stage</code>, <code>prod</code>, <code>prod-apply</code>)</p>
+<p>Jobs read these variables, and authenticate to GCP, only when they declare the matching <code>environment:</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Variable Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GOOGLE_CLOUD_PROJECT</code></td>
+<td>GCP project ID</td>
+</tr>
+<tr>
+<td><code>REGION</code></td>
+<td>GCP Compute region</td>
+</tr>
+<tr>
+<td><code>GOOGLE_CLOUD_LOCATION</code></td>
+<td>Vertex AI model endpoint routing</td>
+</tr>
+<tr>
+<td><code>IMAGE_NAME</code></td>
+<td>Docker image name (also agent_name)</td>
+</tr>
+<tr>
+<td><code>WORKLOAD_IDENTITY_PROVIDER</code></td>
+<td>WIF provider resource name</td>
+</tr>
+<tr>
+<td><code>ARTIFACT_REGISTRY_URI</code></td>
+<td>Registry URI</td>
+</tr>
+<tr>
+<td><code>ARTIFACT_REGISTRY_LOCATION</code></td>
+<td>Registry location</td>
+</tr>
+<tr>
+<td><code>TERRAFORM_STATE_BUCKET</code></td>
+<td>GCS bucket for main module state</td>
+</tr>
+<tr>
+<td><code>WORKLOAD_IDENTITY_POOL_PRINCIPAL_IDENTIFIER</code></td>
+<td>WIF principal identifier for main module IAM bindings</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Note:</strong> These are Variables (not Secrets) because they're resource identifiers, not credentials. Security comes from WIF IAM policies.</p>
+<h2 id="cdyml-orchestrator">cd.yml (orchestrator)</h2>
+<p>Builds, deploys and promotes. It runs on pull requests and pushes to <code>main</code> that change something deployable, and on <code>prod-v*</code> promotion tags (a <code>v*</code> release tag alone starts no run; <a href="../../promoting/#promote-a-release">Promote to production: Promote a release</a>). Its header explains the path filters and the rules that keep them working.</p>
+<p><strong>Key jobs:</strong><br />
+- <code>changes</code> - resolves the <code>deploy</code> and <code>eval</code> filters that gate <code>build</code> and <code>judge-eval</code> (branch events only)<br />
+- <code>meta</code> - derives the image tags; validates a promotion tag against its release tag<br />
+- <code>config</code> - holds <code>production_mode</code>, the deployment mode switch<br />
+- <code>build</code> - builds and pushes the image to dev (branch events only, when <code>deploy</code> matches)<br />
+- <code>resolve-digest</code> - looks up stage's digest for the tagged commit (tag events, production mode)<br />
+- <code>dev-plan</code> / <code>dev-apply</code> / <code>dev-smoke</code> - dev environment (plan on pull requests and merges; apply and smoke on merge)<br />
+- <code>judge-eval</code> - LLM-judge behavioral gate on merge (blocking in production mode, signal only in dev-only mode; when <code>eval</code> matches)<br />
+- <code>stage-promote</code> / <code>stage-plan</code> / <code>stage-apply</code> / <code>stage-smoke</code> - stage environment (merge, production mode)<br />
+- <code>promotion-summary</code> - says in the merge run's summary whether the commit is ready to promote (production mode)<br />
+- <code>require-stage-success</code> - tag-time gate: the tagged commit's merge run must have passed <code>Apply Stage</code>, <code>Smoke Stage</code> and <code>Judge Eval</code> (production mode)<br />
+- <code>prod-promote</code> / <code>prod-plan</code> / <code>prod-apply</code> / <code>prod-smoke</code> - prod environment (promotion tag, production mode; <code>prod-apply</code> waits for approval)</p>
+<p><strong>Path filtering:</strong> two layers decide what runs.</p>
+<ul>
+<li><strong>Trigger <code>paths-ignore</code>:</strong> a change only to the paths in the <code>paths-ignore</code> lists of <code>cd.yml</code>'s <code>on:</code> block starts no run at all. Each entry is a path that can't reach an image or the infrastructure, like docs and agent tooling.</li>
+<li><strong><code>changes</code> job filters:</strong> <code>deploy</code> lists everything that lands in an image or the infrastructure running it, plus every reusable workflow <code>cd.yml</code> calls except <code>judge-eval.yml</code>; <code>build</code> gates on it, and every deploy job needs <code>build</code>, so a change outside <code>deploy</code> builds and deploys nothing. <code>eval</code> is <code>deploy</code> plus <code>tests/eval/**</code> and <code>judge-eval.yml</code>; <code>judge-eval</code> gates on it, so an eval-data-only merge runs the judge gate and builds nothing.</li>
+</ul>
+<p>Never put a path in both layers: a run that never starts cannot reach the filter. A new push to a pull request cancels its in-progress run; runs on <code>main</code> never cancel each other. Tag pushes always run, since GitHub does not apply path filters to tags.</p>
+<h2 id="workflow-flows">Workflow flows</h2>
+<p>Job-level dependency graphs showing how GitHub Actions jobs chain together. For the higher-level deployment strategy view, see <a href="../deployment/#deployment-flow">Deployment modes: Deployment flow</a>.</p>
+<h3 id="pr-flow">PR flow</h3>
+<p><strong>Trigger:</strong> Push to feature branch with open PR</p>
+<p><strong>What happens (both modes):</strong><br />
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>config (parallel root: selects mode, gates via if-conditions)
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>changes, metadata-extract ─→ docker-build → dev-plan
+</span></code></pre></div></p>
+<p><strong>Result:</strong> Plan preview in PR comment, no actual deployment. A PR touching only <code>tests/eval/**</code> runs <code>changes</code>, <code>meta</code>, and <code>config</code> and skips the rest: there is no image to build and no plan to preview, and the judge gate is a merge-time job. The deterministic eval gate in <code>ci.yml</code> covers that PR.</p>
+<p>A release-please pull request (opened and updated by a bot on a <code>release-please--</code> branch) skips <code>docker-build</code> and <code>dev-plan</code> too: it only bumps the version and changelog on code <code>main</code> already built, and its merge runs the full Merge Flow.</p>
+<h3 id="merge-flow">Merge flow</h3>
+<p><strong>Dev-only mode:</strong><br />
+<div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>changes, config ─→ judge-eval
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>changes, metadata-extract ─→ docker-build → dev-plan → dev-apply → dev-smoke
+</span></code></pre></div></p>
+<p><strong>Production mode:</strong><br />
+<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>changes, config ─→ judge-eval
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>changes, metadata-extract ─→ docker-build ┬─→ dev-plan → dev-apply → dev-smoke
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>                                          │
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>config ───────────────────────────────────┴─→ stage-promote → stage-plan → stage-apply → stage-smoke
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>stage-apply, stage-smoke, judge-eval ─→ promotion-summary
+</span></code></pre></div></p>
+<p><strong>Result:</strong> Dev deployed and smoked (always), stage deployed and smoked (production mode only), and the judge eval scored on every merge that touches the agent or its eval data. <code>judge-eval</code> runs from source rather than against a revision, so it starts as soon as <code>changes</code> and <code>config</code> resolve and never waits on a deploy. It blocks the merge run in production mode and is signal only in dev-only mode. The smoke lane detail lives in <a href="../smoke-tests/">Smoke tests</a>; the eval lane's in <a href="../agent-evals/">Agent evals</a>.</p>
+<p><strong>Eval-data-only merge (both modes):</strong><br />
+<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>changes, config ─→ judge-eval
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>changes ─→ (docker-build and every deploy job skipped)
+</span></code></pre></div></p>
+<p><code>eval</code> matches and <code>deploy</code> does not, so the judge gate scores the change that altered what it asserts and nothing is rebuilt or redeployed. In production mode this merge run has no <code>Apply Stage</code> or <code>Smoke Stage</code> conclusion, so promoting that commit fails <code>require-stage-success</code> closed. That is correct, not a defect; see <a href="#require-stage-successyml">Require stage success</a>.</p>
+<h3 id="tag-flow">Tag flow</h3>
+<p><strong>Dev-only mode:</strong><br />
+<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>config, metadata-extract → (no deploy)
+</span></code></pre></div><br />
+Tags deploy nothing in dev-only mode: a <code>v*</code> release tag starts no run, and a <code>prod-v*</code> promotion tag runs only <code>meta</code> and <code>config</code> (<code>build</code> skips and <code>dev-plan</code>/<code>dev-apply</code> are branch-only). <code>meta</code> still validates the promotion tag, so a malformed one or one without its release tag on the same commit turns that run red. Dev-only mode deploys on merge to main, not on tags.</p>
+<p><strong>Production mode:</strong><br />
+<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>metadata-extract ─┐
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>                  ├─→ resolve-digest ──────┐
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>config ──┬────────┘                        │
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>         │                                 │
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>         └─→ require-stage-success ────────┤
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>                                           ↓
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>                                 prod-promote → prod-plan → prod-apply → prod-smoke
+</span></code></pre></div></p>
+<p><code>require-stage-success</code> gates the prod pipeline tag run. No eval runs at tag time; the gate reads the merge run's <code>Judge Eval</code> conclusion. See <a href="#require-stage-successyml">Require stage success</a> for details.</p>
+<p><strong>Result:</strong> Version-tagged deployment, gated on stage success plus the behavioral judge gate, and smoked after apply. Prod requires an approval in the <code>prod-apply</code> environment from the reviewers bootstrap configures.</p>
+<h2 id="image-tagging-strategy">Image tagging strategy</h2>
+<p>Tags name images for people and for the tag-time digest lookup. Every deploy consumes an immutable digest, never a tag.</p>
+<h3 id="tags-by-event">Tags by event</h3>
+<p><code>metadata-extract.yml</code> derives the tag list. <code>{sha}</code> is the full 40-character commit SHA, so no two commits share it, and it always comes first, because <code>resolve-image-digest.yml</code> and the promotion digest check read the first tag. <code>{sha7}</code> in the PR tag is the first 7 characters of the PR head commit, for readability; nothing promotes PR images.</p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Registry</th>
+<th>Tags</th>
+<th>Written by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pull request</td>
+<td>dev</td>
+<td><code>pr-{number}-{sha7}</code> (PR head commit, not the merge commit)</td>
+<td><code>build</code></td>
+</tr>
+<tr>
+<td>Merge to main</td>
+<td>dev</td>
+<td><code>{sha}</code>, <code>latest</code></td>
+<td><code>build</code></td>
+</tr>
+<tr>
+<td>Merge to main (production mode)</td>
+<td>stage</td>
+<td><code>{sha}</code>, <code>latest</code> (same digest, copied)</td>
+<td><code>stage-promote</code></td>
+</tr>
+<tr>
+<td>Promotion tag (production mode)</td>
+<td>prod</td>
+<td><code>{sha}</code>, <code>latest</code>, <code>{version}</code> (the release tag the promotion tag names, like <code>v1.0.0</code> for <code>prod-v1.0.0</code>)</td>
+<td><code>prod-promote</code></td>
+</tr>
+<tr>
+<td>Every build</td>
+<td>dev</td>
+<td><code>buildcache</code> (BuildKit layer cache, never deployed)</td>
+<td><code>build</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>latest</code> is a convenience pointer that moves on every merge (and on every release in prod). No workflow reads it. <code>buildcache</code> is overwritten on every build; <a href="../image-digest-resolution/#the-registry-cache-artifact">Image digest resolution</a> describes the artifact.</p>
+<h3 id="build-once-promote-by-digest">Build once, promote by digest</h3>
+<ol>
+<li><strong>Build (merge):</strong> <code>build</code> builds the image once, in dev, and pushes it with its tags; <code>{sha}</code> is applied at push time, before any smoke test has run against that digest</li>
+<li><strong>Promote to stage (merge, production mode):</strong> <code>stage-promote</code> copies the dev digest into the stage registry under the same tags with <code>crane cp</code>, then fails unless the target digest equals the source digest</li>
+<li><strong>Deploy:</strong> Terraform receives a digest URI (<code>registry/image@sha256:...</code>), so every Cloud Run revision pins a digest and every new digest creates a new revision; the deployed digest is the OCI index; revisions record the platform image digest inside it (<a href="../image-digest-resolution/">Image digest resolution</a>)</li>
+<li><strong>Release (promotion tag, production mode):</strong> nothing rebuilds; <code>resolve-digest</code> reads the digest behind stage <code>{sha}</code>, <code>require-stage-success</code> confirms the tagged commit's merge run passed <code>Apply Stage</code>, <code>Smoke Stage</code>, and <code>Judge Eval</code>, and <code>prod-promote</code> copies that digest into prod with the <code>{version}</code> tag added; prod then deploys the digest after the <code>prod-apply</code> approval</li>
+</ol>
+<p>Prod therefore runs a digest that stage deployed and smoked: the tag run promotes only what stage <code>{sha}</code> resolves to, <code>require-stage-success</code> ties that digest to a green stage smoke (<a href="#require-stage-successyml">Require stage success</a>), and the copy and deploy steps preserve it byte for byte.</p>
+<h3 id="registry-tags-stay-mutable">Registry tags stay mutable</h3>
+<p>The Artifact Registry repositories do not enable <a href="https://docs.cloud.google.com/artifact-registry/docs/docker/immutable-image-tags">immutable tags</a>. Deployment already consumes only immutable digests, <code>{sha}</code> is unique per commit, and <code>require-stage-success</code> proves the promoted digest is the one stage smoked, so registry-level immutability would guarantee nothing the pipeline does not already guarantee.</p>
+<p>The setting is repository-wide, so enabling it would also reject the re-push of <code>latest</code> and <code>buildcache</code> on every build. Keeping it off preserves the registry build cache and the <code>latest</code> pointer at no correctness cost. The remaining way to repoint <code>{sha}</code> is a manual push to the registry, which Artifact Registry IAM governs.</p>
+<h3 id="re-running-a-merge-run">Re-running a merge run</h3>
+<p><code>require-stage-success</code> reads the conclusions of the merge run's latest attempt, and stage <code>{sha}</code> is written only by that commit's own merge-run attempts. Any re-run is therefore safe for prod: a re-run that leaves stage on an unsmoked digest also leaves <code>Smoke Stage</code> not green, and the tag fails closed.</p>
+<ul>
+<li><strong>To re-validate the same image:</strong> use "Re-run failed jobs" on the merge run; jobs that succeeded keep their results, and the re-run jobs work on the digest already built</li>
+<li><strong>To rebuild:</strong> "Re-run all jobs" rebuilds from the same commit; with a warm <code>buildcache</code> every layer is cached and the digest is byte-identical; a cache miss produces a new digest, which moves <code>{sha}</code> in dev and stage, and that attempt's own stage smoke must pass before the commit can be released</li>
+<li><strong>To ship a different image:</strong> land a new commit; a new image belongs to a new <code>{sha}</code>; never retag a digest by hand</li>
+</ul>
+<p>Promote a release only from a commit whose merge run's latest attempt is green.</p>
+<h3 id="registry-cleanup">Registry cleanup</h3>
+<p>The cleanup policies in <code>terraform/bootstrap/module/gcp/main.tf</code> decide how long a tagged image stays available. Retention values are set per environment in each bootstrap root's <code>terraform.tfvars</code>.</p>
+<ul>
+<li><strong>Untagged images are deleted.</strong> A digest that loses its last tag, like the previous image when a rebuild moves <code>{sha}</code>, is removed.</li>
+<li><strong>Tagged images age out too.</strong> The general retention policy deletes images older than <code>registry_cleanup_general_retention_days</code>, tagged or not, unless a KEEP policy (<code>registry_cleanup_keep_count</code>, or the <code>buildcache</code> keep) protects them. Artifact Registry applies a KEEP policy over a DELETE policy when both match (<a href="https://docs.cloud.google.com/artifact-registry/docs/repositories/cleanup-policy">cleanup policies</a>).</li>
+<li><strong>PR images expire separately</strong> when <code>registry_cleanup_pr_retention_days</code> is set (dev only).</li>
+</ul>
+<p>Two consequences follow. Stage <code>{sha}</code> must still exist when you promote, or <code>resolve-digest</code> fails and the release stops before promotion; a release tag can sit unpromoted only as long as stage retention keeps its image. And re-deploying an older prod digest from the registry works only while that digest is retained, so size prod retention to your rollback window.</p>
+<h2 id="reusable-workflows">Reusable workflows</h2>
+<p><code>cd.yml</code> calls each of these as a job. Each workflow's header says what it does and why; this section keeps what a caller needs.</p>
+<p><strong>Caller constraints:</strong> a job that calls a reusable workflow may not set <code>continue-on-error</code>, <code>env</code>, <code>steps</code> or <code>timeout-minutes</code>. Non-blocking behavior therefore has to be an input the called workflow honors by exiting 0 itself; <code>judge-eval.yml</code>'s <code>gating</code> input is the instance.</p>
+<p><strong>Optional overrides:</strong> a workflow that takes an optional override resolves <code>inputs.X || vars.X</code> once in the job-level <code>env:</code> block and references <code>${{ env.X }}</code> in its steps, like <code>IMAGE_NAME: ${{ inputs.image_name || vars.IMAGE_NAME }}</code> in <code>docker-build.yml</code>.</p>
+<p><strong>Other reusable workflows:</strong> <code>config-summary.yml</code>, <code>metadata-extract.yml</code>, <code>terraform-plan-apply.yml</code>, <code>smoke.yml</code> and <code>promotion-summary.yml</code> serve the orchestrator only; read their headers and inputs in the YAML.</p>
+<h3 id="docker-buildyml">docker-build.yml</h3>
+<p>Builds the image for <code>linux/amd64</code> and pushes it with the given tags. <a href="../../public-contract/">Public contract</a> covers its inputs and outputs.</p>
+<p><strong>Inputs:</strong><br />
+- <code>environment</code> (required) - GitHub Environment whose registry receives the image<br />
+- <code>tags</code> (required) - newline-separated tag names; the first must be the commit SHA<br />
+- <code>push</code> (default <code>true</code>) - push the image; <code>false</code> builds only<br />
+- <code>image_name</code> (optional) - overrides <code>vars.IMAGE_NAME</code>, for subproject builds<br />
+- <code>context</code> (default <code>.</code>) - Docker build context path, for subproject builds</p>
+<p><strong>Outputs:</strong><br />
+- <code>image_sha</code> - the first tag<br />
+- <code>digest</code> - the image digest (<code>sha256:...</code>)<br />
+- <code>digest_uri</code> - <code>registry/image@sha256:...</code>, the value Terraform deploys</p>
+<h3 id="pull-and-promoteyml">pull-and-promote.yml</h3>
+<p>Copies an image by digest into the next environment's registry under each target tag, and fails unless the digest is unchanged. <a href="../../public-contract/">Public contract</a> covers its inputs and outputs.</p>
+<p><strong>Inputs:</strong><br />
+- <code>source_environment</code> (required) - environment to copy from (dev or stage)<br />
+- <code>target_environment</code> (required) - environment to copy to (stage or prod)<br />
+- <code>source_digest</code> (required) - digest to copy (<code>sha256:...</code>)<br />
+- <code>target_tags</code> (required) - newline-separated tags to write in the target registry<br />
+- <code>image_name</code> (optional) - overrides <code>vars.IMAGE_NAME</code> for source and target alike, since an image keeps its name across environments</p>
+<p><strong>Outputs:</strong><br />
+- <code>digest_uri</code> - the target registry's <code>registry/image@sha256:...</code></p>
+<h3 id="resolve-image-digestyml">resolve-image-digest.yml</h3>
+<p>Looks up the digest behind an environment's <code>{sha}</code> tag. <a href="../../public-contract/">Public contract</a> covers its inputs and outputs.</p>
+<p><strong>Inputs:</strong><br />
+- <code>environment</code> (required) - environment whose registry holds the image<br />
+- <code>tags</code> (required) - newline-separated tags from <code>metadata-extract.yml</code>; the first (the commit SHA) is resolved<br />
+- <code>image_name</code> (optional) - overrides <code>vars.IMAGE_NAME</code>, for subproject lookups</p>
+<p><strong>Outputs:</strong><br />
+- <code>digest</code> - the resolved digest (<code>sha256:...</code>)<br />
+- <code>image_sha</code> - the tag that was resolved<br />
+- <code>tags</code> - the input tags, passed through for promotion</p>
+<h3 id="judge-evalyml">judge-eval.yml</h3>
+<p>Runs the LLM-as-judge behavioral gate (the <code>judge</code> marker in <code>tests/eval</code>) in-process against the checked-out agent, so it needs Vertex AI credentials but no deployed revision. <code>cd.yml</code> passes <code>environment: dev</code> in both modes, and <code>gating: true</code> only in production mode. Scoring and exit codes: <a href="../agent-evals/">Agent evals</a>.</p>
+<p><strong>Swapping the eval body:</strong> change what is scored by editing <code>tests/eval/data/</code> (the eval set and <code>full_eval_config.json</code>) and, for the file paths or run counts, the constants in <code>tests/eval/test_agent_eval.py</code>. The workflow takes no eval inputs, so there is nothing to override from the caller. To replace the eval framework entirely (deepeval, ragas or another), point the <code>judge-eval</code> job at a different reusable workflow; the gate interface is the job's name and conclusion, so <code>require-stage-success</code> needs no change as long as the job is still named <code>Judge Eval</code>.</p>
+<h3 id="require-stage-successyml">require-stage-success.yml</h3>
+<p>The tag-time gate upstream of <code>prod-promote</code>: it fails unless the tagged commit's merge run on <code>main</code> concluded <code>success</code> for <code>Apply Stage</code>, <code>Smoke Stage</code> and <code>Judge Eval</code>. Anything else, <code>skipped</code> included, fails closed, before the <code>prod-apply</code> approval. A behavioral regression reds the merge run after stage has already deployed, so it blocks the prod tag rather than reverting stage. Its header explains why a green stage smoke is enough to prove the promoted digest.</p>
+<p><strong>Tagging a commit that built no image:</strong> a merge touching only <code>tests/eval/**</code> runs the judge gate and skips <code>build</code>, so its commit fails this gate: stage <code>{sha}</code> has no image to promote. Release a commit whose merge deployed and smoked stage; if the last merge before a release changed only eval data, tag the commit before it, or land a deployable change first.</p>
+<p><strong>Adding environments:</strong> an extra environment (test, perf and so on) joins the merge-run chain wherever its tier belongs, and the gate learns about it separately:</p>
+<ul>
+<li><strong>Placement:</strong> a tier below stage sits between dev and stage; it promotes the same dev-built digest, and <code>stage-promote</code> gains <code>needs:</code> on its smoke job, so stage waits for it</li>
+<li><strong>Gate:</strong> in <code>require-stage-success.yml</code>, add a <code>job_status "&lt;Job Name&gt;"</code> check for each job that must pass, next to the <code>Apply Stage</code>, <code>Smoke Stage</code> and <code>Judge Eval</code> checks, plus its <code>"no run"</code> default and its row in the summary table, so the prod tag fails closed until that environment is green</li>
+</ul>
+<h2 id="workflow-scripts">Workflow scripts</h2>
+<p>Workflow logic beyond a few lines lives in root <code>scripts/</code>, where CI, Git hooks and people all run it; each script's header gives its usage, inputs and outcomes. Writing and testing rules: <code>scripts/AGENTS.md</code>.</p>
+<ul>
+<li><code>scripts/check-ci-status.sh</code> - <code>ci.yml</code>'s <code>status</code> gate: fails unless every needed job succeeded or was skipped</li>
+<li><code>scripts/check-pr-title.sh</code> - <code>conventional-pr.yml</code>'s <code>title</code> check and the <code>commit-msg</code> hook: fails a title that is not a Conventional Commit with an allowed type, or is misspelled</li>
+<li><code>scripts/promotion-summary.sh</code> - the merge run's promotion summary (production mode); copies the promotion block from <code>docs/promoting.md</code>, its only source</li>
+</ul>
+<h2 id="standalone-workflows">Standalone workflows</h2>
+<p>These run on their own triggers; <code>cd.yml</code> does not call them.</p>
+<h3 id="ciyml">ci.yml</h3>
+<p>Runs every pre-commit hook and the unit lane with coverage (<code>quality</code>), the Postgres integration lane (<code>integration</code>) and the deterministic agent eval (<code>agent-eval</code>). <code>integration</code> and <code>agent-eval</code> run only when code paths change, and skip on release-please pull requests, whose diff is a version bump on code <code>main</code> already tested.</p>
+<p><strong>Branch protection:</strong> require <code>status</code>, an always-run sentinel that fails unless every other job succeeded or was skipped. A new job gates merges once it is in the sentinel's <code>needs</code>, with no ruleset edit.</p>
+<h3 id="conventional-pryml">conventional-pr.yml</h3>
+<p>Checks the pull request title, which becomes the squash commit title and release-please's changelog entry, with <code>scripts/check-pr-title.sh</code>. A title edit reruns only this check, not CI.</p>
+<p><strong>Branch protection:</strong> require <code>title</code> alongside <code>status</code>. Branch protection matches checks by job name, so keep both names unique across workflows.</p>
+<h3 id="releaseyml">release.yml</h3>
+<p>Runs release-please with a GitHub App token, and skips until the App is set up. App setup: <a href="../../github-setup/#set-up-the-release-app">GitHub setup</a>. Release steps and the changelog mapping: <a href="../../releasing/">Release a version</a>.</p>
+<h3 id="claudeyml-and-deploy-docsyml">claude.yml and deploy-docs.yml</h3>
+<p><code>claude.yml</code> runs the Claude pull request review and answers <code>@claude</code> requests (<a href="../claude-pr-review/">Claude PR review</a>). <code>deploy-docs.yml</code> publishes this documentation site on merges that change it.</p>
+<h2 id="what-you-see-in-a-run">What you see in a run</h2>
+<ul>
+<li><strong>Job summaries:</strong> each run's summary page shows the deployment mode and plan (<code>config</code>), the event, commit and image tags (<code>meta</code>), the build digest, each Terraform plan or apply with its deployed resources and a collapsible plan, smoke and judge results, and in production mode the promotion summary: for a tagged release commit, the version and the promotion block to paste; for a release commit not tagged yet, a warning naming <a href="../../promoting/#promote-a-release">Promote to production: Promote a release</a></li>
+<li><strong>Pull request comments:</strong> each Terraform plan on a pull request posts a comment with the plan summary, init and validation results, and the full plan in collapsible sections</li>
+</ul>
+<h2 id="authentication">Authentication</h2>
+<p><strong>Workload Identity Federation (WIF):</strong><br />
+- Keyless authentication (no service account keys)<br />
+- GitHub Actions requests OIDC token<br />
+- GCP validates against WIF provider<br />
+- Grants temporary credentials only to jobs from this repository that run under the environment's GitHub Environments</p>
+<p><strong>IAM roles:</strong> See <code>terraform/bootstrap/module/gcp/main.tf</code> for complete role list.</p>
+<p><strong>Security:</strong><br />
+- Attribute condition on repository ID and GitHub Environment, so a job needs a matching <code>environment:</code> to authenticate (<a href="../security-posture/">Security posture</a> Identity Layer)<br />
+- Minimal permissions (only required roles)<br />
+- Environment isolation (production mode, separate projects)<br />
+- Cross-project IAM is registry-scoped (not project-level)</p>
+<h2 id="action-and-hook-pinning">Action and hook pinning</h2>
+<p>Every external action in <code>.github/workflows/</code> is pinned to a full 40-character commit SHA, with the release it resolves to in a trailing comment:</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@&lt;40-char-sha&gt;</span><span class="w">  </span><span class="c1"># vX.Y.Z</span>
+</span></code></pre></div>
+<p>Remote pre-commit hooks follow the same rule. Each <code>rev</code> in <code>.pre-commit-config.yaml</code> is a commit SHA with a <code># frozen:</code> comment, the format <code>pre-commit autoupdate --freeze</code> writes, and CI runs these hooks too:</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">repo</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://github.com/&lt;owner&gt;/&lt;repo&gt;</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span><span class="nt">rev</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;40-char-sha&gt;</span><span class="w">  </span><span class="c1"># frozen: vX.Y.Z</span>
+</span></code></pre></div>
+<p><strong>Why pin by SHA:</strong> a tag like <code>@v6</code> is mutable. Its owner, or anyone who compromises the owner's account, can repoint it, and these workflows hold <code>id-token: write</code> and federate to GCP, so an action running in them can mint cloud credentials. A SHA pin also stops a new release from changing what CI runs with no diff in this repository. GitHub's <a href="https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#using-third-party-actions">security hardening guide</a> recommends SHA pinning for this reason.</p>
+<p><strong>Scope:</strong> every action from another repository, <code>actions/*</code> and <code>google-github-actions/*</code> included. Local reusable-workflow calls (<code>uses: ./.github/workflows/*.yml</code>) stay unpinned because they resolve to the caller's own commit.</p>
+<p><strong>Updates:</strong> Dependabot (<code>.github/dependabot.yml</code>) opens PRs on each entry's schedule, one grouped PR per entry unless noted, through four ecosystems: <code>github-actions</code> bumps each action SHA and its version comment together, and <code>pre-commit</code> reads each hook's <code># frozen:</code> comment to pick the next release tag, then rewrites the SHA and the comment. <code>uv</code> bumps Python packages in <code>uv.lock</code> (minor and patch updates in one grouped PR, each major in its own, widening the upper bound in <code>pyproject.toml</code>, and open security fixes in one PR outside the schedule, with <code>google-adk</code> excluded from both groups so each ADK bump gets its own PR), and <code>terraform</code> bumps provider versions in <code>terraform/main</code> and, through a separate entry, the bootstrap roots (<a href="../../infrastructure/#upgrading-provider-lockfiles">Infrastructure: Upgrading provider lockfiles</a>). All four use the same cooldown, the <code>exclude-newer</code> window in <code>pyproject.toml</code> plus one day, so actions, hooks and Python packages wait out the same release age before adoption (Dependabot counts whole days, so the same number could admit a release up to a day younger). Dependabot does not touch a <code>with:</code> input, so a <code>setup-uv</code> step's <code>version:</code> input stays put, held to <code>[tool.uv] required-version</code>.</p>
+<p><strong>Adding an action or hook:</strong> resolve the release tag to its commit and pin that, never a branch or a floating major tag. For a hook, <code>uv run pre-commit autoupdate --freeze --repo &lt;url&gt;</code> resolves and writes both. For an action, or to check a hook by hand, dereference an annotated tag object to its commit:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>gh<span class="w"> </span>api<span class="w"> </span>repos/&lt;owner&gt;/&lt;repo&gt;/git/ref/tags/&lt;tag&gt;<span class="w"> </span>--jq<span class="w"> </span><span class="s1">'.object.type + " " + .object.sha'</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="c1"># If the type is "tag", resolve the tag object to its commit</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>gh<span class="w"> </span>api<span class="w"> </span>repos/&lt;owner&gt;/&lt;repo&gt;/git/tags/&lt;sha&gt;<span class="w"> </span>--jq<span class="w"> </span><span class="s1">'.object.sha'</span>
+</span></code></pre></div>
+<h2 id="customization">Customization</h2>
+<h3 id="change-deployment-mode">Change deployment mode</h3>
+<p>Edit <code>production_mode</code> in <code>.github/workflows/cd.yml</code>:</p>
+<div class="language-yaml highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="nt">jobs</span><span class="p">:</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">  </span><span class="nt">config</span><span class="p">:</span>
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">    </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./.github/workflows/config-summary.yml</span>
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">    </span><span class="nt">with</span><span class="p">:</span>
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">      </span><span class="nt">production_mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span><span class="w">  </span><span class="c1"># or false for dev-only</span>
+</span></code></pre></div>
+<p>See <a href="../deployment/">Deployment modes</a> for complete instructions.</p>
+<h3 id="add-environment-variables">Add environment variables</h3>
+<p><strong>Runtime config</strong> (LOG_LEVEL, SERVE_WEB_INTERFACE, etc.):<br />
+1. Edit the environment's entry in <code>terraform/main/env.tf</code><br />
+2. Create PR<br />
+3. Merge PR → deploys via CI/CD (prod: on promotion)</p>
+<p><strong>Infrastructure config</strong> (CORS origins, etc.):<br />
+1. Edit <code>terraform/main/main.tf</code><br />
+2. Create PR<br />
+3. Merge PR → deploys via CI/CD</p>
+<p>See <a href="../deployment/">Deployment modes</a> for runtime vs infrastructure distinction.</p>
+<h3 id="add-build-steps">Add build steps</h3>
+<p>Edit <code>.github/workflows/cd.yml</code> or reusable workflows:<br />
+- Code quality checks → Edit <code>ci.yml</code><br />
+- Integration tests → Add job after <code>docker-build</code> in <code>cd.yml</code><br />
+- Custom notifications → Add to orchestrator</p>
+<h3 id="subproject-builds">Subproject builds</h3>
+<p>The reusable workflows (<code>docker-build.yml</code>, <code>pull-and-promote.yml</code>, <code>resolve-image-digest.yml</code>) accept optional <code>image_name</code> and (for <code>docker-build.yml</code>) <code>context</code> overrides. This lets a single <code>cd.yml</code> orchestrate multiple images, like a primary app plus a sidecar/relay subproject under <code>relay/</code>.</p>
+<p><strong>Pattern:</strong> add a parallel <code>build-&lt;name&gt;</code> job per subproject in <code>cd.yml</code>, calling <code>docker-build.yml</code> with the subproject's <code>image_name</code> and <code>context</code>. Mirror with parallel promote/resolve jobs (same <code>image_name</code> override) and pass each resulting <code>digest_uri</code> through to <code>terraform-plan-apply.yml</code> as a new <code>TF_VAR_*</code> input.</p>
+<p><strong>Path filters:</strong> add the subproject's context path to the <code>changes</code> job's <code>deploy</code> filter and gate the new job on <code>needs.changes.outputs.deploy == 'true'</code> like <code>build</code>, or give the subproject its own filter output if it should build independently of the main app. Nothing to add at the trigger, which ignores documentation rather than allowlisting code, but confirm the new path is not swallowed by an existing <code>paths-ignore</code> entry.</p>
+<p><strong>Sub-context <code>.dockerignore</code> gotcha:</strong> Docker reads <code>.dockerignore</code> from the <em>context root</em>, not the repo root. When <code>context: relay</code>, the build sees <code>relay/.dockerignore</code> (if it exists) and ignores the project-root <code>.dockerignore</code>. Add a <code>&lt;context&gt;/.dockerignore</code> per subproject if you need exclusions.</p>
+<p><strong>CI lane per subproject:</strong> for code-quality coverage of a subproject, copy <code>ci.yml</code> to <code>ci-&lt;name&gt;.yml</code>, scope its <code>paths-filter</code> and step <code>working-directory</code> to the subdir, give the workflow a unique <code>name:</code>, and rename its <code>status</code> job to a unique name like <code>status-&lt;name&gt;</code>: a required check is matched by job name alone, so a second <code>status</code> job can't be told apart from <code>ci.yml</code>'s. Add that job name to <code>required_status_checks</code> in <code>.github/rulesets/main.json</code>, then re-apply the ruleset (<a href="../../github-setup/#apply-the-ruleset">GitHub setup</a>, or the dev bootstrap root when it manages the ruleset).</p>
+<p><strong>No <code>registry</code> override:</strong> the parameterization deliberately stops at <code>image_name</code> (and <code>context</code> for builds). <code>vars.ARTIFACT_REGISTRY_URI</code> embeds the per-env GCP project, and GitHub Environment vars resolve in the callee's env context (not the caller's), so a static input override would defeat per-env isolation and break cross-project promotion. Subprojects therefore land in the same per-env Artifact Registry as the main app, distinguished only by <code>image_name</code>. If a subproject genuinely needs a different per-env registry, define a new env-scoped GitHub var in bootstrap and consume it directly in a per-subproject reusable workflow rather than threading it through the existing inputs.</p>
+<h3 id="modify-triggers">Modify triggers</h3>
+<p>Edit the <code>paths-ignore</code> lists, kept identical, in <code>cd.yml</code>'s <code>on:</code> block, or add branches and tag patterns there. Adding a path to <code>paths-ignore</code> only stops runs from starting. To change what a run <em>does</em>, edit the <code>changes</code> job's <code>deploy</code> or <code>eval</code> filter; see <a href="#cdyml-orchestrator">Path filtering</a>. Never put a path in both, or the allowlist entry becomes unreachable.</p>
+<p>← <a href="../">Back to References</a> | <a href="../../">Documentation</a></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
