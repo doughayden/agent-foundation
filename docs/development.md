@@ -2,9 +2,9 @@
 
 Day-to-day development workflow, code quality, testing, and connecting to deployed resources.
 
-## Local Development
+## Local development
 
-Start the agent with `uv run server`. It reads `.env` (setup: [Getting Started](getting-started.md)) and needs no containers or deployed infrastructure.
+Start the agent with `uv run server`. It reads `.env` (setup: [Getting started](getting-started.md)) and needs no containers or deployed infrastructure.
 
 ```bash
 SERVE_WEB_INTERFACE=TRUE uv run server                     # API and ADK web UI at 127.0.0.1:8000
@@ -12,11 +12,11 @@ SERVE_WEB_INTERFACE=TRUE RELOAD_AGENTS=TRUE uv run server  # Reload the agent on
 LOG_LEVEL=DEBUG uv run server                              # Debug logging
 ```
 
-With the service URIs in `.env` unset, ADK stores sessions and artifacts locally under `src/<package>/.adk/` and keeps memory in-process ([Environment Variables: Cloud Resources](environment-variables.md#cloud-resources)). `.env` is shared with Docker Compose: with the URIs set, `uv run server` uses the deployed services instead, and reaching the session database needs an IAP tunnel: Compose starts one, or start it yourself ([Cloud Backend Options](references/cloud-backend-options.md)).
+With the service URIs in `.env` unset, ADK stores sessions and artifacts locally under `src/<package>/.adk/` and keeps memory in-process ([Environment variables: Cloud resources](environment-variables.md#cloud-resources)). `.env` is shared with Docker Compose: with the URIs set, `uv run server` uses the deployed services instead, and reaching the session database needs an IAP tunnel: Compose starts one, or start it yourself ([Cloud backend options](references/cloud-backend-options.md)).
 
-`RELOAD_AGENTS` reloads the agent, tools, callbacks and prompt; restart the server after changing `server.py`, `config.py`, `telemetry.py` or `.env`. Local runs export traces and logs to Google Cloud like the deployed service; metrics go to Google locally only with `cloud.region` in `OTEL_RESOURCE_ATTRIBUTES` ([Observability](observability.md)). Set `OTEL_RESOURCE_ATTRIBUTES=service.namespace=<your-name>` in `.env` so teammates can filter to your traces when reviewing experiments. Full variable reference: [Environment Variables](environment-variables.md).
+`RELOAD_AGENTS` reloads the agent, tools, callbacks and prompt; restart the server after changing `server.py`, `config.py`, `telemetry.py` or `.env`. Local runs export traces and logs to Google Cloud like the deployed service; metrics go to Google locally only with `cloud.region` in `OTEL_RESOURCE_ATTRIBUTES` ([Observability](observability.md)). Set `OTEL_RESOURCE_ATTRIBUTES=service.namespace=<your-name>` in `.env` so teammates can filter to your traces when reviewing experiments. Full variable reference: [Environment variables](environment-variables.md).
 
-## Feature Branch Workflow
+## Feature branch workflow
 
 Branch names, commit titles, signing and pull request rules: `CONTRIBUTING.md` at the repo root.
 
@@ -46,9 +46,9 @@ gh run view --log
 
 GitHub Actions automatically builds, tests, and deploys to Cloud Run. Check job summary for deployment details.
 
-## Code Quality & Testing
+## Code quality & testing
 
-The pre-commit hooks lint, format, and type-check every commit. Run the unit tests (100% coverage required) and the integration lane before pushing, and the agent evals when agent behavior changes. The smoke lane needs a deployed service: CI runs it after each deploy, and you can run it against a deployed URL yourself ([Smoke Tests](references/smoke-tests.md)).
+The pre-commit hooks lint, format, and type-check every commit. Run the unit tests (100% coverage required) and the integration lane before pushing, and the agent evals when agent behavior changes. The smoke lane needs a deployed service: CI runs it after each deploy, and you can run it against a deployed URL yourself ([Smoke tests](references/smoke-tests.md)).
 
 **Standards:**
 - **Type Hints:** Strict mypy, modern Python syntax (`|` unions, lowercase generics)
@@ -56,7 +56,7 @@ The pre-commit hooks lint, format, and type-check every commit. Run the unit tes
 - **Docstrings:** Google-style format (args, returns, exceptions)
 - **Testing:** 100% coverage on production code, exclusions for configuration modules, fixtures in `conftest.py`, test behaviors and errors
 
-### Pre-commit Hooks
+### Pre-commit hooks
 
 Pre-commit runs lint, format, type, and spelling checks as a fix-in-place git hook on every `git commit`. It does not run pytest. To run the Python tools by hand, the equivalent chain is `uv run ruff check --fix && uv run ruff format && uv run mypy`, in that order.
 
@@ -90,10 +90,10 @@ Hooks are configured in `.pre-commit-config.yaml`. `pre-commit autoupdate` is a 
 |---|---|---|
 | ruff, mypy, codespell, shellcheck | `uv.lock` (shellcheck through `shellcheck-py`) | a Dependabot PR, or `uv lock --upgrade` |
 | terraform fmt | `.terraform-version`, installed by setup-terraform in CI and by tenv locally (tenv provides the `terraform` on `PATH`) | edit `.terraform-version`, then `tenv terraform install` |
-| uv-lock | your installed uv, held inside `required-version` (CI uses its pinned `setup-uv` uv) | [uv Version](#uv-version) |
+| uv-lock | your installed uv, held inside `required-version` (CI uses its pinned `setup-uv` uv) | [uv version](#uv-version) |
 | everything else | the `rev` in `.pre-commit-config.yaml`, a commit SHA with a `# frozen: vX.Y.Z` comment | a Dependabot PR, or `uv run pre-commit autoupdate --freeze` |
 
-### Agent Evals
+### Agent evals
 
 Run the deterministic agent eval gate before merging changes that touch agent behavior (instructions, tools, callbacks, model):
 
@@ -102,18 +102,18 @@ uv run pytest tests/eval -m "deterministic"     # real model inference, determin
 uv run pytest tests/eval -m "deterministic" -s  # same, streaming ADK output as each run happens
 ```
 
-See [Agent Evals](references/agent-evals.md) for the full evaluation suite reference.
+See [Agent evals](references/agent-evals.md) for the full evaluation suite reference.
 
-See [Testing Strategy](references/testing.md) and [Code Quality](references/code-quality.md) references for detailed patterns, tool usage, and exclusion strategies.
+See [Testing strategy](references/testing.md) and [Code quality](references/code-quality.md) references for detailed patterns, tool usage, and exclusion strategies.
 
-## Connect to Deployed Resources
+## Connect to deployed resources
 
 Run the local agent against the deployed dev session database (Cloud SQL), memory (Agent Engine) and artifact bucket. Docker Compose starts everything this needs: the app container and an IAP tunnel container that reaches Cloud SQL's private IP through the bastion host, so the app connects to `localhost:5432` as on Cloud Run.
 
 > [!IMPORTANT]
-> This path needs a completed [deploy](getting-started.md#deploy), plus `roles/iap.tunnelResourceAccessor` (IAP tunnel) and `compute.instances.start` (Compose starts the stopped bastion) on your Google account. Grant them via `gcloud projects add-iam-policy-binding` or the GCP Console ([Bastion and IAP Tunnel: Developer Access](references/bastion.md#developer-access)).
+> This path needs a completed [deploy](getting-started.md#deploy), plus `roles/iap.tunnelResourceAccessor` (IAP tunnel) and `compute.instances.start` (Compose starts the stopped bastion) on your Google account. Grant them via `gcloud projects add-iam-policy-binding` or the GCP Console ([Bastion and IAP tunnel: Developer access](references/bastion.md#developer-access)).
 
-1. Open the deploy run's job summary (`gh run view <run-id> --web`). In the deployed-resource block of `.env`, uncomment and fill in `BASTION_INSTANCE`, `BASTION_ZONE`, `SESSION_SERVICE_URI`, `MEMORY_SERVICE_URI` and `ARTIFACT_SERVICE_URI`, plus any variables you added for your own resources. Set `SERVE_WEB_INTERFACE=TRUE` in `.env` too: Compose reads only `.env`, not your shell. [Environment Variables: Cloud Resources](environment-variables.md#cloud-resources) says where to find each value.
+1. Open the deploy run's job summary (`gh run view <run-id> --web`). In the deployed-resource block of `.env`, uncomment and fill in `BASTION_INSTANCE`, `BASTION_ZONE`, `SESSION_SERVICE_URI`, `MEMORY_SERVICE_URI` and `ARTIFACT_SERVICE_URI`, plus any variables you added for your own resources. Set `SERVE_WEB_INTERFACE=TRUE` in `.env` too: Compose reads only `.env`, not your shell. [Environment variables: Cloud resources](environment-variables.md#cloud-resources) says where to find each value.
 2. Start the stack and leave it running:
 
     ```bash
@@ -122,13 +122,13 @@ Run the local agent against the deployed dev session database (Cloud SQL), memor
 
     Edits under `src/` sync into the container and restart the app; changes to `pyproject.toml` or `uv.lock` rebuild the image.
 
-To go back to local storage, comment the service URIs out again and use `uv run server`. To connect `uv run server` to individual backends without Compose, see [Cloud Backend Options](references/cloud-backend-options.md). Watch mode, volumes and the tunnel: [Docker Compose Workflow](references/docker-compose-workflow.md); image layout: [Dockerfile Strategy](references/dockerfile-strategy.md).
+To go back to local storage, comment the service URIs out again and use `uv run server`. To connect `uv run server` to individual backends without Compose, see [Cloud backend options](references/cloud-backend-options.md). Watch mode, volumes and the tunnel: [Docker Compose workflow](references/docker-compose-workflow.md); image layout: [Dockerfile strategy](references/dockerfile-strategy.md).
 
-## Common Tasks
+## Common tasks
 
 ### Dependencies
 
-On the schedule in `.github/dependabot.yml`, Dependabot opens a pull request with minor and patch updates to `uv.lock`, and a separate one for each major update, which also widens the upper bound in `pyproject.toml`. Security fixes skip that schedule and the cooldown: Dependabot opens them when an advisory is published, with all open fixes in one pull request. They still resolve under `exclude-newer` in `pyproject.toml`, so a fix younger than that window opens only once it ages past it. Dependabot runs its own bundled uv and ignores `[tool.uv] required-version` ([dependabot-core#13199](https://github.com/dependabot/dependabot-core/issues/13199)), so once that uv leaves the range, uv refuses to run and every `uv.lock` update fails, security fixes included, until the range moves. `google-adk` stays out of both groups, so each ADK bump, version or security, gets its own pull request. Lower bounds stay where they are; to raise one, re-run `uv add` with the full new constraint, like `uv add "pydantic>=2.14.2,<3.0.0"` ([CI/CD: Action and Hook Pinning](references/cicd.md#action-and-hook-pinning)). To add or update by hand:
+On the schedule in `.github/dependabot.yml`, Dependabot opens a pull request with minor and patch updates to `uv.lock`, and a separate one for each major update, which also widens the upper bound in `pyproject.toml`. Security fixes skip that schedule and the cooldown: Dependabot opens them when an advisory is published, with all open fixes in one pull request. They still resolve under `exclude-newer` in `pyproject.toml`, so a fix younger than that window opens only once it ages past it. Dependabot runs its own bundled uv and ignores `[tool.uv] required-version` ([dependabot-core#13199](https://github.com/dependabot/dependabot-core/issues/13199)), so once that uv leaves the range, uv refuses to run and every `uv.lock` update fails, security fixes included, until the range moves. `google-adk` stays out of both groups, so each ADK bump, version or security, gets its own pull request. Lower bounds stay where they are; to raise one, re-run `uv add` with the full new constraint, like `uv add "pydantic>=2.14.2,<3.0.0"` ([CI/CD: Action and hook pinning](references/cicd.md#action-and-hook-pinning)). To add or update by hand:
 
 ```bash
 # Add runtime dependency
@@ -148,44 +148,44 @@ uv lock --upgrade-package package-name
 # - CI/CD: Commit both files together (required for --locked to pass)
 ```
 
-### Python Version
+### Python version
 
 `.python-version` names the interpreter. uv reads it locally, and every CI `uv python install` step runs without a version argument so CI reads it too. Four pins can't read the file and must match it: `requires-python`, ruff `target-version` and mypy `python_version` in `pyproject.toml`, and both `FROM python:<version>-slim` stages in the `Dockerfile`. To move versions, update those pins first (`uv python pin` rejects a version outside `requires-python`), run `uv python pin X.Y`, then `uv lock` and commit everything together. `tests/unit/test_pinned_versions.py` fails if any pin drifts, or if a workflow sets its own Python version.
 
-### uv Version
+### uv version
 
 uv is pinned in two tiers:
 
-- **Your uv:** `[tool.uv] required-version` in `pyproject.toml` is a range covering one minor series (`>=X.Y,<X.(Y+1)`). uv refuses every project command, `uv run` included, when the running uv falls outside it, so any patch of that minor works locally. The `uv-lock` pre-commit hook runs this uv.
-- **CI and the image:** the `Dockerfile` uv image tag and the `version:` input on every `setup-uv` step hold one exact version inside that range.
+- **Your uv:** `[tool.uv] required-version` in `pyproject.toml` is a range covering one minor series (`>=X.Y,<X.(Y+1)`); uv refuses every project command, `uv run` included, when the running uv falls outside it, so any patch of that minor works locally; the `uv-lock` pre-commit hook runs this uv
+- **CI and the image:** the `Dockerfile` uv image tag and the `version:` input on every `setup-uv` step hold one exact version inside that range
 
 `tests/unit/test_pinned_versions.py` fails if the exact pins disagree, if a `setup-uv` step has no `version:`, or if `required-version` stops being the exact pin's minor series.
 
 To move uv:
 
-1. Check the `setup-uv` release pinned in the workflows: its checksum table (`src/download/checksum/known-checksums.json` in the action's repo, at that tag) must list the new uv. If it doesn't, move `setup-uv` to a release that does. Don't pass the action's `checksum:` input instead: it replaces the per-platform table with one string.
-2. Set the new version in the `Dockerfile` and every `setup-uv` `version:` input.
-3. On a minor bump, move `required-version` to the new minor series.
-4. Run `uv run pytest tests/unit/test_pinned_versions.py`, then the full suite.
+1. Check the `setup-uv` release pinned in the workflows: its checksum table (`src/download/checksum/known-checksums.json` in the action's repo, at that tag) must list the new uv; if it doesn't, move `setup-uv` to a release that does; don't pass the action's `checksum:` input instead: it replaces the per-platform table with one string
+2. Set the new version in the `Dockerfile` and every `setup-uv` `version:` input
+3. On a minor bump, move `required-version` to the new minor series
+4. Run `uv run pytest tests/unit/test_pinned_versions.py`, then the full suite
 
 When your installed uv is outside the range and you don't want to change it, run a pinned uv ad hoc: `uvx uv@X.Y.Z <command>` uses the pin without touching your install.
 
-### Custom GCP Services or IAM Roles
+### Custom GCP services or IAM roles
 
-Need a new GCP API or WIF IAM role for your feature? Add it to the designated main module extension points — no bootstrap re-run or admin required.
+Need a new GCP API or WIF IAM role for your feature? Add it to the designated main module extension points, with no bootstrap re-run or admin required.
 
-- **`terraform/main/services.tf`** — add to the `services` set to enable a GCP API
-- **`terraform/main/iam.tf`** — add to the `wif_additional_roles` set to grant the GitHub Actions WIF principal a new role
+- **`terraform/main/services.tf`:** add to the `services` set to enable a GCP API
+- **`terraform/main/iam.tf`:** add to the `wif_additional_roles` set to grant the GitHub Actions WIF principal a new role
 
-Add the roles or services AND the resources that use them in the same PR. The `time_sleep` resources handle propagation within the apply — declare `depends_on` on the correct sleep instance(s) for any resource that requires a newly-enabled service or role.
+Add the roles or services AND the resources that use them in the same PR. The `time_sleep` resources handle propagation within the apply; declare `depends_on` on the correct sleep instance(s) for any resource that requires a newly-enabled service or role.
 
-See [Extending the Main Module](references/bootstrap.md#extending-the-main-module) for the full pattern, code examples, and rationale.
+See [Extending the main module](references/bootstrap.md#extending-the-main-module) for the full pattern, code examples, and rationale.
 
-### Model Call Timeout
+### Model call timeout
 
 `ROOT_AGENT_MODEL_TIMEOUT_MS` in `agent.py` caps each model call the agent makes, in evals and in the deployed service. A call that exceeds it raises `TimeoutError` and is not retried. The limit covers the whole call, including a streamed reply, not just the time to the first token. Size it to your agent's longest legitimate model response, not its whole turn: a long-running workload may also need a longer Cloud Run [request timeout](https://docs.cloud.google.com/run/docs/configuring/request-timeout), or a background task or queue instead of a synchronous request. The value travels in the agent's `generate_content_config` (ADK [LLM agent configuration](https://adk.dev/agents/llm-agents/#fine-tune-ai-model-operation)) as `google-genai`'s [`HttpOptions.timeout`](https://googleapis.github.io/python-genai/genai.html#genai.types.HttpOptions.timeout), in milliseconds; retries are [`HttpRetryOptions`](https://googleapis.github.io/python-genai/genai.html#genai.types.HttpRetryOptions) on the same object.
 
-### Test Deployed Service
+### Test deployed service
 
 Proxy Cloud Run service to test locally:
 
@@ -220,7 +220,7 @@ See [Cloud Run proxy documentation](https://cloud.google.com/run/docs/authentica
 
 See [Observability](observability.md) for querying, filtering, and trace analysis.
 
-## Project Structure
+## Project structure
 
 ```
 your-agent-name/
@@ -249,7 +249,5 @@ your-agent-name/
 
 > [!NOTE]
 > Claude Code skips `AGENTS.md` when a `CLAUDE.md`, `.claude/CLAUDE.md`, or `CLAUDE.local.md` sits in your working directory or above it, and on older versions. See [When AGENTS.md support is unavailable](https://code.claude.com/docs/en/memory#when-agents-md-support-is-unavailable) for the version floor and the setting that keeps a personal `CLAUDE.local.md` alongside it.
-
----
 
 ← [Back to Documentation](README.md)

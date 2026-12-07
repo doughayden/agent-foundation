@@ -1,4 +1,4 @@
-# Protection Strategies Reference
+# Protection strategies reference
 
 Branch, tag, and environment protection setup and rationale.
 
@@ -10,20 +10,20 @@ Three protection layers ensure code quality and security:
 2. **Tag Protection (`prod-v*`)** - Automated by bootstrap (production mode), limits prod promotion to admins
 3. **Environment Protection (prod, prod-apply)** - Automated by bootstrap from `terraform.tfvars`, approval gate for production
 
-## Branch Protection
+## Branch protection
 
 `.github/rulesets/main.json` defines the `main` ruleset, and `.github/CODEOWNERS` names the reviewers. Apply the ruleset one of two ways:
 
-- **By hand:** [GitHub setup](../github-setup.md) lists what the ruleset enforces and applies the file with `gh api`.
-- **With bootstrap:** opt in below, and the dev bootstrap root manages the same ruleset in Terraform.
+- **By hand:** [GitHub setup](../github-setup.md) lists what the ruleset enforces and applies the file with `gh api`
+- **With bootstrap:** opt in below, and the dev bootstrap root manages the same ruleset in Terraform
 
-### Opt In: Bootstrap Ruleset
+### Opt in: Bootstrap ruleset
 
 Set `protect_main_branch = true` in `terraform/bootstrap/dev/terraform.tfvars` (the dev root, which every deployment mode applies) and apply it. The root builds the ruleset from `.github/rulesets/main.json`, so it enforces exactly what [GitHub setup](../github-setup.md#what-the-ruleset-enforces) describes. The variable defaults to `false`, so bootstrap leaves branch protection alone unless you opt in.
 
 To move from a classic branch protection rule to the ruleset:
 
-1. Set `protect_main_branch = true` and apply the dev bootstrap root.
+1. Set `protect_main_branch = true` and apply the dev bootstrap root
 2. Confirm the ruleset is active:
 
    ```bash
@@ -34,20 +34,20 @@ To move from a classic branch protection rule to the ruleset:
 
 Once bootstrap manages the ruleset, change the rules in `main.json` and apply the dev root: the next apply reverts edits made in the GitHub UI. A rule type in `main.json` that the Terraform resource does not map fails the plan. A new setting inside an existing rule, its conditions or bypass actors needs a matching attribute in the resource, or Terraform leaves it out.
 
-### Why Opt-In?
+### Why opt-in?
 
 Branch protection rules are repository-wide policy that varies by team: approval counts, required checks, bypass permissions, code owner enforcement. Terraform would override manual adjustments on every apply, so bootstrap manages the ruleset only when a team opts in.
 
-## Tag Protection (Automated)
+## Tag protection (automated)
 
 Production tag protection is **automatically configured** by bootstrap in production mode.
 
-### What Bootstrap Creates
+### What bootstrap creates
 
 A release is two tags on one commit: `vX.Y.Z` marks the release and deploys nothing, and `prod-vX.Y.Z` promotes it to prod. Bootstrap (`terraform/bootstrap/prod/`) creates the **Production Promotion Tag Protection** ruleset on `refs/tags/prod-v*`: only repository admins can create, move or delete a promotion tag, so only an admin can start the template's prod promotion pipeline. `v*` release tags have no ruleset, since pushing one deploys nothing.
 
 > [!NOTE]
-> The ruleset also guards prod credentials. The prod Workload Identity Federation provider accepts only tokens from the `prod` and `prod-apply` environments, which accept only `prod-v*.*.*` tags ([Environment Protection](#environment-protection-automated)).
+> The ruleset also guards prod credentials. The prod Workload Identity Federation provider accepts only tokens from the `prod` and `prod-apply` environments, which accept only `prod-v*.*.*` tags ([Environment protection](#environment-protection-automated)).
 
 ### Verify
 
@@ -73,7 +73,7 @@ Expected output:
 }
 ```
 
-### Why Automated?
+### Why automated?
 
 Tag protection is environment-specific infrastructure:
 - Production mode **requires** tag protection (`prod-v*` tags trigger prod deployments)
@@ -81,11 +81,11 @@ Tag protection is environment-specific infrastructure:
 
 Bootstrap enforces this consistently based on deployment mode. No manual decision needed.
 
-## Environment Protection (Automated)
+## Environment protection (automated)
 
-Bootstrap creates and configures the `prod` and `prod-apply` GitHub Environments from `terraform/bootstrap/prod/terraform.tfvars`, and the `stage` environment's deployment rules from `terraform/bootstrap/stage/main.tf`. Every bootstrap apply enforces those values, so change protection there and re-apply; a change made in the GitHub UI is reverted by the next apply of that root. To set protection by hand outside bootstrap, see [Manual Environment Protection](manual-environment-protection.md).
+Bootstrap creates and configures the `prod` and `prod-apply` GitHub Environments from `terraform/bootstrap/prod/terraform.tfvars`, and the `stage` environment's deployment rules from `terraform/bootstrap/stage/main.tf`. Every bootstrap apply enforces those values, so change protection there and re-apply; a change made in the GitHub UI is reverted by the next apply of that root. To set protection by hand outside bootstrap, see [Manual environment protection](manual-environment-protection.md).
 
-### What Bootstrap Configures
+### What bootstrap configures
 
 | Setting | Environment | Source | Recommended |
 |---|---|---|---|
@@ -96,7 +96,7 @@ Bootstrap creates and configures the `prod` and `prod-apply` GitHub Environments
 | Allow administrators to bypass | `prod-apply` | `prod_apply_can_admins_bypass` | Off for strict release control; on to keep a break-glass path |
 | Wait timer | `prod-apply` | `prod_apply_wait_timer` (minutes) | Off (`null`), unless you want a cooling-off window |
 
-The tag rule matches the promotion tag format the [tag ruleset](#tag-protection-automated) limits to admins, so only an admin-pushed promotion tag reaches the approval. The rules also limit credentials: each environment's WIF provider accepts only tokens from its own GitHub Environments, so a ref these rules reject cannot authenticate to the stage or prod project ([Security Posture](security-posture.md) Identity Layer). `terraform.tfvars.example` sets a starting value for each variable; replace the placeholder reviewer with your own.
+The tag rule matches the promotion tag format the [tag ruleset](#tag-protection-automated) limits to admins, so only an admin-pushed promotion tag reaches the approval. The rules also limit credentials: each environment's WIF provider accepts only tokens from its own GitHub Environments, so a ref these rules reject cannot authenticate to the stage or prod project ([Security posture](security-posture.md) Identity Layer). `terraform.tfvars.example` sets a starting value for each variable; replace the placeholder reviewer with your own.
 
 ### Verify
 
@@ -125,7 +125,7 @@ gh api repos/:owner/:repo/environments/$env/deployment-branch-policies \
 gh api --method DELETE repos/:owner/:repo/environments/$env/deployment-branch-policies/<policy-id>
 ```
 
-### Private Repositories
+### Private repositories
 
 GitHub gates environment protection by plan for private repositories ([deployments and environments](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)):
 
@@ -149,13 +149,13 @@ What still guards production on those plans:
 
 To keep a human approval on a private repository, use GitHub Enterprise or make the repository public.
 
-## How Approvals Work
+## How approvals work
 
-### Production Deployment Flow
+### Production deployment flow
 
-1. A release tag (`vX.Y.Z`) marks the commit and deploys nothing
-2. After that commit's merge run passes its stage jobs, a repository admin pushes the promotion tag (`prod-vX.Y.Z`) on the same commit. Commands: [Promote to production: Promote a release](../promoting.md#promote-a-release)
-3. GitHub Actions workflow starts. Metadata extraction fails unless the promotion tag has the form `prod-vX.Y.Z` and `vX.Y.Z` marks the same commit, and the tag must match the `prod-v*.*.*` tag rule to reach `prod` and `prod-apply`
+1. A release tag (`vX.Y.Z`) marks the commit and deploys nothing.
+2. After that commit's merge run passes its stage jobs, a repository admin pushes the promotion tag (`prod-vX.Y.Z`) on the same commit. Commands: [Promote to production: Promote a release](../promoting.md#promote-a-release).
+3. GitHub Actions workflow starts. Metadata extraction fails unless the promotion tag has the form `prod-vX.Y.Z` and `vX.Y.Z` marks the same commit, and the tag must match the `prod-v*.*.*` tag rule to reach `prod` and `prod-apply`.
 4. Jobs run sequentially:
    - Resolve image digest from stage
    - Promote image to prod registry
@@ -173,7 +173,7 @@ To keep a human approval on a private repository, use GitHub Enterprise or make 
 > [!NOTE]
 > A tag that doesn't match the `prod-v*.*.*` tag rule is blocked by the environment before the approval prompt.
 
-### Approving a Deployment
+### Approving a deployment
 
 **GitHub UI:**
 1. Go to **Actions** tab
@@ -199,14 +199,12 @@ gh api --method POST repos/:owner/:repo/actions/runs/<run-id>/pending_deployment
   -F "environment_ids[]=${ENV_ID}" -f state=approved -f comment="Stage validation passed"
 ```
 
-## Protection Strategy Summary
+## Protection strategy summary
 
 | Protection | Type | When | Why |
 |------------|------|------|-----|
 | Branch (main) | `main.json` ruleset, by hand or opt-in bootstrap | After repo creation | Team-specific workflow preferences |
 | Tags (`prod-v*`) | Automated | Bootstrap (prod mode) | Environment-specific requirement |
 | Environments (prod, prod-apply) | Automated | Bootstrap (prod mode), from `terraform.tfvars` | Reviewers are a human decision recorded in code and enforced on every apply |
-
----
 
 ← [Back to References](README.md) | [Documentation](../README.md)

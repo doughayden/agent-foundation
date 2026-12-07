@@ -1,11 +1,11 @@
-# Template Management
+# Template management
 
 Syncing upstream changes from the template repository.
 
 > [!TIP]
-> **First time?** Read [Setup](#setup) and [Standard Workflow](#standard-workflow).
-> [Quick Reference](#quick-reference) is your copy-paste guide.
-> [Common Patterns](#common-patterns) and [Troubleshooting](#troubleshooting) are optional deep-dives.
+> **First time?** Read [Setup](#setup) and [Standard workflow](#standard-workflow).
+> [Quick reference](#quick-reference) is your copy-paste guide.
+> [Common patterns](#common-patterns) and [Troubleshooting](#troubleshooting) are optional deep-dives.
 
 ## Philosophy
 
@@ -17,7 +17,7 @@ This template uses **transparent git-based syncing** rather than opaque automati
 - **Flexible:** Resolve conflicts your way
 - **No magic:** Standard git commands, no proprietary tools
 
-**What a sync can change:** a sync within one major version (like `v1.2.0` to `v1.5.0`) changes no surface in the [Public Contract](public-contract.md): settings, Terraform interface, GitHub configuration, required checks, eval gate and documented commands keep working. Expect conflicts in agent code, which is the template's example. A new major version lists each breaking change and its migration steps in its `CHANGELOG.md` entry; apply them during the sync.
+**What a sync can change:** a sync within one major version (like `v1.2.0` to `v1.5.0`) changes no surface in the [Public contract](public-contract.md): settings, Terraform interface, GitHub configuration, required checks, eval gate and documented commands keep working. Expect conflicts in agent code, which is the template's example. A new major version lists each breaking change and its migration steps in its `CHANGELOG.md` entry; apply them during the sync.
 
 > [!TIP]
 > The `/sync-foundation` skill (`.claude/skills/sync-foundation/SKILL.md`) provides an interactive, AI-assisted version of this workflow with phase-ordered review, IDE diffs, and per-file checkpoints.
@@ -47,7 +47,7 @@ git for-each-ref refs/foundation-tags --format='%(refname:short) | %(creatordate
 > [!NOTE]
 > `git tag -l` only lists refs in `refs/tags/*`, not custom namespaces. We need `git for-each-ref` for `refs/foundation-tags/*`
 
-## Standard Workflow
+## Standard workflow
 
 ### Prepare
 
@@ -76,11 +76,11 @@ git checkout -b sync/foundation-$VERSION
 
 ### Sync
 
-Work through each phase in order. See [Quick Reference](#quick-reference) for commands per phase and [Common Patterns](#common-patterns) for detailed git recipes.
+Work through each phase in order. See [Quick reference](#quick-reference) for commands per phase and [Common patterns](#common-patterns) for detailed git recipes.
 
 | Phase | Focus | Strategy |
 |-------|-------|----------|
-| 1 | Test fixtures (`conftest.py`) | Sync first — everything else depends on these |
+| 1 | Test fixtures (`conftest.py`) | Sync first; everything else depends on these |
 | 2 | Code + tests per module | IDE diff, adapt code and tests together |
 | 3 | Bulk test sync | Wholesale replacement for unchanged test modules |
 | 4 | Dependencies & build | Manual review (`pyproject.toml`, `Dockerfile`, `compose.yml`) |
@@ -90,7 +90,7 @@ Work through each phase in order. See [Quick Reference](#quick-reference) for co
 | 8 | Documentation (`docs/`) | Bulk checkout, verify downstream docs preserved |
 | 9 | Wrap-up | Quality suite, summary, PR |
 
-### Test & Merge
+### Test & merge
 
 ```bash
 # Test thoroughly
@@ -107,18 +107,18 @@ gh pr create --title "Sync with foundation template $VERSION"
 > [!TIP]
 > To sync unreleased changes from `foundation/main`, fetch the branch (`git fetch foundation main`) and replace `foundation-tags/$VERSION` with `foundation/main` in commands above.
 
-## Quick Reference
+## Quick reference
 
 Commands per phase. Complete [Setup](#setup) and [Prepare](#prepare) first to create a branch and set `VERSION`.
 
-**Phase 1 — Test fixtures:**
+**Phase 1 (test fixtures):**
 ```bash
 git diff foundation-tags/$VERSION -- tests/unit/conftest.py
 # Adapt fixtures, preserving downstream-only fixtures. No package-name edits needed: the
 # conftest derives the package name at runtime, so it diffs clean against upstream.
 ```
 
-**Phase 2 — Code + tests (per module):**
+**Phase 2 (code + tests, per module):**
 ```bash
 # Cross-package diff for src/ files: foundation ref path vs your working tree path
 git diff foundation-tags/$VERSION:src/agent_foundation/config.py -- src/$DOWNSTREAM_PKG/config.py
@@ -127,7 +127,7 @@ git diff foundation-tags/$VERSION -- tests/unit/test_config.py
 # Adapt both, preserving downstream-specific code. Repeat for each module.
 ```
 
-**Phase 3 — Bulk test sync:**
+**Phase 3 (bulk test sync):**
 ```bash
 # Check if test module only differs by package name.
 # Inner substitution: extract file from ref, replace package name, then diff against local.
@@ -135,7 +135,7 @@ diff <(sed "s/agent_foundation/$DOWNSTREAM_PKG/g" <(git show foundation-tags/$VE
 # If minimal diff: checkout + sed replace. Verify no agent_foundation references remain.
 ```
 
-**Phase 4 — Dependencies & build:**
+**Phase 4 (dependencies & build):**
 ```bash
 git diff foundation-tags/$VERSION -- pyproject.toml
 git diff foundation-tags/$VERSION -- Dockerfile compose.yml .env.example
@@ -143,9 +143,9 @@ git diff foundation-tags/$VERSION -- Dockerfile compose.yml .env.example
 ```
 
 > [!WARNING]
-> After syncing `pyproject.toml`, run `uv lock` to regenerate lockfile. Never sync `uv.lock` — CI uses `uv sync --locked` which fails on stale lockfile.
+> After syncing `pyproject.toml`, run `uv lock` to regenerate lockfile. Never sync `uv.lock`: CI uses `uv sync --locked` which fails on stale lockfile.
 
-**Phases 5-6 — Infrastructure & CI/CD:**
+**Phases 5-6 (infrastructure & CI/CD):**
 ```bash
 git checkout foundation-tags/$VERSION -- terraform/
 git restore --staged terraform/
@@ -154,7 +154,7 @@ git restore --staged .github/workflows/
 # Verify downstream-specific files preserved. Review with git diff --stat.
 ```
 
-**Phases 7-8 — Config files & documentation:**
+**Phases 7-8 (config files & documentation):**
 ```bash
 # Per-file review for config
 git diff foundation-tags/$VERSION -- .gitignore .dockerignore README.md AGENTS.md tests/AGENTS.md
@@ -164,20 +164,20 @@ git restore --staged docs/
 ```
 
 **Never bulk sync:**
-- `src/` — Your agent implementation (adapt manually in Phase 2)
-- `tests/` — Your test suite (sync fixtures in Phase 1, adapt per-module in Phase 2, bulk sync eligible modules in Phase 3)
-- `CHANGELOG.md` — Your version history
-- `.release-please-manifest.json` — Your last released version
-- `release-please-config.json` — Review per file: keep your package name in `package-name` and the `uv.lock` jsonpath, and never copy upstream's `bootstrap-sha`
-- `init_template.py` — Removed from your project after first use
-- `LICENSE` — Your project license
-- `uv.lock` — Regenerate with `uv lock` after syncing pyproject.toml
+- `src/`: Your agent implementation (adapt manually in Phase 2)
+- `tests/`: Your test suite (sync fixtures in Phase 1, adapt per-module in Phase 2, bulk sync eligible modules in Phase 3)
+- `CHANGELOG.md`: Your version history
+- `.release-please-manifest.json`: Your last released version
+- `release-please-config.json`: Review per file: keep your package name in `package-name` and the `uv.lock` jsonpath, and never copy upstream's `bootstrap-sha`
+- `init_template.py`: Removed from your project after first use
+- `LICENSE`: Your project license
+- `uv.lock`: Regenerate with `uv lock` after syncing pyproject.toml
 
-## Common Patterns
+## Common patterns
 
 Detailed git recipes for the [Sync](#sync) phases.
 
-### Pull Entire Directory
+### Pull entire directory
 
 > [!WARNING]
 > Stages all files from foundation version. Overwrites local versions of tracked files in this directory. Untracked local files are not affected. Review with `git status` before committing.
@@ -191,7 +191,7 @@ git checkout foundation-tags/$VERSION -- docs/
 git commit -m "docs: sync with foundation $VERSION"
 ```
 
-### Pull Specific File
+### Pull specific file
 
 ```bash
 # Review changes
@@ -202,9 +202,9 @@ git checkout foundation-tags/$VERSION -- docs/deployment.md
 git commit -m "docs: sync deployment.md from $VERSION"
 ```
 
-### Sync a File at a Different Local Path
+### Sync a file at a different local path
 
-`git checkout` requires the same path in both the source and destination. When the foundation uses a different package directory name (e.g., `agent_foundation/` vs. `your_agent/`), use `git show` to redirect the content instead:
+`git checkout` requires the same path in both the source and destination. When the foundation uses a different package directory name (like `agent_foundation/` vs. `your_agent/`), use `git show` to redirect the content instead:
 
 ```bash
 # Review the diff across different paths
@@ -215,7 +215,7 @@ git show foundation-tags/$VERSION:src/agent_foundation/telemetry.py > src/your_a
 git commit -m "chore: sync telemetry.py from foundation $VERSION"
 ```
 
-### Pull Multiple Related Files
+### Pull multiple related files
 
 ```bash
 # Sync workflows
@@ -227,7 +227,7 @@ git checkout foundation-tags/$VERSION -- terraform/bootstrap/
 git commit -m "infra: sync bootstrap from $VERSION"
 ```
 
-### Cherry-Pick Specific Commits
+### Cherry-pick specific commits
 
 ```bash
 # View commits between versions (adjust range as needed)
@@ -243,7 +243,7 @@ git apply 0001-*.patch          # Apply if clean
 git commit -m "feat: cherry-pick improvement from $VERSION"
 ```
 
-### Resolve Conflicts
+### Resolve conflicts
 
 ```bash
 # Attempt sync
@@ -260,7 +260,7 @@ git add docs/deployment.md
 git commit -m "docs: merge deployment.md from $VERSION"
 ```
 
-### Restore Custom Files
+### Restore custom files
 
 If you accidentally overwrite custom files:
 
@@ -274,7 +274,7 @@ git checkout HEAD~1 -- docs/custom-tools.md
 git commit --amend
 ```
 
-### Add Manual Changes
+### Add manual changes
 
 For heavily customized files (README, AGENTS.md), manually incorporate improvements:
 
@@ -313,7 +313,5 @@ git fetch origin --tags      # Restore from remote
 git for-each-ref refs/foundation-tags --format='%(refname)' | xargs -n 1 git update-ref -d
 git fetch foundation 'refs/tags/*:refs/foundation-tags/*' --no-tags
 ```
-
----
 
 ← [Back to Documentation](README.md)

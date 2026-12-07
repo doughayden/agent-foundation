@@ -1,9 +1,9 @@
-# Bootstrap Setup Reference
+# Bootstrap setup reference
 
 Complete bootstrap instructions for dev-only and production modes, including cross-project IAM for image promotion.
 
 > [!IMPORTANT]
-> First-time setup starts in [Getting Started](../getting-started.md) — complete its [prerequisites](../getting-started.md#prerequisites) and authenticate before running any command here. This reference is the deep dive.
+> First-time setup starts in [Getting started](../getting-started.md): complete its [prerequisites](../getting-started.md#prerequisites) and authenticate before running any command here. This reference is the deep dive.
 
 ## Overview
 
@@ -16,33 +16,33 @@ Bootstrap creates one-time CI/CD infrastructure per environment:
 4. GitHub Environment Variables - Auto-configured per environment
 5. Tag Protection - Production promotion (`prod-v*`) tag ruleset (prod bootstrap only)
 6. Dependabot Alerts and Security Updates - Repository-wide vulnerability alerts and fix pull requests for every locked dependency (dev bootstrap only, since every mode applies it)
-7. Main Branch Ruleset - Opt-in `main` protection when `protect_main_branch = true` (dev bootstrap only; [Protection Strategies](protection-strategies.md#opt-in-bootstrap-ruleset))
+7. Main Branch Ruleset - Opt-in `main` protection when `protect_main_branch = true` (dev bootstrap only; [Protection strategies](protection-strategies.md#opt-in-bootstrap-ruleset))
 8. Cross-Project IAM - Artifact Registry reader for image promotion (stage/prod)
 
 **State management:** Remote state in GCS per environment project using `bootstrap/` prefix (bucket created by pre-bootstrap)
 
 **Location:** `terraform/bootstrap/{dev,stage,prod}/`
 
-## Pre-Bootstrap
+## Pre-bootstrap
 
 Pre-bootstrap creates GCS state buckets used by both bootstrap and the main module.
 
-### State Bucket Options
+### State bucket options
 
-**Option A — Use `terraform/bootstrap/pre` (recommended):** Creates buckets automatically and outputs their names. Enables the `jq`-based `terraform init` commands throughout this guide.
+**Option A (recommended), use `terraform/bootstrap/pre`:** Creates buckets automatically and outputs their names. Enables the `jq`-based `terraform init` commands throughout this guide.
 
-**Option B — Bring your own bucket:** Skip `terraform/bootstrap/pre` entirely. Pass an existing GCS bucket name directly to `-backend-config` when initializing each bootstrap environment:
+**Option B, bring your own bucket:** Skip `terraform/bootstrap/pre` entirely. Pass an existing GCS bucket name directly to `-backend-config` when initializing each bootstrap environment:
 
 ```bash
 # Replace the jq subshell with a literal bucket name
 terraform -chdir=terraform/bootstrap/dev init -backend-config="bucket=your-existing-bucket-name"
 ```
 
-Pre-bootstrap uses local state only (`terraform/bootstrap/pre/terraform.tfstate` — gitignored).
+Pre-bootstrap uses local state only (`terraform/bootstrap/pre/terraform.tfstate`, gitignored).
 
-### Configure (Option A)
+### Configure (option A)
 
-Define only the environments you plan to bootstrap — you can always add more later.
+Define only the environments you plan to bootstrap; you can always add more later.
 
 ```bash
 cp terraform/bootstrap/pre/terraform.tfvars.example terraform/bootstrap/pre/terraform.tfvars
@@ -66,16 +66,16 @@ projects = {
 **Scope options:**
 - **Dev-only:** Define only `dev` to start
 - **Full production:** Define all three (`dev`, `stage`, `prod`) up front
-- **Incremental:** Start with `dev` only; add `stage` and `prod` to `terraform.tfvars` and re-run `apply` before bootstrapping those environments — no impact on existing dev bucket
+- **Incremental:** Start with `dev` only; add `stage` and `prod` to `terraform.tfvars` and re-run `apply` before bootstrapping those environments, with no impact on existing dev bucket
 
-### Apply (Option A)
+### Apply (option A)
 
 ```bash
 terraform -chdir=terraform/bootstrap/pre init
 terraform -chdir=terraform/bootstrap/pre apply
 ```
 
-### Note Outputs
+### Note outputs
 
 ```bash
 terraform -chdir=terraform/bootstrap/pre output
@@ -85,18 +85,18 @@ The `terraform_state_buckets` output provides bucket names for:
 - The `terraform_state_bucket` variable in each bootstrap environment's `terraform.tfvars`
 - The `-backend-config` flag when running `terraform init` for each bootstrap environment
 
-## Dev-Only Mode
+## Dev-only mode
 
 Bootstrap only the dev environment.
 
-### 1. Create Environment Config
+### 1. Create environment config
 
 ```bash
 cp terraform/bootstrap/dev/terraform.tfvars.example \
    terraform/bootstrap/dev/terraform.tfvars
 ```
 
-### 2. Edit Configuration
+### 2. Edit configuration
 
 `terraform/bootstrap/dev/terraform.tfvars`:
 
@@ -121,14 +121,14 @@ repository_name  = "your-agent-repository"
 
 ### 3. Bootstrap
 
-**Option A - Using the bucket name created in pre-bootstrap:**
+**Option A, using the bucket name created in pre-bootstrap:**
 ```bash
 terraform -chdir=terraform/bootstrap/dev init \
   -backend-config="bucket=$(terraform -chdir=terraform/bootstrap/pre output -json terraform_state_buckets | jq -r '.dev')"
 terraform -chdir=terraform/bootstrap/dev apply
 ```
 
-**Option B - Using an existing bucket (skip pre-bootstrap):**
+**Option B, using an existing bucket (skip pre-bootstrap):**
 ```bash
 terraform -chdir=terraform/bootstrap/dev init \
   -backend-config="bucket=your-existing-bucket-name"
@@ -158,13 +158,13 @@ gh api repos/{owner}/{repo}/vulnerability-alerts --silent && echo "alerts enable
 gh api repos/{owner}/{repo}/automated-security-fixes --jq .enabled
 ```
 
-## Production Mode
+## Production mode
 
 Bootstrap all three environments sequentially (dev → stage → prod).
 
 **Important:** Stage and prod require promotion source values from previous environment bootstrap outputs.
 
-### 1. Create Config Files
+### 1. Create config files
 
 ```bash
 # Dev
@@ -180,7 +180,7 @@ cp terraform/bootstrap/prod/terraform.tfvars.example \
    terraform/bootstrap/prod/terraform.tfvars
 ```
 
-### 2. Bootstrap Dev
+### 2. Bootstrap dev
 
 **Edit `terraform/bootstrap/dev/terraform.tfvars`:**
 
@@ -209,7 +209,7 @@ terraform -chdir=terraform/bootstrap/dev init \
 terraform -chdir=terraform/bootstrap/dev apply
 ```
 
-### 3. Get Dev Outputs for Stage
+### 3. Get dev outputs for stage
 
 ```bash
 # Get dev project ID
@@ -222,7 +222,7 @@ echo "Dev project: $DEV_PROJECT"
 echo "Dev registry: $DEV_REGISTRY"
 ```
 
-### 4. Bootstrap Stage
+### 4. Bootstrap stage
 
 **Edit `terraform/bootstrap/stage/terraform.tfvars`:**
 
@@ -251,7 +251,7 @@ terraform -chdir=terraform/bootstrap/stage init \
 terraform -chdir=terraform/bootstrap/stage apply
 ```
 
-### 5. Get Stage Outputs for Prod
+### 5. Get stage outputs for prod
 
 ```bash
 # Get stage project ID
@@ -264,7 +264,7 @@ echo "Stage project: $STAGE_PROJECT"
 echo "Stage registry: $STAGE_REGISTRY"
 ```
 
-### 6. Bootstrap Prod
+### 6. Bootstrap prod
 
 **Edit `terraform/bootstrap/prod/terraform.tfvars`:**
 
@@ -291,10 +291,10 @@ prod_apply_prevent_self_review = false # true for a team
 prod_apply_can_admins_bypass   = true  # false for strict release control
 ```
 
-The `prod_apply_*` variables configure the `prod-apply` approval gate, and bootstrap limits `prod` and `prod-apply` to `prod-v*.*.*` tags. Every apply enforces these values, so change them here rather than in the GitHub UI. Settings and recommendations: [Protection Strategies](protection-strategies.md#environment-protection-automated).
+The `prod_apply_*` variables configure the `prod-apply` approval gate, and bootstrap limits `prod` and `prod-apply` to `prod-v*.*.*` tags. Every apply enforces these values, so change them here rather than in the GitHub UI. Settings and recommendations: [Protection strategies](protection-strategies.md#environment-protection-automated).
 
 > [!IMPORTANT]
-> Required reviewers are not available on private repositories outside GitHub Enterprise: leave both reviewer lists empty there, and `prod-apply` deploys without approval. Check the plan table in [Protection Strategies](protection-strategies.md#private-repositories) before relying on the gate.
+> Required reviewers are not available on private repositories outside GitHub Enterprise: leave both reviewer lists empty there, and `prod-apply` deploys without approval. Check the plan table in [Protection strategies](protection-strategies.md#private-repositories) before relying on the gate.
 
 **Bootstrap:**
 
@@ -304,7 +304,7 @@ terraform -chdir=terraform/bootstrap/prod init \
 terraform -chdir=terraform/bootstrap/prod apply
 ```
 
-### 7. Verify All Environments
+### 7. Verify all environments
 
 **Check GitHub Environments:**
 1. Settings → Environments
@@ -332,11 +332,11 @@ gh api repos/:owner/:repo/environments | jq -r '.environments[].name'
 gh api repos/:owner/:repo/rulesets | jq '.[] | {name, enforcement, target}'
 ```
 
-## Claude PR Review
+## Claude PR review
 
-The `claude.yml` workflow adds an automated Claude code review on pull requests plus a manual `@claude` trigger. It needs a one-time setup beyond bootstrap: install the Claude GitHub App, then pick a model auth path, either enabling the Claude model in the dev project for the default Vertex AI path or setting a repository secret to call the Anthropic API instead. See [Claude PR Review](claude-pr-review.md).
+The `claude.yml` workflow adds an automated Claude code review on pull requests plus a manual `@claude` trigger. It needs a one-time setup beyond bootstrap: install the Claude GitHub App, then pick a model auth path, either enabling the Claude model in the dev project for the default Vertex AI path or setting a repository secret to call the Anthropic API instead. See [Claude PR review](claude-pr-review.md).
 
-## Important Notes
+## Important notes
 
 **Migrating Existing Local Bootstrap State:**
 - If you bootstrapped before remote state was introduced, your existing state is local (`terraform/bootstrap/{env}/terraform.tfstate`)
@@ -350,7 +350,7 @@ The `claude.yml` workflow adds an automated Claude code review on pull requests 
 
 **Terraform State Bucket Names:**
 - Each bootstrap environment requires its GCS bucket name in two places: `terraform.tfvars` (`terraform_state_bucket`) and the `-backend-config` flag on `terraform init`
-- Record the `terraform_state_buckets` output after running pre-bootstrap — you need these names when bootstrapping each environment, including when adding environments incrementally later. If you've lost track, re-run `terraform -chdir=terraform/bootstrap/pre output` to retrieve them
+- Record the `terraform_state_buckets` output after running pre-bootstrap; you need these names when bootstrapping each environment, including when adding environments incrementally later; if you've lost track, re-run `terraform -chdir=terraform/bootstrap/pre output` to retrieve them
 - Bringing your own bucket: set it in `terraform.tfvars` and pass it directly to `-backend-config`; skip pre-bootstrap entirely
 
 **Sequential Bootstrap:**
@@ -377,15 +377,15 @@ The `claude.yml` workflow adds an automated Claude code review on pull requests 
 - `dev`, `stage`, `prod` - Standard deployment environments
 - `prod-apply` - Separate environment for the approval gate (reviewers from `terraform.tfvars`)
 
-## Extending the Main Module
+## Extending the main module
 
 > [!WARNING]
 > Bootstrap is frozen after initial setup. The services and IAM roles in `terraform/bootstrap/module/gcp/main.tf` are the minimum required to setup the CI/CD pipeline and are **NOT MANAGED** by any automation. Changes there will not be provisioned by GitHub Actions. Use `terraform/main/services.tf` and `terraform/main/iam.tf` instead.
 
-Two extension points in `terraform/main/` exist for post-bootstrap customization. Only grant roles and enable services your agent strictly requires — prefer narrow, least-privilege, resource-scoped roles over broad project-level grants.
+Two extension points in `terraform/main/` exist for post-bootstrap customization. Only grant roles and enable services your agent strictly requires. Prefer narrow, least-privilege, resource-scoped roles over broad project-level grants.
 
-- **`services.tf`** — Enable additional GCP APIs
-- **`iam.tf`** — Grant additional IAM roles to the GitHub Actions WIF principal so CI/CD can provision your agent's custom resources
+- **`services.tf`:** Enable additional GCP APIs
+- **`iam.tf`:** Grant additional IAM roles to the GitHub Actions WIF principal so CI/CD can provision your agent's custom resources
 
 Both use the same `for_each` + `triggers` pattern: one `time_sleep` instance per entry, created only when that entry is added. When the sets are empty (the default), no sleep resources are created and no delay occurs on apply.
 
@@ -427,9 +427,9 @@ resource "google_pubsub_subscription" "example" {
 }
 ```
 
-### Adding WIF Principal IAM Roles (`iam.tf`)
+### Adding WIF principal IAM roles (`iam.tf`)
 
-Adding a role to `wif_additional_roles` grants that role to the GitHub Actions WIF principal. Because GCP IAM propagation is eventually consistent, the template includes `time_sleep.wif_iam_propagation` (120s) to sequence role grants before dependent resource creation. One sleep instance is created per role — when `wif_additional_roles` is empty (the default), no sleep instances are created and no delay occurs.
+Adding a role to `wif_additional_roles` grants that role to the GitHub Actions WIF principal. Because GCP IAM propagation is eventually consistent, the template includes `time_sleep.wif_iam_propagation` (120s) to sequence role grants before dependent resource creation. One sleep instance is created per role; when `wif_additional_roles` is empty (the default), no sleep instances are created and no delay occurs.
 
 ```hcl
 # terraform/main/iam.tf
@@ -449,7 +449,7 @@ resource "google_bigquery_dataset" "example" {
 }
 ```
 
-If a resource requires multiple new roles, list each sleep instance explicitly — the resource will wait until all specified roles have propagated:
+If a resource requires multiple new roles, list each sleep instance explicitly: the resource will wait until all specified roles have propagated:
 
 ```hcl
 resource "google_pubsub_subscription" "example" {
@@ -461,15 +461,15 @@ resource "google_pubsub_subscription" "example" {
 }
 ```
 
-### How the WIF Principal Identifier Flows
+### How the WIF principal identifier flows
 
-Bootstrap creates the WIF principal and exports it as a GitHub Environment Variable (`WORKLOAD_IDENTITY_POOL_PRINCIPAL_IDENTIFIER`). The CI/CD workflow passes it to Terraform as `TF_VAR_workload_identity_pool_principal_identifier`, making it available in `iam.tf` as `var.workload_identity_pool_principal_identifier` — no hardcoding or bootstrap output look-up needed.
+Bootstrap creates the WIF principal and exports it as a GitHub Environment Variable (`WORKLOAD_IDENTITY_POOL_PRINCIPAL_IDENTIFIER`). The CI/CD workflow passes it to Terraform as `TF_VAR_workload_identity_pool_principal_identifier`, making it available in `iam.tf` as `var.workload_identity_pool_principal_identifier`, with no hardcoding or bootstrap output look-up needed.
 
-### Why Not Re-Run Bootstrap Instead?
+### Why not re-run bootstrap instead?
 
-An admin re-running bootstrap to add services and IAM roles reintroduces a human dependency into the CI/CD pipeline: every future customization requires admin availability and coordination. The extension point pattern scales — any developer can add services and roles through a normal PR, and CI/CD applies them automatically on merge.
+An admin re-running bootstrap to add services and IAM roles reintroduces a human dependency into the CI/CD pipeline: every future customization requires admin availability and coordination. The extension point pattern scales: any developer can add services and roles through a normal PR, and CI/CD applies them automatically on merge.
 
-## Bootstrap Outputs
+## Bootstrap outputs
 
 **Key outputs (use for downstream configuration):**
 
@@ -483,13 +483,11 @@ terraform -chdir=terraform/bootstrap/dev output -raw artifact_registry_name
 terraform -chdir=terraform/bootstrap/dev output -raw terraform_state_bucket
 ```
 
-> [!NOTE] `terraform_state_bucket` is an input to bootstrap (sourced from pre-bootstrap outputs via `terraform.tfvars`) that bootstrap passes through to GitHub Environment Variables. Bootstrap does not create this bucket — pre-bootstrap does.
+> [!NOTE] `terraform_state_bucket` is an input to bootstrap (sourced from pre-bootstrap outputs via `terraform.tfvars`) that bootstrap passes through to GitHub Environment Variables. Bootstrap does not create this bucket; pre-bootstrap does.
 
 **Use cases:**
 - Promotion variables for next environment bootstrap
 - Troubleshooting WIF authentication
 - Verifying resource names
-
----
 
 ← [Back to References](README.md) | [Documentation](../README.md)

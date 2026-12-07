@@ -139,7 +139,7 @@ directory = "htmlcov"
 # collection rather than silently route a test into the wrong workflow step.
 addopts = "--import-mode=importlib --strict-markers"
 # Bare `pytest` runs only the fast, deterministic unit lane; other lanes run by
-# explicit path (e.g. `uv run pytest tests/integration`) — see AGENTS.md Testing Patterns
+# explicit path (e.g. `uv run pytest tests/integration`) — see AGENTS.md Testing patterns
 testpaths = ["tests/unit"]
 # Registered markers (pytest-native categorization) enable `-m` selection like
 # `-m "not integration"`; lanes themselves still run by explicit path above

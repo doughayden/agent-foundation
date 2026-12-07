@@ -6,12 +6,12 @@ One-time setup that makes `main` require a reviewed pull request and passing CI,
 
 ## What the ruleset enforces
 
-- Every change to `main` goes through a pull request with an approval from a code owner. A new push dismisses earlier approvals.
-- The `status` check from CI and the `title` check from the Conventional PR workflow must pass, on a branch that is up to date with `main`.
-- Every commit on a pull request branch must be [signed and verified](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#require-signed-commits), or the pull request can't merge. GitHub signs the squash commit for you. Commits from GitHub App bots like Dependabot are signed automatically. See [About commit signature verification](https://docs.github.com/en/authentication/managing-commit-signature-verification/about-commit-signature-verification).
-- Pull requests merge only by squash, and `main` rejects merge commits, so its history stays linear: one commit per pull request ([Require linear history](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#require-linear-history)).
-- Nobody can force-push to `main` or delete it.
-- Repository admins can bypass these rules, so a solo maintainer can still merge their own pull requests.
+- Every change to `main` goes through a pull request with an approval from a code owner, and a new push dismisses earlier approvals
+- The `status` check from CI and the `title` check from the Conventional PR workflow must pass, on a branch that is up to date with `main`
+- Every commit on a pull request branch must be [signed and verified](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#require-signed-commits), or the pull request can't merge; GitHub signs the squash commit for you, and commits from GitHub App bots like Dependabot are signed automatically ([About commit signature verification](https://docs.github.com/en/authentication/managing-commit-signature-verification/about-commit-signature-verification))
+- Pull requests merge only by squash, and `main` rejects merge commits, so its history stays linear: one commit per pull request ([Require linear history](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#require-linear-history))
+- Nobody can force-push to `main` or delete it
+- Repository admins can bypass these rules, so a solo maintainer can still merge their own pull requests
 
 ## Apply the ruleset
 
@@ -80,9 +80,9 @@ The same setting is under **Settings → General → Pull Requests → Allow squ
 
 Anyone with access to the repo can still review and comment; only a code owner's approval counts toward merging. To change who approves, edit that line:
 
-- **A team:** `* @your-org/your-team`, so any member can approve. The team needs write access to the repo.
-- **Several people:** `* @alice @bob`, so either one can approve.
-- **Per path:** add lines like `docs/ @your-org/writers` below the `*` line. The last matching line wins.
+- **A team:** `* @your-org/your-team`, so any member can approve; the team needs write access to the repo
+- **Several people:** `* @alice @bob`, so either one can approve
+- **Per path:** add lines like `docs/ @your-org/writers` below the `*` line; the last matching line wins
 
 Each owner needs write access to the repo. To check the file for unknown owners and syntax errors after pushing it, run `gh api repos/{owner}/{repo}/codeowners/errors` ([List CODEOWNERS errors](https://docs.github.com/en/rest/repos/repos#list-codeowners-errors)). See [About code owners](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners) for the full syntax.
 
@@ -90,10 +90,10 @@ Each owner needs write access to the repo. To check the file for unknown owners 
 
 The ruleset requires two checks, one per workflow:
 
-- **`status`:** a job in `.github/workflows/ci.yml` that waits for every other CI job, then runs `scripts/check-ci-status.sh`, which fails if any of them failed or was cancelled. A skipped job passes. When you add a CI job, add it to the `status` job's `needs` list; the ruleset stays unchanged, and the pin-parity tests fail until the job is listed.
-- **`title`:** the Conventional PR workflow (`.github/workflows/conventional-pr.yml`) runs `scripts/check-pr-title.sh` on the pull request title, checking its Conventional Commits format and spelling. It reruns when the title or description is edited, without rerunning CI.
+- **`status`:** a job in `.github/workflows/ci.yml` that waits for every other CI job, then runs `scripts/check-ci-status.sh`, which fails if any of them failed or was cancelled; a skipped job passes
+- **`title`:** the Conventional PR workflow (`.github/workflows/conventional-pr.yml`) runs `scripts/check-pr-title.sh` on the pull request title, checking its Conventional Commits format and spelling; it reruns when the title or description is edited, without rerunning CI
 
-GitHub matches a required check by its job name, so keep each one unique across workflows.
+When you add a CI job, add it to the `status` job's `needs` list; the ruleset stays unchanged, and the pin-parity tests fail until the job is listed. GitHub matches a required check by its job name, so keep each one unique across workflows.
 
 ## Set up the release App
 

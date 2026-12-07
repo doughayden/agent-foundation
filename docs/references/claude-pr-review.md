@@ -1,4 +1,4 @@
-# Claude PR Review
+# Claude PR review
 
 Automated code review on pull requests, powered by Claude.
 
@@ -6,8 +6,8 @@ Automated code review on pull requests, powered by Claude.
 
 The `claude.yml` workflow adds two jobs to the repository:
 
-- An automated code review on every pull request when it is opened.
-- A manual `@claude` trigger for on-demand review or assistance from a comment.
+- An automated code review on every pull request when it is opened
+- A manual `@claude` trigger for on-demand review or assistance from a comment
 
 Both jobs run in the `dev` GitHub Environment. The review model is pinned in `claude.yml` (`claude_args: --model`). The review follows the repository's `AGENTS.md`: the Claude Code version that `claude-code-action` installs reads it natively on every auth path, Vertex AI included ([AGENTS.md support](https://code.claude.com/docs/en/memory#when-agents-md-support-is-unavailable)).
 
@@ -52,35 +52,35 @@ All three paths need the Claude GitHub App installed (below). Switching is addin
 
 `claude-code-action` mints its GitHub token by exchanging an OIDC token with the Claude GitHub App. Without the app installed on the repository, the review cannot run regardless of which model auth path you use. Install it from [github.com/apps/claude](https://github.com/apps/claude).
 
-### 2a. Vertex AI path: enable the Claude model in the dev project
+### 2a. Vertex AI path: Enable the Claude model in the dev project
 
 Both review jobs run in the `dev` GitHub Environment and call Vertex in the dev project, so enable the model in the dev project only, even in production mode.
 
-1. Enable the Claude model the workflow pins (model ID at `claude_args: --model <model_id>`) in the dev project and accept the Anthropic terms, following [Use Claude models on Google Cloud](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude).
-2. Confirm the model supports the endpoint configured by `CLOUD_ML_REGION` in `claude.yml`.
-3. Confirm the project has quota for that model on that endpoint.
+1. Enable the Claude model the workflow pins (model ID at `claude_args: --model <model_id>`) in the dev project and accept the Anthropic terms, following [Use Claude models on Google Cloud](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude)
+2. Confirm the model supports the endpoint configured by `CLOUD_ML_REGION` in `claude.yml`
+3. Confirm the project has quota for that model on that endpoint
 
 The dev project's bootstrap already enables the Vertex AI API and grants its WIF principal `roles/aiplatform.user`, so no further API or IAM changes are needed.
 
 > [!NOTE]
 > Skip Anthropic's [Using with Amazon Bedrock and Google Cloud](https://code.claude.com/docs/en/github-actions#using-with-amazon-bedrock-and-google-cloud) guide's Workload Identity Federation and service-account steps. Bootstrap already provisions the WIF the workflow uses, and grants `roles/aiplatform.user` directly to the WIF principal rather than impersonating a service account, which is Google Cloud's recommended [direct resource access](https://docs.cloud.google.com/iam/docs/workload-identity-federation#access_management) pattern. `claude.yml` reads the `WORKLOAD_IDENTITY_PROVIDER` and `GOOGLE_CLOUD_PROJECT` GitHub Variables bootstrap creates.
 
-### 2b. API key path: add an organization API key
+### 2b. API key path: Add an organization API key
 
-1. In the [Anthropic Console](https://console.anthropic.com/settings/keys), create an API key under the organization. Scope it to a Workspace so its spend is capped and tracked separately.
-2. Add it as the `ANTHROPIC_API_KEY` repository secret (GitHub Actions > Secrets and variables > Actions).
-3. Confirm the workspace has access to the model the workflow pins.
+1. In the [Anthropic Console](https://console.anthropic.com/settings/keys), create an API key under the organization; scope it to a Workspace so its spend is capped and tracked separately
+2. Add it as the `ANTHROPIC_API_KEY` repository secret (GitHub Actions > Secrets and variables > Actions)
+3. Confirm the workspace has access to the model the workflow pins
 
 Nothing else changes. The workflow skips its Google Cloud authentication step whenever either override secret is present, so the review runs without touching GCP.
 
 > [!NOTE]
 > Use an organization key rather than a personal one. It survives staff changes, is revocable independently of any individual, and carries the workspace's spend limit.
 
-### 2c. OAuth token path: add a Claude Code OAuth token
+### 2c. OAuth token path: Add a Claude Code OAuth token
 
-1. Run `claude setup-token` in a terminal and complete the browser sign-in. It prints a long-lived OAuth token tied to the Claude account you signed in with.
-2. Add it as the `CLAUDE_CODE_OAUTH_TOKEN` repository secret (GitHub Actions > Secrets and variables > Actions).
-3. Confirm the account's plan covers the model the workflow pins.
+1. Run `claude setup-token` in a terminal and complete the browser sign-in; it prints a long-lived OAuth token tied to the Claude account you signed in with
+2. Add it as the `CLAUDE_CODE_OAUTH_TOKEN` repository secret (GitHub Actions > Secrets and variables > Actions)
+3. Confirm the account's plan covers the model the workflow pins
 
 Leave `ANTHROPIC_API_KEY` unset, or the API key takes precedence.
 
@@ -111,7 +111,5 @@ Action skipped due to workflow validation error. ... your workflow will begin wo
 This is expected ([claude-code-action#443](https://github.com/anthropics/claude-code-action/issues/443)). The updated review runs on pull requests opened after the change merges to the default branch. A fresh repo created from the template already ships the matching workflow, so its first pull request is reviewed normally.
 
 Adding or removing the `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN` secret is not a workflow edit and does not trigger this guard. It takes effect on the next run.
-
----
 
 ← [Back to References](README.md) | [Documentation](../README.md)

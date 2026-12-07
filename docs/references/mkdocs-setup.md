@@ -1,4 +1,4 @@
-# MkDocs Documentation Site Setup
+# MkDocs documentation site setup
 
 This template includes a MkDocs documentation site that automatically deploys to GitHub Pages.
 
@@ -25,9 +25,9 @@ After your first push to `main`:
 
 ---
 
-## Customize Your Site
+## Customize your site
 
-### Update Branding
+### Update branding
 
 **Site name** (`mkdocs.yml`):
 ```yaml
@@ -51,7 +51,7 @@ theme:
 }
 ```
 
-### Add Your Documentation
+### Add your documentation
 
 1. Create markdown files in `docs/`
 2. Add to navigation in `mkdocs.yml`:
@@ -69,7 +69,7 @@ theme:
 
 ---
 
-## File Structure
+## File structure
 
 ```
 docs/

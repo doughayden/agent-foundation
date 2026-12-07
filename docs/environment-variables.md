@@ -1,4 +1,4 @@
-# Environment Variables
+# Environment variables
 
 Complete configuration reference. Single source of truth.
 
@@ -7,7 +7,7 @@ See `.env.example` in the repository root for template configuration with inline
 > [!NOTE]
 > A variable set in the environment (your shell, a command prefix like `LOG_LEVEL=DEBUG uv run server`, or the platform) always wins over the same key in `.env`. `.env` only fills in variables that are unset. See [Precedence](#precedence).
 
-## Quick Reference
+## Quick reference
 
 | Variable | Required | Default | Purpose |
 |----------|----------|---------|---------|
@@ -52,22 +52,23 @@ These must be set for the agent to function.
 - **Value:** `TRUE`
 - **Purpose:** Enables Vertex AI authentication for Gemini models
 - **Where:** Set locally in `.env`, auto-configured in Cloud Run
-- **Note:** Replaces `GOOGLE_GENAI_USE_VERTEXAI`, deprecated in ADK 2.4.0. The old name still resolves, but every request that reads it emits a `DeprecationWarning`. Update an existing local `.env` to silence it. When both are set, `GOOGLE_GENAI_USE_ENTERPRISE` wins
+- **Note:** Replaces `GOOGLE_GENAI_USE_VERTEXAI`, deprecated in ADK 2.4.0; the old name still resolves, but every request that reads it emits a `DeprecationWarning`
+- **Migration:** Update an existing local `.env` to silence the warning; when both are set, `GOOGLE_GENAI_USE_ENTERPRISE` wins
 
 **GOOGLE_CLOUD_PROJECT**
-- **Value:** Your GCP project ID (e.g., `your-project-id`)
+- **Value:** Your GCP project ID (like `your-project-id`)
 - **Purpose:** Identifies the Google Cloud project for Vertex AI and other GCP services
 - **Where:** Set locally in `.env`, configured via Terraform for Cloud Run
 
 **GOOGLE_CLOUD_LOCATION**
-- **Value:** Vertex AI model endpoint location (e.g., `global` or `us-central1`)
-- **Purpose:** Routes Vertex AI model calls only. Does not set the deployment region. Infrastructure placement is controlled separately by the `region` Terraform variable (`REGION` GitHub Environment Variable)
+- **Value:** Vertex AI model endpoint location (like `global` or `us-central1`)
+- **Purpose:** Routes Vertex AI model calls only; does not set the deployment region; infrastructure placement is controlled separately by the `region` Terraform variable (`REGION` GitHub Environment Variable)
 - **Where:** Set locally in `.env`, configured via Terraform for Cloud Run (`TF_VAR_google_cloud_location`)
 
-### Agent Identification
+### Agent identification
 
 **AGENT_NAME**
-- **Value:** Unique identifier (e.g., `your-agent`)
+- **Value:** Unique identifier (like `your-agent`)
 - **Purpose:** Identifies cloud resources, logs, and traces
 - **Where:** Set locally in `.env`, set before bootstrap (used for Terraform resource naming)
 - **Note:** Used as base name for Terraform resources (`{agent_name}-{environment}`)
@@ -80,53 +81,55 @@ These must be set for the agent to function.
   - `EVENT_ONLY` - Put prompts and responses on `gen_ai.client.inference.operation.details` log records (GenAI events), shown in Cloud Trace's Input/Output view
   - `SPAN_ONLY` - Put them on span attributes: `gen_ai.input.messages` and `gen_ai.output.messages` on model calls, `gen_ai.tool.call.arguments` and `gen_ai.tool.call.result` on tool calls
   - `SPAN_AND_EVENT` - Both
-- **Purpose:** Controls whether and where ADK records GenAI message content, including tool arguments and results. Live streaming content follows `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS` instead
-- **Where:** Set locally in `.env`; per environment in `terraform/main/env.tf` for Cloud Run ([Deployed Values](#deployed-values-cloud-run)). Required in every environment there, and the plan rejects any other value
-- **Reference:** [Message Content Capture](observability.md#message-content-capture) (recommended values and why) and OpenTelemetry's [GenAI utilities](https://github.com/open-telemetry/opentelemetry-python-genai/tree/main/util/opentelemetry-util-genai)
+- **Purpose:** Controls whether and where ADK records GenAI message content, including tool arguments and results; live streaming content follows `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS` instead
+- **Where:** Set locally in `.env`; per environment in `terraform/main/env.tf` for Cloud Run ([Deployed values](#deployed-values-cloud-run)); required in every environment there, and the plan rejects any other value
+- **Reference:** [Message content capture](observability.md#message-content-capture) (recommended values and why) and OpenTelemetry's [GenAI utilities](https://github.com/open-telemetry/opentelemetry-python-genai/tree/main/util/opentelemetry-util-genai)
 - **Security:** For sensitive data, set `NO_CONTENT` and `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=false`
 
 **ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS**
 - **Default:** `true` when unset (ADK's default, independent of the capture mode); the Cloud Run service sets `false` whenever its capture mode is `NO_CONTENT`
-- **Purpose:** Read by ADK, not `ServerEnv`. Under ADK's default telemetry schema it only controls live streaming (`/run_live`): the content sent to the model, on the `gcp.vertex.agent.data` span attribute. It also controls content on ADK's deprecated legacy schema (`ADK_TELEMETRY_SCHEMA_VERSION_OPT_IN=otel_semconv_1_36`). `false` leaves them empty
+- **Purpose:** Read by ADK, not `ServerEnv`; under ADK's default telemetry schema it only controls live streaming (`/run_live`): the content sent to the model, on the `gcp.vertex.agent.data` span attribute
+- **Legacy schema:** Also controls content on ADK's deprecated legacy schema (`ADK_TELEMETRY_SCHEMA_VERSION_OPT_IN=otel_semconv_1_36`); `false` leaves both empty
 - **Where:** `.env` locally; derived from the environment's capture mode in `terraform/main/main.tf` on Cloud Run (an entry in `terraform/main/env.tf` overrides it)
-- **Reference:** [Message Content Capture](observability.md#message-content-capture)
+- **Reference:** [Message content capture](observability.md#message-content-capture)
 
 ---
 
-## Cloud Resources
+## Cloud resources
 
-Deployed persistence for sessions, memory, and artifacts. Set locally to run against deployed resources: all of them for Docker Compose ([Development: Connect to Deployed Resources](development.md#connect-to-deployed-resources)), or individual URIs for `uv run server` ([Cloud Backend Options](references/cloud-backend-options.md)). `uv run server` and Compose read the same `.env`. Terraform sets the service URIs on Cloud Run; the bastion values are local only. Unset, ADK stores sessions and artifacts locally under `src/<package>/.adk/` and keeps memory in-process.
+Deployed persistence for sessions, memory, and artifacts. Set locally to run against deployed resources: all of them for Docker Compose ([Development: Connect to deployed resources](development.md#connect-to-deployed-resources)), or individual URIs for `uv run server` ([Cloud backend options](references/cloud-backend-options.md)). `uv run server` and Compose read the same `.env`. Terraform sets the service URIs on Cloud Run; the bastion values are local only. Unset, ADK stores sessions and artifacts locally under `src/<package>/.adk/` and keeps memory in-process.
 
 **BASTION_INSTANCE**
-- **Value:** Bastion VM instance name (e.g., `my-agent-dev-bastion`)
+- **Value:** Bastion VM instance name (like `my-agent-dev-bastion`)
 - **Purpose:** IAP tunnel target for docker-compose Cloud SQL connectivity
 - **Where:** Set locally in `.env` for docker-compose (the IAP tunnel container uses this)
 - **How to get:** GitHub Actions job summary or `terraform output bastion_instance`
-- **Note:** Only used by docker-compose, not by the application. Cloud Run connects to Cloud SQL via direct VPC egress.
+- **Note:** Only used by docker-compose, not by the application; Cloud Run connects to Cloud SQL via direct VPC egress
 
 **BASTION_ZONE**
-- **Value:** GCE zone (e.g., `us-central1-b`)
+- **Value:** GCE zone (like `us-central1-b`)
 - **Purpose:** Zone of the bastion host for IAP tunnel
 - **Where:** Set locally in `.env` for docker-compose
 - **How to get:** GitHub Actions job summary or `terraform output bastion_zone`
-- **Note:** Only used by docker-compose.
+- **Note:** Only used by docker-compose
 
 **SESSION_SERVICE_URI**
-- **Value:** Service-specific URI with protocol prefix (e.g., `postgresql+asyncpg://sa-name@project.iam:@localhost:5432/agent_sessions`)
+- **Value:** Service-specific URI with protocol prefix (like `postgresql+asyncpg://sa-name@project.iam:@localhost:5432/agent_sessions`)
 - **Purpose:** Session persistence (production-consistent behavior)
 - **Where:** Set locally in `.env` for Docker Compose, auto-configured in Cloud Run
 - **How to get:** GitHub Actions job summary (`gh run view <run-id>`) or `terraform output session_service_uri`
-- **Note:** Database Session Service connects through Cloud SQL Auth Proxy on localhost. IAM database auth — no password needed. Unset: SQLite under `src/<package>/.adk/`, kept across restarts.
+- **Note:** Database Session Service connects through Cloud SQL Auth Proxy on localhost; IAM database auth, no password needed
+- **Unset:** SQLite under `src/<package>/.adk/`, kept across restarts
 
 **MEMORY_SERVICE_URI**
-- **Value:** Service-specific URI with protocol prefix (e.g., `agentengine://projects/123/locations/us-central1/reasoningEngines/456`)
+- **Value:** Service-specific URI with protocol prefix (like `agentengine://projects/123/locations/us-central1/reasoningEngines/456`)
 - **Purpose:** Memory persistence (production-consistent behavior)
 - **Where:** Set locally in `.env` for Docker Compose, auto-configured in Cloud Run
 - **How to get:** GitHub Actions job summary (`gh run view <run-id>`) or `terraform output memory_service_uri`
 - **Note:** Unset: in-memory, reset on restart
 
 **ARTIFACT_SERVICE_URI**
-- **Value:** GCS bucket URI (e.g., `gs://your-artifact-bucket`)
+- **Value:** GCS bucket URI (like `gs://your-artifact-bucket`)
 - **Purpose:** Artifact storage persistence (production-consistent behavior)
 - **Where:** Set locally in `.env` for Docker Compose, auto-configured in Cloud Run
 - **How to get:** GitHub Actions job summary (`gh run view <run-id>`) or GCP Console (Cloud Storage → Buckets)
@@ -134,7 +137,7 @@ Deployed persistence for sessions, memory, and artifacts. Set locally to run aga
 
 ---
 
-## Runtime Configuration (Optional)
+## Runtime configuration (optional)
 
 ### Logging
 
@@ -148,7 +151,7 @@ Deployed persistence for sessions, memory, and artifacts. Set locally to run aga
   LOG_LEVEL=DEBUG uv run server
   ```
 
-### OpenTelemetry Export
+### OpenTelemetry export
 
 Every signal exports to the Google Cloud Telemetry API with Application Default Credentials. `telemetry.py` passes the endpoint to every exporter explicitly, so the SDK's `OTEL_EXPORTER_OTLP_*` endpoint variables have no effect. On Cloud Run, metrics go to Google automatically; locally they go only when you add `cloud.region=<region>` to `OTEL_RESOURCE_ATTRIBUTES`. The OpenTelemetry SDK reads these variables itself, from `.env` or the shell.
 
@@ -157,20 +160,21 @@ Every signal exports to the Google Cloud Telemetry API with Application Default 
 
 **OTEL_RESOURCE_ATTRIBUTES**
 - **Default:** unset (no `service.namespace`)
-- **Purpose:** Override or add resource attributes on every signal. A key set here wins over the template's value (like `service.name`). Set `service.namespace` to a unique value, like your name, so teammates can filter to your local experiments
-- **Where:** `.env` or the shell; Terraform sets `service.namespace=<environment>` on the Cloud Run service, and an entry in `terraform/main/env.tf` replaces that value ([Deployed Values](#deployed-values-cloud-run))
+- **Purpose:** Override or add resource attributes on every signal; a key set here wins over the template's value (like `service.name`); set `service.namespace` to a unique value, like your name, so teammates can filter to your local experiments
+- **Where:** `.env` or the shell; Terraform sets `service.namespace=<environment>` on the Cloud Run service, and an entry in `terraform/main/env.tf` replaces that value ([Deployed values](#deployed-values-cloud-run))
 - **Format:** comma-separated `key=value` pairs, like `OTEL_RESOURCE_ATTRIBUTES=service.name=my-agent,service.namespace=alice-local`
 - **Metrics locally:** add `cloud.region=<region>` (like `cloud.region=us-central1`) to send metrics to Google from your machine; without a region, metrics are off
 - **Note:** The SDK also honors the standard `OTEL_SERVICE_NAME`, which wins over `service.name` in `OTEL_RESOURCE_ATTRIBUTES`; the template neither sets nor prints it
 
 **OTEL_TRACES_SAMPLER**
 - **Default:** unset (the template's sampler records every span, including under Cloud Run's unsampled `traceparent`)
-- **Purpose:** Replace the template's trace sampler with a standard SDK one, read with `OTEL_TRACES_SAMPLER_ARG`. Pick one that ignores the parent's sampled flag, like `traceidratio`: a parent-based sampler drops most agent spans on Cloud Run. Why: [OpenTelemetry Architecture](references/opentelemetry-architecture.md#trace-context-and-sampling)
-- **Where:** `.env` or the shell; on Cloud Run, add it per environment in `terraform/main/env.tf` (example in [Deployed Values](#deployed-values-cloud-run))
+- **Purpose:** Replace the template's trace sampler with a standard SDK one, read with `OTEL_TRACES_SAMPLER_ARG`; pick one that ignores the parent's sampled flag, like `traceidratio`: a parent-based sampler drops most agent spans on Cloud Run
+- **Why:** [OpenTelemetry architecture](references/opentelemetry-architecture.md#trace-context-and-sampling)
+- **Where:** `.env` or the shell; on Cloud Run, add it per environment in `terraform/main/env.tf` (example in [Deployed values](#deployed-values-cloud-run))
 
 The SDK reads its other standard variables too; the template sets none of them on Cloud Run. See the OpenTelemetry [SDK environment variables](https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/).
 
-### Agent Features
+### Agent features
 
 **SERVE_WEB_INTERFACE**
 - **Default:** `FALSE`
@@ -217,7 +221,7 @@ The SDK reads its other standard variables too; the template sets none of them o
 
 **ADK_EXPERIMENTAL_TELEMETRY**
 - **Default:** `FALSE` when unset; `.env.example` and the Cloud Run service (`terraform/main/main.tf`) set `TRUE`
-- **Purpose:** Read by ADK, not `ServerEnv`. Adds ADK's `adk.experimental.*` metrics (token breakdowns, workflow call counts, skill loads, compactions) and experimental span data. ADK's seven default `gen_ai.*` metrics need no flag
+- **Purpose:** Read by ADK, not `ServerEnv`; adds ADK's `adk.experimental.*` metrics (token breakdowns, workflow call counts, skill loads, compactions) and experimental span data; ADK's seven default `gen_ai.*` metrics need no flag
 - **Where:** `.env` locally; set by the template wiring in `terraform/main/main.tf` on Cloud Run
 
 **ADK_SUPPRESS_EXPERIMENTAL_FEATURE_WARNINGS**
@@ -228,24 +232,26 @@ The SDK reads its other standard variables too; the template sets none of them o
   - `FALSE` - Show warnings
   - `TRUE` - Suppress warnings
 
-### Cloud Run Auto-Set (Read-Only)
+### Cloud Run auto-set (read-only)
 
 These variables are automatically set by Cloud Run. Do not set manually.
 
 **K_CONFIGURATION**
 - **Default:** unset (local development)
-- **Purpose:** Cloud Run configuration name. `telemetry.py` reads it for the `configuration_name` label that places OTLP logs on the `cloud_run_revision` resource; the GCP resource detector supplies the other labels
+- **Purpose:** Cloud Run configuration name; `telemetry.py` reads it for the `configuration_name` label that places OTLP logs on the `cloud_run_revision` resource; the GCP resource detector supplies the other labels
 - **Where:** Auto-set by Cloud Run
 - **Example:** `your-agent-dev`
 
 ---
 
-## Deployed Values (Cloud Run)
+## Deployed values (Cloud Run)
 
 `terraform/main/env.tf` holds the Cloud Run service's environment variables per environment, in `local.run_app_env_config`. Terraform merges the deploying environment's entry over the template wiring in `terraform/main/main.tf` (service URIs, project, agent name, resource attributes and similar), so changes go through review. Pull requests plan dev only: a change to the dev entry shows in the PR's plan, while stage and prod changes first show in the merge run's plan (production mode) and the promotion's prod plan.
 
-- **Capture mode:** required in every environment's entry. The plan fails, in any environment, when one entry omits it or sets a value outside the four modes. Recommended values per environment: [Message Content Capture](observability.md#message-content-capture)
-- **Overrides:** an entry wins over a template-wired key of the same name, like `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS` or `ALLOW_ORIGINS`. Overriding a service URI points the service at a different backend. An `OTEL_RESOURCE_ATTRIBUTES` entry replaces the whole template value, so keep `service.namespace=<environment>` in it or telemetry loses its environment filter
+- **Capture mode:** required in every environment's entry; the plan fails, in any environment, when one entry omits it or sets a value outside the four modes
+- **Recommended capture mode values per environment:** [Message content capture](observability.md#message-content-capture)
+- **Overrides:** an entry wins over a template-wired key of the same name, like `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS` or `ALLOW_ORIGINS`; overriding a service URI points the service at a different backend
+- **Resource attributes:** an `OTEL_RESOURCE_ATTRIBUTES` entry replaces the whole template value, so keep `service.namespace=<environment>` in it or telemetry loses its environment filter
 - **Plain values only:** keep secrets out of the map
 
 **Add a variable to one environment**, like a ratio trace sampler in prod only ([OTEL_TRACES_SAMPLER](#opentelemetry-export)):
@@ -267,11 +273,11 @@ The plan for that environment shows an in-place update of its Cloud Run service 
 
 ---
 
-## CI/CD Only
+## CI/CD only
 
 These variables are used exclusively in GitHub Actions workflows. Do not set locally.
 
-### Terraform Inputs (TF_VAR_*)
+### Terraform inputs (TF_VAR_*)
 
 GitHub Environment Variables are mapped to Terraform inputs via `TF_VAR_*` prefix:
 
@@ -311,7 +317,7 @@ GitHub Environment Variables are mapped to Terraform inputs via `TF_VAR_*` prefi
 - **Source:** `${{ vars.WORKLOAD_IDENTITY_POOL_PRINCIPAL_IDENTIFIER }}` (GitHub Environment Variable, auto-created by bootstrap)
 - **Purpose:** WIF principal identifier for binding additional IAM roles in `terraform/main/iam.tf`
 
-### Test Lane Inputs
+### Test lane inputs
 
 Read by test lanes rather than by the application, so they never appear in `ServerEnv` or on Cloud Run. CI sets them from workflow inputs; set them locally only to run a lane by hand, as a prefix on the command itself.
 
@@ -320,23 +326,23 @@ Read by test lanes rather than by the application, so they never appear in `Serv
 
 **SMOKE_BASE_URL**, **SMOKE_INVOKER_SA**
 - **Source:** `smoke.yml`, from the apply job's `smoke_target_url` and `smoke_invoker_service_account_email` outputs
-- **Purpose:** Deployed service URL and the invoker SA the smoke client impersonates. See [Smoke Tests](references/smoke-tests.md)
+- **Purpose:** Deployed service URL and the invoker SA the smoke client impersonates; see [Smoke tests](references/smoke-tests.md)
 
 **INTEGRATION_DATABASE_URI**
 - **Source:** Not set in CI (the lane starts a throwaway `postgres:18` via testcontainers)
-- **Purpose:** Point the integration lane at an already-running Postgres instead. See [Integration Tests](references/integration-tests.md)
+- **Purpose:** Point the integration lane at an already-running Postgres instead; see [Integration tests](references/integration-tests.md)
 
-### Repository Secrets
+### Repository secrets
 
-Set in GitHub Actions > Secrets and variables > Actions. Both select the model auth path for the `claude.yml` PR review; when neither is set, the review authenticates via Workload Identity Federation and calls Vertex AI. See [Claude PR Review](references/claude-pr-review.md).
+Set in GitHub Actions > Secrets and variables > Actions. Both select the model auth path for the `claude.yml` PR review; when neither is set, the review authenticates via Workload Identity Federation and calls Vertex AI. See [Claude PR review](references/claude-pr-review.md).
 
 **ANTHROPIC_API_KEY**
 - **Source:** Repository secret (optional, set manually)
-- **Purpose:** Runs the review against the Anthropic API with an organization API key instead of Vertex AI. Takes precedence over `CLAUDE_CODE_OAUTH_TOKEN`
+- **Purpose:** Runs the review against the Anthropic API with an organization API key instead of Vertex AI; takes precedence over `CLAUDE_CODE_OAUTH_TOKEN`
 
 **CLAUDE_CODE_OAUTH_TOKEN**
 - **Source:** Repository secret (optional, set manually; generate with `claude setup-token`)
-- **Purpose:** Runs the review against the Anthropic API with an individual account's Claude Code OAuth token instead of Vertex AI. Ignored when `ANTHROPIC_API_KEY` is set. Expires about a year after creation and must be rotated
+- **Purpose:** Runs the review against the Anthropic API with an individual account's Claude Code OAuth token instead of Vertex AI; ignored when `ANTHROPIC_API_KEY` is set; expires about a year after creation and must be rotated
 
 > [!NOTE]
 > These two names are also what the local Claude Code CLI reads for its own authentication. The "do not set locally" guidance above applies to the `TF_VAR_*` variables, not to these.
@@ -345,15 +351,15 @@ Set in GitHub Actions > Secrets and variables > Actions. Both select the model a
 
 ## Reference
 
-### Where Variables Are Set
+### Where variables are set
 
 **Local Development:**
 - `.env` file in the directory where you run the server
-- Command line (e.g., `LOG_LEVEL=DEBUG uv run server`)
+- Command line (like `LOG_LEVEL=DEBUG uv run server`)
 - `compose.yml` (Docker Compose)
 
 **Cloud Run:**
-- Template wiring in `terraform/main/main.tf`, merged with the per-environment entry in `terraform/main/env.tf` ([Deployed Values](#deployed-values-cloud-run))
+- Template wiring in `terraform/main/main.tf`, merged with the per-environment entry in `terraform/main/env.tf` ([Deployed values](#deployed-values-cloud-run))
 
 **CI/CD:**
 - GitHub Environment Variables (auto-created by bootstrap)
@@ -379,7 +385,5 @@ Cloud Run never reads `.env` (`.dockerignore` keeps it out of the image), and Do
 - **Never commit `.env` files** to version control - Already gitignored
 - **Workload Identity Federation** - No service account keys needed for CI/CD
 - **Sensitive data** - Set `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=NO_CONTENT` and `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=false` when handling sensitive information
-
----
 
 ← [Back to Documentation](README.md)

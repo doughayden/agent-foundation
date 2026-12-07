@@ -1,4 +1,4 @@
-# Code Quality
+# Code quality
 
 Detailed code quality tools, enforcement strategies, and exclusion guidelines.
 
@@ -13,9 +13,9 @@ All configured in `pyproject.toml`.
 
 > [!NOTE]
 > THIS GUIDE IS A TEMPLATE
-> Replace `{your_agent}` found throughout the guide with your package name (e.g., `my_custom_agent`)
+> Replace `{your_agent}` found throughout the guide with your package name (like `my_custom_agent`)
 
-## Running Quality Checks
+## Running quality checks
 
 **Each tool, in suite order:**
 ```bash
@@ -45,9 +45,9 @@ Plus any other test lanes the project defines, like integration tests.
 
 Order matters: everything that rewrites files finishes before anything that only reads them. `ruff check --fix` can change layout the formatter must then normalize, and mypy should check the final source. `pyproject.toml` does not set ruff's `fix = true`, so a bare `ruff check` (no `--fix`) only reports.
 
-## Ruff Configuration
+## Ruff configuration
 
-### What We Enforce
+### What we enforce
 
 From `pyproject.toml`:
 ```toml
@@ -79,7 +79,7 @@ select = [
   - **S104**: Binding to 0.0.0.0 (flagged for security, intentional in containers)
   - **S105**: Possible hardcoded password (detects patterns like "password = 'secret'")
 
-### Per-file Exclusions
+### Per-file exclusions
 
 From `pyproject.toml`:
 ```toml
@@ -89,7 +89,7 @@ From `pyproject.toml`:
 
 **Why:** Tests use `assert` for validation. This is standard pytest practice and not a security concern.
 
-### Inline Exclusions
+### Inline exclusions
 
 **Real example from our codebase:**
 ```python
@@ -126,9 +126,9 @@ some_code()  # noqa
 Use `# noqa` only when:
 - Rule violation is intentional and well-justified
 - Auto-fix would make code less readable
-- External constraint prevents compliance (e.g., third-party API format)
+- External constraint prevents compliance (like third-party API format)
 
-### Ruff Auto-fix
+### Ruff auto-fix
 
 Ruff can automatically fix many issues:
 
@@ -146,7 +146,7 @@ uv run ruff check --diff
 - Whitespace and indentation (rules E, W)
 - Quote style normalization (rules Q)
 - Trailing commas (rules COM)
-- Simple code transformations (e.g., `os.path.join()` → `Path.joinpath()`)
+- Simple code transformations (like `os.path.join()` → `Path.joinpath()`)
 
 **What requires manual fixing:**
 - Complex logic issues
@@ -159,9 +159,9 @@ uv run ruff check --diff
 2. Run `uv run ruff format` second (formats the fixed code)
 3. Review remaining issues and fix manually
 
-## Mypy Configuration
+## Mypy configuration
 
-### What We Enforce
+### What we enforce
 
 From `pyproject.toml`:
 ```toml
@@ -185,10 +185,10 @@ warn_unreachable = true
 - Returning `Any` from a typed function is flagged (type safety leak)
 - `if my_str == 5:` is an error (comparing incompatible types)
 - Unused `# type: ignore` comments and redundant casts are errors
-- Names imported from a package that does not explicitly re-export them are errors (`no_implicit_reexport`). Import from the defining submodule instead, like `google.adk.tools.function_tool` rather than `google.adk.tools`
+- Names imported from a package that does not explicitly re-export them are errors (`no_implicit_reexport`); import from the defining submodule instead, like `google.adk.tools.function_tool` rather than `google.adk.tools`
 - Dead code after returns/raises is flagged (`warn_unreachable`)
 
-### Example Errors and Fixes
+### Example errors and fixes
 
 **Error: missing return annotation (`no-untyped-def`)**
 ```python
@@ -226,7 +226,7 @@ def greet(name: str | None = None) -> str:
     return f"Hello, {name or 'stranger'}"
 ```
 
-### Test Suite Typing Strategy
+### Test suite typing strategy
 
 mypy checks `tests/` alongside `src/`, with two overrides:
 
@@ -265,7 +265,7 @@ def mock_state(mocker: MockerFixture) -> MockType:
 - **Narrow parsed data with `isinstance()`** before returning it as a concrete type. `yaml.safe_load` and `json.loads` return `Any`.
 - **Third-party packages without type information** get a narrow `ignore_missing_imports` override in `pyproject.toml`, with a comment naming why. Check first whether a newer release or a stub package (`types-*`) supplies types.
 
-### Inline Exclusions
+### Inline exclusions
 
 **When you might need `# type: ignore`:**
 ```python
@@ -306,15 +306,15 @@ value = result  # mypy knows this is str now, AND we validated at runtime
 
 Type narrowing keeps you honest about what the code actually does - it satisfies both mypy and provides runtime safety.
 
-## Workflow Lint and Version Pins
+## Workflow lint and version pins
 
 **actionlint** runs only as a pre-commit hook, so its `rev` in `.pre-commit-config.yaml` is the single version pin and CI enforces it through the `quality` pre-commit step, with no separate job or Docker image. actionlint also runs shellcheck over inline `run:` blocks, but only when `shellcheck` is on `PATH`, and it skips the pass without an error otherwise. The hook's `entry: uv run actionlint` puts the `shellcheck-py` dev dependency on `PATH` in the git commit hook and under `uv run pre-commit` (how CI runs the hooks) alike, so keep `shellcheck-py` in the dev group. Scripts extracted from workflows into root `scripts/*.sh` are outside actionlint's reach, so the separate `shellcheck` hook lints every shell file in the repo. Quote expansions (SC2086) and group consecutive appends to one file into `{ ...; } >> "$FILE"` (SC2129); where grouping would hurt readability, use a `# shellcheck disable=SC2129` on that one command with the reason beside it, never a file-wide directive. `zizmor` (template injection, unpinned actions, excessive permissions) is a separate audit with its own findings and is not part of the actionlint hook.
 
 **Terraform** is pinned once, in `.terraform-version` (exact `X.Y.Z`). tenv reads it locally. `hashicorp/setup-terraform` has no version-file input, so each workflow step that installs Terraform is preceded by a step that reads the file into an output. `TestTerraformVersionPin` in `tests/unit/test_pinned_versions.py` fails if a workflow hard-codes `terraform_version`. Each root's `required_version` stays a range.
 
-## Coverage Configuration
+## Coverage configuration
 
-### What We Enforce
+### What we enforce
 
 From `pyproject.toml`:
 ```toml
@@ -328,7 +328,7 @@ fail_under = 100  # Require 100% coverage
 
 **100% coverage is non-negotiable** for production code.
 
-### File-level Exclusions
+### File-level exclusions
 
 From `pyproject.toml`:
 ```toml
@@ -342,12 +342,12 @@ omit = [
 ```
 
 A file is omitted only when it is wiring with no logic of its own and another test lane runs it for real. Each comment names that lane:
-- **`server.py`**: builds the app at import, after settings and telemetry setup. The smoke lane exercises it on the deployed service; a unit test would only re-check the wiring with every dependency mocked.
-- **`agent.py`**: composes the `App` and `LlmAgent`. The eval lane runs it against a real model.
+- **`server.py`**: builds the app at import, after settings and telemetry setup; the smoke lane exercises it on the deployed service; a unit test would only re-check the wiring with every dependency mocked
+- **`agent.py`**: composes the `App` and `LlmAgent`; the eval lane runs it against a real model
 
 Everything else is measured, including `__init__.py` (its PEP 562 lazy loader is real branching logic) and `prompt.py`. **Pattern:** test every new file; omit one only when it meets the same bar, and name the lane in its comment.
 
-### Line-pattern Exclusions
+### Line-pattern exclusions
 
 When a measured file gains lines that never run under test, exclude those lines by pattern instead of omitting the file. Add the pattern to `[tool.coverage.report] exclude_also` in `pyproject.toml` when the code first appears. Common patterns:
 
@@ -363,7 +363,7 @@ exclude_also = [
 
 The template sets none today: no measured file contains these lines. See [coverage.py: Excluding code](https://coverage.readthedocs.io/en/latest/excluding.html).
 
-### Inline Exclusions
+### Inline exclusions
 
 **Real example from our codebase:**
 ```python
@@ -378,7 +378,7 @@ if not isinstance(result, list):  # pragma: no cover
 
 **When to use `# pragma: no cover`:**
 - Defensive code (provably unreachable) needed to satisfy the static type-checker
-- Platform-specific branches not testable in CI (e.g., Windows-only code)
+- Platform-specific branches not testable in CI (like Windows-only code)
 - Error paths that require external system failures (rare)
 
 **When NOT to use it:**
@@ -386,9 +386,9 @@ if not isinstance(result, list):  # pragma: no cover
 - "Coverage is annoying" - coverage is finding gaps as intended
 - Normal error handling - always test error paths
 
-## Workflow Integration
+## Workflow integration
 
-### When to Run Checks
+### When to run checks
 
 **On every commit:** the pre-commit hooks run lint, format, and type checks automatically.
 
@@ -412,7 +412,7 @@ All checks run automatically in GitHub Actions on every PR:
 
 ## Philosophy
 
-### Why These Standards?
+### Why these standards?
 
 **Strict typing (mypy):**
 - Catch bugs before runtime
@@ -437,7 +437,7 @@ All checks run automatically in GitHub Actions on every PR:
 - Enforce safe defaults
 - Educate developers on risks
 
-### When to Add Exclusions
+### When to add exclusions
 
 **Never add exclusions:**
 - To make broken code pass checks
@@ -449,7 +449,7 @@ All checks run automatically in GitHub Actions on every PR:
 - Third-party library limitations (document why, add TODO if fixable)
 - Tool bugs (add TODO to fix when tool updates)
 - Provably unreachable defensive code (rare, requires strong justification)
-- Test-specific patterns (e.g., assert in tests, mock credentials)
+- Test-specific patterns (like assert in tests, mock credentials)
 
 **Best practices:**
 1. **Be specific:** Use rule codes (`# noqa: S105`) not blanket suppression (`# noqa`)
@@ -458,7 +458,5 @@ All checks run automatically in GitHub Actions on every PR:
 4. **Review regularly:** Remove exclusions when underlying issue is fixed
 
 **Always prefer fixing the issue over adding exclusions.**
-
----
 
 ← [Back to References](README.md) | [Documentation](../README.md)

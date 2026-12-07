@@ -5,16 +5,16 @@ Rules for guides under `docs/`.
 ## Structure
 
 - `docs/getting-started.md` is the entry point the repo's `README.md` links to, and the first-timer path: the minimum steps from zero to working, with pointers to deeper guides, ending with next steps
-- `docs/README.md` indexes every guide; add an entry when you add one: `- [Link text](path): one-line description`
+- `docs/README.md` indexes every guide; add an entry when you add one, the link, a colon, then a one-line description, never ` - ` or an em dash
 - Organize guides by task ("Release a version"), not by tool
 - Keep a guide under about 300 lines; when it outgrows that, move the detail to `docs/references/`, indexed in `docs/references/README.md`
-- Use the same link text for a doc everywhere it's linked
+- A doc's link text is its title, or its title and section heading joined by a colon, identical everywhere it's linked
 - Each fact lives in one place; link to it instead of repeating it
 - Link inline only where the reader needs it; no "See also" sections
-- End each page with its footer as the last line, with no `---` above:
-  - Each guide: `← [Back to Documentation](README.md)`
-  - `docs/README.md`: `← [Back to Project](../README.md)`
-  - Each reference: `← [Back to References](README.md) | [Documentation](../README.md)`
+- End each page with its footer as the last line, with no `---` above; footer text is literal, exempt from sentence case
+  - Each guide uses `← [Back to Documentation](README.md)`
+  - `docs/README.md` uses `← [Back to Project](../README.md)`
+  - Each reference uses `← [Back to References](README.md) | [Documentation](../README.md)`
 
 ## Where content lives
 
@@ -33,16 +33,20 @@ Rules for guides under `docs/`.
 - Numbered steps for sequences; bold labels for required or recommended groups
 - Active voice, imperative mood: "Run X", not "X should be run"
 - Answer a likely question at the step where it comes up, not in a FAQ
-- End a bullet or step with a full stop when it's a complete sentence; leave fragments without one; stay consistent within a list
+- Punctuate each list, nested lists separately, by one test, whether any item runs to more than one sentence
+  - If none does, every item is a fragment with no closing punctuation, even with a colon or semicolon inside
+  - If one does, every item ends with punctuation, and a colon before a code block counts
+- Rewrite a mixed list toward one shape where you can by splitting into fragments or combining into multi-sentence items, and otherwise punctuate it all
+- Capitalize every list item's first letter unless it starts with code
 - Describe a tunable value by its behavior and name the setting that holds it; never copy the number, which drifts
-- Never name the Python version in docs, prose or examples: point to `.python-version` and write `X.Y` in snippets
-- Name the symbol or section, never `file:line`: line numbers drift on every edit
+- Never copy a pinned version into docs: point to the file that pins it (like `.python-version` or `.terraform-version`) and write a placeholder of the same shape (`X.Y`, `X.Y.Z`) in snippets, unless the version itself is the point, like the release that fixed a bug
+- Name the symbol or section, never `file:line`, since line numbers drift on every edit
 - For a tool's install or setup steps, link the upstream guide and state only this project's conventions; link the official doc for any tool behavior a guide relies on
 - Write from the project's view, for a reader coming back later
 
 ## Markdown
 
-- Headings in sentence case: capitalize the first word, the first word after a colon, and proper nouns only (`## Phase 1: Prepare release`)
+- Headings in sentence case (`## Cut a release`), capitalizing only the first word, the first word after a colon and proper nouns, product names included (Cloud Run, GitHub App); identifiers keep their case (`ci.yml`, `uv`), words after a hyphen are lowercase (`Dev-only`), and a numbered heading's label takes a colon
 - `-` for unordered lists, never `*` or `+`; indent nested lists and continuation lines 2 spaces
 - A language identifier on every fenced code block; wrap a Markdown example in four backticks
 - No hard line wrapping: one line per paragraph

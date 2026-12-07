@@ -3,7 +3,7 @@
 # tag run uses it to find the digest stage deployed, so nothing rebuilds for prod.
 #
 # Inputs and outputs are covered by docs/public-contract.md. Promotion:
-# docs/references/cicd.md Image Tagging Strategy
+# docs/references/cicd.md Image tagging strategy
 name: Resolve Image Digest
 
 on:

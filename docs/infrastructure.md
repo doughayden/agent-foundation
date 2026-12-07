@@ -5,7 +5,7 @@ Deployment, CI/CD, and infrastructure management.
 > [!IMPORTANT]
 > Complete bootstrap setup and configure protection rules before deploying in Production Mode.
 
-## Bootstrap Setup
+## Bootstrap setup
 
 Bootstrap creates CI/CD infrastructure one time per environment:
 - Workload Identity Federation (keyless GitHub Actions auth)
@@ -14,13 +14,13 @@ Bootstrap creates CI/CD infrastructure one time per environment:
 - GitHub Environments and Variables
 - Tag protection and cross-project IAM (production mode)
 
-First time? See [Getting Started](getting-started.md) for complete walkthrough including prerequisites.
+First time? See [Getting started](getting-started.md) for complete walkthrough including prerequisites.
 
-Setting up production mode or need full detail? See [Bootstrap Reference](references/bootstrap.md).
+Setting up production mode or need full detail? See [Bootstrap reference](references/bootstrap.md).
 
-## Protection Strategies
+## Protection strategies
 
-**Branch protection and squash title (main):** apply the `main` ruleset, choose the code owners and default the squash title to the pull request title with [GitHub setup](github-setup.md). To have the dev bootstrap root manage the same ruleset in Terraform instead, set `protect_main_branch = true` ([Protection Strategies: Opt In](references/protection-strategies.md#opt-in-bootstrap-ruleset)).
+**Branch protection and squash title (main):** apply the `main` ruleset, choose the code owners and default the squash title to the pull request title with [GitHub setup](github-setup.md). To have the dev bootstrap root manage the same ruleset in Terraform instead, set `protect_main_branch = true` ([Protection strategies: Opt in](references/protection-strategies.md#opt-in-bootstrap-ruleset)).
 
 **Tag Protection (production mode, automated):**
 - Bootstrap creates a ruleset that lets only repository admins create `prod-v*` promotion tags
@@ -28,11 +28,11 @@ Setting up production mode or need full detail? See [Bootstrap Reference](refere
 
 **Environment Protection (production mode, automated):**
 - Set the `prod_apply_*` variables in `terraform/bootstrap/prod/terraform.tfvars` (reviewers, self-review, admin bypass, wait timer), then apply the prod bootstrap root
-- Bootstrap also limits the `prod` and `prod-apply` environments to `prod-v*.*.*` tags, and `stage` to `main` plus those tags. Each environment's WIF provider accepts only tokens from those environments, so no other ref can authenticate to stage or prod (except on private GitHub Free repositories, which lack deployment policies: [Protection Strategies](references/protection-strategies.md#private-repositories))
+- Bootstrap also limits the `prod` and `prod-apply` environments to `prod-v*.*.*` tags, and `stage` to `main` plus those tags; each environment's WIF provider accepts only tokens from those environments, so no other ref can authenticate to stage or prod (except on private GitHub Free repositories, which lack deployment policies: [Protection strategies](references/protection-strategies.md#private-repositories))
 
-See [Protection Strategies](references/protection-strategies.md) for the settings, verification and rationale.
+See [Protection strategies](references/protection-strategies.md) for the settings, verification and rationale.
 
-## Deployment Modes
+## Deployment modes
 
 **Dev-Only Mode:**
 - Single GCP project, single environment
@@ -47,15 +47,15 @@ See [Protection Strategies](references/protection-strategies.md) for the setting
 
 **Switch modes:** Edit `production_mode` in `.github/workflows/ci-cd.yml`
 
-See [Deployment Modes](references/deployment.md) for mode comparison, workflow details, and switching instructions.
+See [Deployment modes](references/deployment.md) for mode comparison, workflow details, and switching instructions.
 
-## Workflow Behavior
+## Workflow behavior
 
-What GitHub Actions runs on a pull request, a merge and a promotion tag, job by job: [CI/CD Workflows: Workflow Flows](references/cicd.md#workflow-flows).
+What GitHub Actions runs on a pull request, a merge and a promotion tag, job by job: [CI/CD workflows: Workflow flows](references/cicd.md#workflow-flows).
 
-## Deployment Operations
+## Deployment operations
 
-### Deploy to Dev (Automatic)
+### Deploy to dev (automatic)
 
 Create PR and merge to main:
 ```bash
@@ -78,7 +78,7 @@ GitHub Actions automatically builds and deploys to dev (+ stage in production mo
 
 Monitor: Actions tab → CI/CD Pipeline
 
-### Enable Dev Deployment on Pull Request (Optional)
+### Enable dev deployment on pull request (optional)
 
 > [!NOTE]
 > By default, the pipeline deploys to dev only on merge to main. Enable PR deploys to deploy dev on every PR for immediate feedback in live environment.
@@ -98,17 +98,17 @@ if: github.ref_type == 'branch' && github.event_name == 'push'
 if: github.ref_type == 'branch'
 ```
 
-### Release and Promote to Production
+### Release and promote to production
 
 Releases and hotfixes: [Release a version](releasing.md). Production promotion and rollback: [Promote to production](promoting.md).
 
-### Tear Down an Environment
+### Tear down an environment
 
-Deletion protection keeps stage and prod from being destroyed by accident, and some resources refuse deletion while they hold data. To destroy one environment on purpose, follow [Environment Teardown](references/environment-teardown.md).
+Deletion protection keeps stage and prod from being destroyed by accident, and some resources refuse deletion while they hold data. To destroy one environment on purpose, follow [Environment teardown](references/environment-teardown.md).
 
-## Monitoring Deployments
+## Monitoring deployments
 
-### View Workflow Status
+### View workflow status
 
 **GitHub Actions UI:**
 1. Actions tab → CI/CD Pipeline
@@ -129,7 +129,7 @@ gh run view <run-id>
 gh run view <run-id> --log
 ```
 
-### Trace Deployed Image
+### Trace deployed image
 
 ```bash
 # Get deployed image
@@ -142,7 +142,7 @@ gcloud artifacts docker images describe "$IMAGE" \
   --format="value(tags)" | cut -d',' -f1
 ```
 
-### View Traces and Logs
+### View traces and logs
 
 **Cloud Console:**
 - Cloud Trace → Trace Explorer
@@ -150,28 +150,28 @@ gcloud artifacts docker images describe "$IMAGE" \
 
 See [Observability](observability.md) for query examples and trace analysis.
 
-## Terraform Structure
+## Terraform structure
 
-**Bootstrap Module** (`terraform/bootstrap/{dev,stage,prod}/`):
+**Bootstrap module** (`terraform/bootstrap/{dev,stage,prod}/`):
 - One-time CI/CD infrastructure per environment (WIF, Artifact Registry, GitHub environments/variables)
 - Remote state in GCS (buckets created by pre-bootstrap, which keeps local state), runs manually by infrastructure owners
 
-**Main Module** (`terraform/main/`):
+**Main module** (`terraform/main/`):
 - VPC networking: VPC + subnet + Private Services Access, Cloud NAT, IAP firewall rules
-- Bastion host (COS) with an Auth Proxy that impersonates the app SA for developer database access ([Bastion and IAP Tunnel](references/bastion.md))
+- Bastion host (COS) with an Auth Proxy that impersonates the app SA for developer database access ([Bastion and IAP tunnel](references/bastion.md))
 - Application deployment: Cloud Run (Auth Proxy sidecar + direct VPC egress), app SA, Cloud SQL Postgres (private IP), Agent Engine, GCS bucket
 - Remote state (bucket created by bootstrap), runs automatically in CI/CD
-- Extend with custom GCP APIs (`services.tf`) and WIF IAM roles (`iam.tf`) via Pull Requests — see [Extending the Main Module](references/bootstrap.md#extending-the-main-module)
-- Set the Cloud Run service's runtime config per environment (log level, content capture mode, web interface, variables you add) in `env.tf` via Pull Requests — see [Environment Variables](environment-variables.md#deployed-values-cloud-run)
+- Extend with custom GCP APIs (`services.tf`) and WIF IAM roles (`iam.tf`) via Pull Requests (see [Extending the main module](references/bootstrap.md#extending-the-main-module))
+- Set the Cloud Run service's runtime config per environment (log level, content capture mode, web interface, variables you add) in `env.tf` via Pull Requests (see [Environment variables](environment-variables.md#deployed-values-cloud-run))
 
-See [Deployment Modes: Terraform Structure](references/deployment.md#terraform-structure) for resource details and naming conventions.
+See [Deployment modes: Terraform structure](references/deployment.md#terraform-structure) for resource details and naming conventions.
 
-### Upgrading Provider Lockfiles
+### Upgrading provider lockfiles
 
 Dependabot keeps providers current through two `terraform` entries in `.github/dependabot.yml`, both with the same cooldown as actions and hooks. Constraints allow any release below the next major, so minor and patch releases need no constraint edit.
 
-- **`terraform/main`:** one pull request with every provider update. Its Plan Dev shows what the new version changes, and merging applies it to dev, so confirm the plan before you merge.
-- **Bootstrap roots and modules:** one pull request per provider across all of them. CI never runs bootstrap, so before merging, check out the pull request branch, run `terraform init` and `terraform plan` in each bootstrap root, and confirm the plan, so a bad provider bump never reaches `main`. After merging, apply any root whose plan showed changes.
+- **`terraform/main`:** one pull request with every provider update; its Plan Dev shows what the new version changes, and merging applies it to dev, so confirm the plan before you merge
+- **Bootstrap roots and modules:** one pull request per provider across all of them; CI never runs bootstrap, so before merging, check out the pull request branch, run `terraform init` and `terraform plan` in each bootstrap root, and confirm the plan, so a bad provider bump never reaches `main`; after merging, apply any root whose plan showed changes
 
 > [!TIP]
 > If you don't plan to re-run bootstrap after the initial setup, delete the bootstrap entry from `.github/dependabot.yml` to stop those pull requests. Upgrade the bootstrap lockfiles by hand before you next run it.
@@ -197,20 +197,20 @@ cp .terraform.lock.hcl ../prod/.terraform.lock.hcl
 ```
 
 > [!NOTE]
-> `terraform/bootstrap/pre/` uses different providers (random instead of github) — upgrade it separately with `terraform init -upgrade -backend=false`.
+> `terraform/bootstrap/pre/` uses different providers (random instead of github); upgrade it separately with `terraform init -upgrade -backend=false`.
 
-## Cloud SQL Scaling
+## Cloud SQL scaling
 
-The template ships with `db-custom-1-3840` (1 vCPU, 3.75 GB RAM) — should handle ~100 concurrent database connections. Each Cloud Run instance maintains a connection pool (default 5 + 10 overflow = 15 max), so this supports ~6 concurrent instances comfortably.
+The template ships with `db-custom-1-3840` (1 vCPU, 3.75 GB RAM), which should handle ~100 concurrent database connections. Each Cloud Run instance maintains a connection pool (default 5 + 10 overflow = 15 max), so this supports ~6 concurrent instances comfortably.
 
 **Scaling path:**
 
-1. **Bump instance tier** — change `tier` in `database.tf` (e.g., `db-custom-2-7680` for ~200 connections). One-line change, applies via in-place restart (~5 minutes).
-2. **Managed connection pooling** — if autoscaling demands exceed tier capacity, enable [Cloud SQL connection pooling](https://cloud.google.com/sql/docs/postgres/connection-pooling) (requires Enterprise Plus edition). No app code changes — Auth Proxy handles routing automatically.
+1. **Bump instance tier:** change `tier` in `database.tf` (like `db-custom-2-7680` for ~200 connections); one-line change, applies via in-place restart (~5 minutes)
+2. **Managed connection pooling:** if autoscaling demands exceed tier capacity, enable [Cloud SQL connection pooling](https://cloud.google.com/sql/docs/postgres/connection-pooling) (requires Enterprise Plus edition); no app code changes; Auth Proxy handles routing automatically
 
 See the [Cloud SQL planning guide](https://cloud.google.com/sql/docs/postgres/plan-prepare-overview) for tiers, editions, storage, availability, and cache options.
 
-## Image Promotion (Production Mode)
+## Image promotion (production mode)
 
 Production mode promotes images between registries instead of rebuilding, ensuring exact tested bytes deploy across environments:
 
@@ -219,8 +219,6 @@ Production mode promotes images between registries instead of rebuilding, ensuri
 
 Cross-project IAM for promotion is configured automatically during bootstrap.
 
-See [Deployment Modes: Image Promotion](references/deployment.md#image-promotion) for promotion details and cross-project IAM.
-
----
+See [Deployment modes: Image promotion](references/deployment.md#image-promotion) for promotion details and cross-project IAM.
 
 ← [Back to Documentation](README.md)

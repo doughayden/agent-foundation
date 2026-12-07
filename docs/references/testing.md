@@ -1,8 +1,8 @@
-# Testing Strategy
+# Testing strategy
 
 The lane taxonomy and the unit-test guide; the specialized lanes link to their own references.
 
-## Test Lanes
+## Test lanes
 
 A test's lane is decided by its runtime requirements and determinism, not by how many components it touches.
 
@@ -13,7 +13,7 @@ A test's lane is decided by its runtime requirements and determinism, not by how
 | smoke | a live deployed URL | yes | needs a deploy | `uv run pytest tests/smoke` |
 | eval | the real LLM | deterministic gate yes; judge gate no | costs money | `uv run pytest tests/eval` |
 
-The unit, integration, and smoke lanes never call the live model; the eval lane does. Evals are still a test shape, so the lane lives under `tests/` alongside the others — pytest uses importlib import mode (location-agnostic), and `adk eval` takes explicit evalset and config filepaths, so nothing depends on where the lane sits. Non-unit lanes run by explicit path, both locally and in CI — the command or CI job is the selector. `testpaths = ["tests/unit"]` in `pyproject.toml` scopes a bare `uv run pytest` to the fast, free, deterministic lane so it can't accidentally require Postgres. An explicit path argument overrides it.
+The unit, integration, and smoke lanes never call the live model; the eval lane does. Evals are still a test shape, so the lane lives under `tests/` alongside the others: pytest uses importlib import mode (location-agnostic), and `adk eval` takes explicit evalset and config filepaths, so nothing depends on where the lane sits. Non-unit lanes run by explicit path, both locally and in CI; the command or CI job is the selector. `testpaths = ["tests/unit"]` in `pyproject.toml` scopes a bare `uv run pytest` to the fast, free, deterministic lane so it can't accidentally require Postgres. An explicit path argument overrides it.
 
 Only the unit lane runs `--cov` with the 100% gate.
 
@@ -22,21 +22,21 @@ Only the unit lane runs `--cov` with the 100% gate.
 - `-s` turns off capture, so anything printed to stdout appears live. In the eval lane that is ADK's own output: the logging plugin's per-event lines, progress bars, and results tables. Both CI eval steps pass it.
 - `--log-cli-level=INFO` (lifecycle) or `--log-cli-level=DEBUG` (full detail) streams Python log records from the `logging` module, like the template's callbacks and library internals, in the timestamped format `pyproject.toml` sets. The flag is the switch; nothing streams by default. `DEBUG` includes model request and response content, so keep it out of CI logs for a consumer with real user data.
 
-Eval-lane detail: [Agent Evals](agent-evals.md) "Watching eval logs live".
+Eval-lane detail: [Agent evals](agent-evals.md) "Watching eval logs live".
 
 ```bash
 uv run pytest tests/integration --log-cli-level=INFO
 ```
 
-## Specialized Lanes
+## Specialized lanes
 
 The rest of this guide covers the unit lane. The non-unit lanes each carry their own reference doc:
 
-- **Integration** (`tests/integration/`) — the real FastAPI app against a real Postgres session service, no mocks. See [Integration Tests](integration-tests.md).
-- **Smoke** (`tests/smoke/`) — assertions against a live deployed URL, run post-deploy against a freshly applied Cloud Run revision. See [Smoke Tests](smoke-tests.md).
-- **Eval** (`tests/eval/`) — real agent behavior scored against committed eval sets; the only lane that catches LLM behavioral regression. Cases split by pytest marker, and each marker is a CI gate: `deterministic` (exact tool-trajectory + ROUGE match) gates every PR, and `judge` (LLM-judged, non-deterministic) gates every merge to main, blocking in production mode. Inference runs the full `App` and its plugins, so evals score the same agent the deployed server runs. `tests/unit/test_eval_artifacts.py` schema-checks the eval data in the unit lane, with no LLM cost. See [Agent Evals](agent-evals.md).
+- **Integration** (`tests/integration/`): the real FastAPI app against a real Postgres session service, no mocks. See [Integration tests](integration-tests.md).
+- **Smoke** (`tests/smoke/`): assertions against a live deployed URL, run post-deploy against a freshly applied Cloud Run revision. See [Smoke tests](smoke-tests.md).
+- **Eval** (`tests/eval/`): real agent behavior scored against committed eval sets; the only lane that catches LLM behavioral regression. Cases split by pytest marker, and each marker is a CI gate: `deterministic` (exact tool-trajectory + ROUGE match) gates every PR, and `judge` (LLM-judged, non-deterministic) gates every merge to main, blocking in production mode. Inference runs the full `App` and its plugins, so evals score the same agent the deployed server runs. `tests/unit/test_eval_artifacts.py` schema-checks the eval data in the unit lane, with no LLM cost. See [Agent evals](agent-evals.md).
 
-## Coverage Requirements
+## Coverage requirements
 
 **100% coverage required on production code.**
 
@@ -49,9 +49,9 @@ The rest of this guide covers the unit lane. The non-unit lanes each carry their
 - `**/prompt.py` (prompt templates - validate agent behavior with evaluations)
 - `**/__init__.py` (module initialization)
 
-## Test Organization
+## Test organization
 
-### Directory Structure
+### Directory structure
 
 Lanes are top-level directories; unit test modules mirror source structure:
 
@@ -70,36 +70,36 @@ tests/
   smoke/                         # Live deployed-URL lane
 ```
 
-Each lane owns its credential posture: the unit lane's `tests/unit/conftest.py` mocks credentials within the `pytest_configure` hook; the integration lane mocks credentials in an autouse session fixture; the smoke lane uses real credentials. The eval lane loads the real `.env` itself (an autouse fixture in the test module). There is deliberately no shared `tests/conftest.py` — its absence keeps the unit lane's credential mocking out of the eval and smoke lanes, which run against real credentials.
+Each lane owns its credential posture: the unit lane's `tests/unit/conftest.py` mocks credentials within the `pytest_configure` hook; the integration lane mocks credentials in an autouse session fixture; the smoke lane uses real credentials. The eval lane loads the real `.env` itself (an autouse fixture in the test module). There is deliberately no shared `tests/conftest.py`; its absence keeps the unit lane's credential mocking out of the eval and smoke lanes, which run against real credentials.
 
-### Naming Conventions
+### Naming conventions
 
 - **Files:** test module path mirrors source path: `src/<pkg>/config.py → tests/unit/test_config.py`; nested source paths flatten with underscores (`<pkg>/sub/foo.py → test_sub_foo.py`)
 - **Functions:** `test_<what>_<condition>_<expected>`
 - **Classes:** Group related tests for the same module/class (style preference)
 
-### Shared Fixtures
+### Shared fixtures
 
 All reusable unit-lane fixtures go in `tests/unit/conftest.py`:
 - Type hint fixture definitions with both parameters and return types
 - Use pytest-mock type aliases for returns: `MockType`, `AsyncMockType`
 - Factory pattern (not context managers)
 
-### Package-Name Discovery
+### Package-name discovery
 
 Lanes that reference the source package resolve its name at runtime from `src/` instead of hard-coding it: `next(SRC_DIR.glob("*/__init__.py")).parent.name`. The unit `conftest.py` uses it for mock patch targets, the integration lane for `APP_NAME`, and the eval lane for `AGENT_MODULE` (resolving `SRC_DIR` as `Path(__file__).parents[2]`). A consumer that renames the package reuses every lane with no edits, and `init_template.py` skips the unit conftest because it carries no literal package name.
 
 The bare `next()` is intentional. The template has exactly one package under `src/`, so a violation raises `StopIteration` at import with a traceback on the exact line. A guard would trade one crash for another and would not catch the multiple-package case, where `next()` takes the first match. Discovery is duplicated per lane because there is no shared `tests/conftest.py` to hold it.
 
-## Fixture Patterns
+## Fixture patterns
 
-### Test Double Naming
+### Test double naming
 
 Test double classes and fixtures follow a strict naming convention (established in `tests/unit/conftest.py`):
 
 | Kind | Prefix | Example | Returns |
 |---|---|---|---|
-| Test double class | `Mock` | `MockState`, `MockOAuthContextStore` | — (defined in conftest) |
+| Test double class | `Mock` | `MockState`, `MockOAuthContextStore` | n/a (defined in conftest) |
 | Instance fixture | `mock_` | `mock_state`, `mock_chat_client` | Single mock instance |
 | Factory fixture | `create_mock_` | `create_mock_state`, `create_mock_oauth_store` | `Callable` that builds instances |
 | Convenience fixture | (none) | `oauth_flow_config`, `valid_server_env` | Real objects / test data |
@@ -115,7 +115,7 @@ def create_mock_state() -> Callable[..., MockState]:
     return _factory
 ```
 
-### Type Hints
+### Type hints
 
 **Fixture definitions (strict in conftest.py):**
 ```python
@@ -133,7 +133,7 @@ def mock_session(mocker: MockerFixture) -> MockType:
 - Don't type hint custom fixtures (pytest handles DI by name)
 - Optional type hints on built-in fixtures for IDE support
 
-### Environment Mocking
+### Environment mocking
 
 **No base env vars in `pytest_configure()`:** No module in the test import graph reads env vars at module level. `server.py` does (module-level `initialize_environment()`), but it's never imported during collection (PEP 562 lazy loading, coverage-excluded). Environment variables are set in test fixtures using `mocker.patch.dict`:
 
@@ -148,20 +148,20 @@ def test_config_with_custom_region(mocker: MockerFixture) -> None:
 
 If a future import chain triggers env var reads at collection time, add direct `os.environ` assignments in `pytest_configure()` (see section below).
 
-## ADK Mock Strategy
+## ADK mock strategy
 
-### Using Conftest Fixtures
+### Using conftest fixtures
 
 Prefer fixtures from `conftest.py` for standard mocks:
 - `mock_state` - ADK state object
 - `mock_session` - ADK session
 - `mock_context` - ReadonlyContext with user_id
 
-### Never Import Mock Classes
+### Never import mock classes
 
-Never import mock classes directly in test files. Always use or add a fixture in `conftest.py`. For edge cases requiring custom internal structure, add a specific named fixture (e.g., `mock_event_non_text_content`) rather than importing the class.
+Never import mock classes directly in test files. Always use or add a fixture in `conftest.py`. For edge cases requiring custom internal structure, add a specific named fixture (like `mock_event_non_text_content`) rather than importing the class.
 
-### Mirror Real Interfaces
+### Mirror real interfaces
 
 ADK mocks must exactly mirror real ADK interfaces:
 - Use `spec=` parameter to enforce interface
@@ -198,9 +198,9 @@ def pytest_configure() -> None:
 
 See `tests/unit/conftest.py` for the complete implementation with detailed lifecycle comments.
 
-## Pydantic Validation Testing
+## Pydantic validation testing
 
-### Validation Timing
+### Validation timing
 
 Pydantic validates at model creation, not at property access:
 
@@ -212,7 +212,7 @@ config = ServerEnv.model_validate(env_dict)
 value = config.some_property
 ```
 
-### Testing Validation
+### Testing validation
 
 Expect `ValidationError` at model creation:
 
@@ -229,7 +229,7 @@ def test_config_invalid_project_id():
         ServerEnv.model_validate(env_dict)
 ```
 
-## What to Test
+## What to test
 
 ### Behaviors
 
@@ -238,22 +238,22 @@ Test function outputs and state changes:
 - State is modified as expected
 - Side effects occur (logging, callbacks)
 
-### Error Conditions
+### Error conditions
 
 Test invalid inputs and edge cases:
 - Invalid parameter types
 - Missing required values
 - Boundary conditions (empty, max, negative)
 
-### Integration Points
+### Integration points
 
 App and agent wiring (callbacks registered, tools attached, configuration flow) is validated by the integration lane against a real server.
 
-## Mypy Scope
+## Mypy scope
 
-mypy checks `tests/` alongside `src/` in strict mode. A `tests.*` override relaxes only fixture-parameter annotations and duck-typed mock arguments, and a `tests.*.conftest` override re-enables the annotation checks so fixture definitions stay fully typed. The override and the test patterns it shapes are in [Code Quality → Test Suite Typing Strategy](code-quality.md#test-suite-typing-strategy).
+mypy checks `tests/` alongside `src/` in strict mode. A `tests.*` override relaxes only fixture-parameter annotations and duck-typed mock arguments, and a `tests.*.conftest` override re-enables the annotation checks so fixture definitions stay fully typed. The override and the test patterns it shapes are in [Code quality → Test suite typing strategy](code-quality.md#test-suite-typing-strategy).
 
-## Running Tests
+## Running tests
 
 ```bash
 # Unit lane (default) with full coverage report
@@ -284,7 +284,5 @@ See `tests/unit/conftest.py` and existing test files for complete patterns:
 - Environment mocking
 - Pydantic validation tests
 - Async test patterns (with pytest-asyncio)
-
----
 
 ← [Back to References](README.md) | [Documentation](../README.md)

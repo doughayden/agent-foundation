@@ -1,15 +1,15 @@
-# Dockerfile Strategy Explained
+# Dockerfile strategy explained
 
 How and why to build a multi-stage uv Dockerfile.
 
-## Table of Contents
+## Table of contents
 
 - [Overview](#overview)
-- [Dockerfile Breakdown](#dockerfile-breakdown)
-- [Why We COPY Instead of Using Bind Mounts](#why-we-copy-instead-of-using-bind-mounts)
-- [Rebuild and Push Cost](#rebuild-and-push-cost)
+- [Dockerfile breakdown](#dockerfile-breakdown)
+- [Why we COPY instead of using bind mounts](#why-we-copy-instead-of-using-bind-mounts)
+- [Rebuild and push cost](#rebuild-and-push-cost)
 - [Summary](#summary)
-- [Local Development](#local-development)
+- [Local development](#local-development)
 - [References](#references)
 
 ## Overview
@@ -29,9 +29,9 @@ This approach gives us:
 
 ---
 
-## Dockerfile Breakdown
+## Dockerfile breakdown
 
-### Syntax Directive
+### Syntax directive
 ```dockerfile
 # syntax=docker/dockerfile:1
 ```
@@ -40,7 +40,7 @@ This approach gives us:
 
 ---
 
-### Builder Stage Base Image
+### Builder stage base image
 ```dockerfile
 FROM python:X.Y-slim AS builder
 ```
@@ -55,7 +55,7 @@ FROM python:X.Y-slim AS builder
 
 ---
 
-### Copy UV Binary
+### Copy uv binary
 ```dockerfile
 COPY --from=ghcr.io/astral-sh/uv:X.Y.Z /uv /uvx /bin/
 ```
@@ -67,7 +67,7 @@ COPY --from=ghcr.io/astral-sh/uv:X.Y.Z /uv /uvx /bin/
 
 ---
 
-### Working Directory
+### Working directory
 ```dockerfile
 WORKDIR /app
 ```
@@ -75,7 +75,7 @@ WORKDIR /app
 
 ---
 
-### UV Environment Variables
+### uv environment variables
 ```dockerfile
 ENV UV_LINK_MODE=copy \
     UV_COMPILE_BYTECODE=1 \
@@ -92,7 +92,7 @@ ENV UV_LINK_MODE=copy \
 
 ---
 
-### Install Dependencies
+### Install dependencies
 ```dockerfile
 COPY pyproject.toml uv.lock ./
 RUN --mount=type=cache,target=/root/.cache/uv \
@@ -121,7 +121,7 @@ $ uv lock && docker build .  # succeeds
 
 ---
 
-### Runtime Stage Base
+### Runtime stage base
 ```dockerfile
 FROM python:X.Y-slim AS runtime
 ```
@@ -132,7 +132,7 @@ FROM python:X.Y-slim AS runtime
 
 ---
 
-### Non-Root User
+### Non-root user
 ```dockerfile
 RUN groupadd -g 10001 app && useradd -u 10001 -g app -M -s /usr/sbin/nologin app
 ```
@@ -143,21 +143,21 @@ RUN groupadd -g 10001 app && useradd -u 10001 -g app -M -s /usr/sbin/nologin app
 - `groupadd -g 10001 app`: Create the `app` group with GID 10001
 - `useradd -u 10001 -g app -M -s /usr/sbin/nologin app`: Create the `app` user with UID 10001 in that group
 - `-M`: Create no home directory; the server writes nothing to `~/`
-- `-s /usr/sbin/nologin`: The account has no login shell, so `su app` or any login as `app` is refused. `docker exec` and the `CMD` start their own process and never read the account's shell, so the server and debugging sessions are unaffected
+- `-s /usr/sbin/nologin`: The account has no login shell, so `su app` or any login as `app` is refused; `docker exec` and the `CMD` start their own process and never read the account's shell, so the server and debugging sessions are unaffected
 
 **Why a fixed ID:** volume mounts and file ownership on shared storage key on the numeric UID and GID, so a pinned value gives them a stable target that doesn't shift with the base image's user list. 10001 sits outside the range Linux hosts assign to people (the first user is usually 1000), so the container process never shares an ID with a host account. On native Linux Docker, a bind-mounted host file readable only by your host user (like a `0600` credentials file) may be unreadable to UID 10001.
 
 ---
 
-### Copy Virtual Environment and Source
+### Copy virtual environment and source
 ```dockerfile
 COPY --from=builder --chown=app:app /app/.venv ./.venv
 COPY --chown=app:app src ./src
 ```
 **What:** Copy the dependencies from the builder and the source straight from the build context, as two layers
 **Why:**
-- Each `COPY` produces one layer, and any change to its content invalidates the whole layer. The `.venv` layer is hundreds of MB; the `src` layer is tens of kB
-- A source edit rebuilds and re-pushes only the `src` layer; the `.venv` layer stays cached locally and in the registry. Copying `/app` in one layer would re-export and re-push the whole venv on every source edit
+- Each `COPY` produces one layer, and any change to its content invalidates the whole layer; the `.venv` layer is hundreds of MB; the `src` layer is tens of kB
+- A source edit rebuilds and re-pushes only the `src` layer; the `.venv` layer stays cached locally and in the registry; copying `/app` in one layer would re-export and re-push the whole venv on every source edit
 - `--chown=app:app`: Make the `app` user own both
 - Only `src/` comes from the build context: documentation, tests and config changes never invalidate a layer
 - **uv, `pyproject.toml` and `uv.lock` are NOT copied** (needed only to build)
@@ -166,7 +166,7 @@ COPY --chown=app:app src ./src
 
 ---
 
-### Runtime Environment
+### Runtime environment
 ```dockerfile
 ENV VIRTUAL_ENV=/app/.venv \
     PATH="/app/.venv/bin:$PATH" \
@@ -189,7 +189,7 @@ ENV VIRTUAL_ENV=/app/.venv \
 
 ---
 
-### Switch to Non-Root
+### Switch to non-root
 ```dockerfile
 USER app
 ```
@@ -197,18 +197,18 @@ USER app
 
 ---
 
-### Expose Port
+### Expose port
 ```dockerfile
 EXPOSE 8000
 ```
 **What:** Document the server's listening port (the `PORT` default above)
 **Why:**
-- Documentation only: it publishes nothing. Compose publishes through `ports:` in `compose.yml`, Cloud Run through the service's container port
+- Documentation only: it publishes nothing; Compose publishes through `ports:` in `compose.yml`, Cloud Run through the service's container port
 - `docker run -P` publishes exposed ports to random host ports
 
 ---
 
-### Startup Command
+### Startup command
 ```dockerfile
 CMD ["python", "-m", "<package>.server"]
 ```
@@ -219,7 +219,7 @@ CMD ["python", "-m", "<package>.server"]
 
 ---
 
-## Why We COPY Instead of Using Bind Mounts
+## Why we COPY instead of using bind mounts
 
 uv's Docker guide also shows bind-mounting `pyproject.toml` and `uv.lock` into the sync step instead of copying them:
 
@@ -234,7 +234,7 @@ Both invalidate the same way: BuildKit tracks bind-mounted files, so changing on
 
 ---
 
-## Rebuild and Push Cost
+## Rebuild and push cost
 
 Once images build in CI and push to a registry, the cost of a change is the bytes it re-pushes, not local build time. Each change invalidates only its own layer and those after it:
 
@@ -272,19 +272,19 @@ Compressed sizes are the `size` of each layer in the image's platform manifest i
 | Import path | **`PYTHONPATH=/app/src`** | Package importable without an install |
 | Runtime user | **Fixed UID/GID 10001, no login shell** | Non-root, stable ownership, matches no host account |
 
-## Local Development
+## Local development
 
-To run the image locally against deployed resources with Docker Compose, see [Docker Compose Workflow](docker-compose-workflow.md).
+To run the image locally against deployed resources with Docker Compose, see [Docker Compose workflow](docker-compose-workflow.md).
 
 ---
 
 ## References
 
-### UV Documentation
+### uv documentation
 - [UV Docker Integration Guide](https://docs.astral.sh/uv/guides/integration/docker/)
 - [UV Docker Intermediate Layers (Bind Mounts)](https://docs.astral.sh/uv/guides/integration/docker/#intermediate-layers)
 
-### Docker Documentation
+### Docker documentation
 - [Docker Best Practices](https://docs.docker.com/build/building/best-practices/)
 - [Docker Multi-Stage Builds](https://docs.docker.com/build/building/multi-stage/)
 - [Docker RUN Command Reference](https://docs.docker.com/reference/dockerfile/#run)
@@ -292,9 +292,7 @@ To run the image locally against deployed resources with Docker Compose, see [Do
 - [Docker Best Practices: ADD or COPY (bind mounts)](https://docs.docker.com/build/building/best-practices/#add-or-copy)
 
 ### Docker Compose
-- [Docker Compose Workflow](docker-compose-workflow.md) - Run a local agent against deployed resources
+- [Docker Compose workflow](docker-compose-workflow.md) - Run a local agent against deployed resources
 - [Docker Compose Watch Mode](https://docs.docker.com/compose/file-watch/)
-
----
 
 ← [Back to References](README.md) | [Documentation](../README.md)

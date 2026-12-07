@@ -1,4 +1,4 @@
-# Agent Evals
+# Agent evals
 
 Every agent-evaluation path this template ships, the command to run each, and where each artifact lives.
 
@@ -9,9 +9,9 @@ We include a working slice of the full ADK eval surface: a deterministic PR gate
 
 ## Prerequisites
 
-- The same authentication as local development: a `.env` with `GOOGLE_GENAI_USE_ENTERPRISE`, `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION`, and ADC (`gcloud auth application-default login`). See [Getting Started](../getting-started.md).
-- The judge, safety, and multi-turn metrics and user-simulation case generation additionally use the [Gen AI evaluation service](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/evaluation-overview); enable it in your GCP project.
-- The lane's dependencies come from the `google-adk[eval]` extra in the dev dependency group, so `uv sync` installs them.
+- The same authentication as local development: a `.env` with `GOOGLE_GENAI_USE_ENTERPRISE`, `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION`, and ADC (`gcloud auth application-default login`); see [Getting started](../getting-started.md)
+- The judge, safety, and multi-turn metrics and user-simulation case generation additionally use the [Gen AI evaluation service](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/evaluation-overview); enable it in your GCP project
+- The lane's dependencies come from the `google-adk[eval]` extra in the dev dependency group, so `uv sync` installs them
 
 ## App-aware execution
 
@@ -51,8 +51,8 @@ uv run pytest tests/eval -m "deterministic"
 
 Cases in the eval lane carry one of two pytest markers:
 
-- `deterministic` — exact tool-trajectory plus ROUGE match against `test_config.json`. This is the PR gate.
-- `judge` — LLM-judged, non-deterministic; `test_template_agent_judge_eval` scores against `full_eval_config.json` via `AgentEvaluator.evaluate_eval_set`.
+- `deterministic`: exact tool-trajectory plus ROUGE match against `test_config.json`; this is the PR gate
+- `judge`: LLM-judged, non-deterministic; `test_template_agent_judge_eval` scores against `full_eval_config.json` via `AgentEvaluator.evaluate_eval_set`
 
 Both markers run the agent with live model inference, so both need real credentials (the same `.env` and ADC as local development). The split is about scoring: `judge` additionally calls the paid Gen AI evaluation service, `deterministic` scores locally with exact-match and ROUGE.
 
@@ -291,9 +291,9 @@ Per merge run, for the shipped config's single-turn case (1 invocation) and two-
 
 Plus the agent's own inference, five times per case. ADK generates the runs one after another, then scores every (case, run) result together:
 
-- **Inference:** run by run, with up to `parallelism` of each run's cases in parallel (the same field caps both stages, so a consumer with more cases runs more agent sessions at once).
-- **Scoring:** up to the config's `parallelism` results at once (`full_eval_config.json` sets 10, which covers every result; ADK's default is 4).
-- **Within one result:** metrics in turn, and each rubric metric's samples up to its `parallelism_limit` at once (10 here, which covers both turns' samples; ADK's default of 1 sends them one at a time). `hallucinations_v1` runs its own loop and ignores the field, as it ignores `num_samples`.
+- **Inference:** run by run, with up to `parallelism` of each run's cases in parallel (the same field caps both stages, so a consumer with more cases runs more agent sessions at once)
+- **Scoring:** up to the config's `parallelism` results at once (`full_eval_config.json` sets 10, which covers every result; ADK's default is 4)
+- **Within one result:** metrics in turn, and each rubric metric's samples up to its `parallelism_limit` at once (10 here, which covers both turns' samples; ADK's default of 1 sends them one at a time); `hallucinations_v1` runs its own loop and ignores the field, as it ignores `num_samples`
 
 Scoring dominates the wall clock, so these limits matter more than the call count. A merge run's judge job takes a few minutes. Higher concurrency can draw HTTP 429 responses, which are retried with backoff (see "Timeouts and retries" below); a call that runs out of retries leaves its turn unscored and exits `EVAL_ERROR_EXIT_CODE`, which `gating` cannot absorb.
 
@@ -320,12 +320,12 @@ The Gen AI evaluation service metrics (`safety_v1`, `multi_turn_*`) expose no ti
 
 Two gates run in CI, at two different points, both authenticating to Vertex AI with the dev environment's WIF principal.
 
-**Deterministic, on every PR.** The `agent-eval` job in `.github/workflows/ci.yml` runs `uv run pytest tests/eval -m "deterministic"` on every PR that touches code. The always-run `status` sentinel requires it, so the existing `CI / status` required check blocks merges on eval failures with no separate registration.
+**Deterministic, on every PR.** The `agent-eval` job in `.github/workflows/ci.yml` runs `uv run pytest tests/eval -m "deterministic"` on every PR that touches code. The always-run `status` sentinel requires it, so the existing `status` required check blocks merges on eval failures with no separate registration.
 
 **Judge, on every merge to main.** The `judge-eval` job in `.github/workflows/ci-cd.yml` calls the reusable `judge-eval.yml` workflow. It runs in-process, so it needs no deployed revision and starts without waiting on a deploy. The workflow runs the lane in two steps:
 
-1. `pytest tests/eval -m "judge and liveness"` — the model-endpoint liveness probes, always blocking.
-2. `pytest tests/eval -m "judge and not liveness"` — the scored eval, where the deployment mode decides whether a failure blocks.
+1. `pytest tests/eval -m "judge and liveness"`: the model-endpoint liveness probes, always blocking
+2. `pytest tests/eval -m "judge and not liveness"`: the scored eval, where the deployment mode decides whether a failure blocks
 
 The split keeps the second step's exit code readable. Exit 1 means a sub-threshold score over fully scored runs and nothing else: the preflight has ruled out a dead endpoint and malformed eval data (both configs and the eval set load at collection, so a broken one fails the preflight step), and the judge test converts every unscored run and every non-assertion failure (a missing eval extra, an empty dataset, an eval-service error) into `EVAL_ERROR_EXIT_CODE`. Every other non-zero code is a broken run and fails the job in either mode. A job timeout and a failed preflight are job failures, not exit codes, so `gating: false` cannot absorb those either. Locally the whole lane still runs as one session, where a failed probe arms `session.shouldfail` to abort before the paid tests.
 
@@ -333,8 +333,8 @@ Collection-time loading validates the configs structurally only: ADK's `BaseCrit
 
 Mode decides how the scored step's failure is treated:
 
-- **Dev-only mode** (the default): signal only. A sub-threshold score is reported in the job summary and as a warning annotation, then the job exits 0. A failed preflight or a broken run still fails, so a dead endpoint is never mistaken for a passing gate.
-- **Production mode**: blocking. A sub-threshold score fails the job, and `require-stage-success` requires that job's conclusion at tag time, so a behavioral regression blocks the prod tag for that commit. Stage has already deployed by then and is not reverted.
+- **Dev-only mode** (the default): signal only; a sub-threshold score is reported in the job summary and as a warning annotation, then the job exits 0; a failed preflight or a broken run still fails, so a dead endpoint is never mistaken for a passing gate
+- **Production mode**: blocking; a sub-threshold score fails the job, and `require-stage-success` requires that job's conclusion at tag time, so a behavioral regression blocks the prod tag for that commit; stage has already deployed by then and is not reverted
 
 ### What each gate proves
 
@@ -355,7 +355,7 @@ In the judge workflow's scored step, exit 1 is therefore always ADK's verdict ov
 
 The judge gate is off the PR path deliberately: it is non-deterministic and calls the paid Gen AI evaluation service, so it belongs where a failure is investigated rather than where it would flake a merge queue. The user-simulation paths stay local and manual.
 
-**An eval-data change gets its own judge run.** A change to the eval set or the judge config is the change most likely to alter what the gate asserts, and it always gets a score. `ci-cd.yml` resolves two path filters in a `changes` job: `build` gates on `deploy`, and `judge-eval` gates on `eval`, which is `deploy` plus `tests/eval/**`. A merge touching only `tests/eval/data/` therefore runs the judge gate and builds no image. That works because `judge-eval` scores the checked-out agent in-process, independent of the build chain. Details in [CI/CD Reference: Path filtering](cicd.md#ci-cdyml-orchestrator).
+**An eval-data change gets its own judge run.** A change to the eval set or the judge config is the change most likely to alter what the gate asserts, and it always gets a score. `ci-cd.yml` resolves two path filters in a `changes` job: `build` gates on `deploy`, and `judge-eval` gates on `eval`, which is `deploy` plus `tests/eval/**`. A merge touching only `tests/eval/data/` therefore runs the judge gate and builds no image. That works because `judge-eval` scores the checked-out agent in-process, independent of the build chain. Details in [CI/CD reference: Path filtering](cicd.md#ci-cdyml-orchestrator).
 
 Such a merge has no `Apply Stage` or `Smoke Stage` conclusion, so in production mode promoting that commit with a `prod-v*` tag fails `require-stage-success` closed. That is correct: no image was built, so there is nothing to promote. Put a release tag on a commit whose merge deployed stage.
 
@@ -396,19 +396,19 @@ The judge workflow also owes the pipeline its failure semantics: with `gating: f
 
 **Change the framework (your own workflow).** To score with deepeval, ragas, or another harness:
 
-1. Add the framework with `uv add --group dev <package>` and put its tests in the eval lane (`tests/eval/`), so the local command and CI stay the same.
-2. Write a reusable workflow, starting from a copy of `judge-eval.yml`. Keep `on: workflow_call` with the `environment` and `gating` inputs, the `id-token: write` permission and WIF auth step if your evaluator calls Vertex AI, and the gating logic: only a sub-threshold result may exit 0 when `gating` is false.
-3. Point the `judge-eval` job in `ci-cd.yml` at it with `uses: ./.github/workflows/<your-workflow>.yml`. Leave the job's `name: Judge Eval`, its `if:` and its `with:` inputs unchanged.
-4. Add the new workflow path to the `eval` filter in the `changes` job, so a change to it triggers a judge run.
+1. Add the framework with `uv add --group dev <package>` and put its tests in the eval lane (`tests/eval/`), so the local command and CI stay the same
+2. Write a reusable workflow, starting from a copy of `judge-eval.yml`; keep `on: workflow_call` with the `environment` and `gating` inputs, the `id-token: write` permission and WIF auth step if your evaluator calls Vertex AI, and the gating logic: only a sub-threshold result may exit 0 when `gating` is false
+3. Point the `judge-eval` job in `ci-cd.yml` at it with `uses: ./.github/workflows/<your-workflow>.yml`; leave the job's `name: Judge Eval`, its `if:` and its `with:` inputs unchanged
+4. Add the new workflow path to the `eval` filter in the `changes` job, so a change to it triggers a judge run
 
 For the PR gate, change the run step in the `agent-eval` job; the sentinel needs no edit.
 
 ## Authoring and maintaining cases
 
-1. Capture or write a case: `SERVE_WEB_INTERFACE=TRUE uv run server` (Eval tab), or hand-edit a file in `tests/eval/data/`.
-2. Pin the expected tool trajectory (exact name and args) and a reference response built from stable tokens, no dates or clock values, so ROUGE stays stable against the real LLM.
-3. Replay: `adk eval src/$AGENT_PACKAGE <evalset> --config_file_path tests/eval/data/test_config.json`.
-4. Validate: run `uv run pytest tests/eval -m "deterministic"` at least three times before relying on a new gate case. For a case the judge gate will score, loop `-m "judge"` rather than raising the run count — see "Stress-test by looping" above.
+1. Capture or write a case: `SERVE_WEB_INTERFACE=TRUE uv run server` (Eval tab), or hand-edit a file in `tests/eval/data/`
+2. Pin the expected tool trajectory (exact name and args) and a reference response built from stable tokens, no dates or clock values, so ROUGE stays stable against the real LLM
+3. Replay: `adk eval src/$AGENT_PACKAGE <evalset> --config_file_path tests/eval/data/test_config.json`
+4. Validate: run `uv run pytest tests/eval -m "deterministic"` at least three times before relying on a new gate case; for a case the judge gate will score, loop `-m "judge"` rather than raising the run count (see "Stress-test by looping" above)
 
 See ADK's [evaluation docs](https://adk.dev/evaluate/) for the authoring workflow, the `EvalSet` schema, and migration utilities.
 
@@ -432,7 +432,5 @@ This template uses ADK-native evaluation deliberately. ADK's evaluator ships in 
 Google's `agents-cli` is a productivity layer over the Agent Platform Eval SDK. For most of its eval surface (run, grade, author, user simulation, optimize, custom metrics) it overlaps what `adk eval` already does natively; its non-overlapping value, regression-diff and failure-clustering across many runs, is scaled-suite tooling. Its `EvaluationDataset` schema and configs are not interchangeable with ADK's `EvalSet`. This template stays on `adk eval` because it is the base primitive shipped in `google-adk`, and it uniquely provides free, deterministic, local scorers (`tool_trajectory_avg_score`, ROUGE) suited to a per-PR gate: the gate still pays for the agent's live model inference, but the scoring itself adds no cost or nondeterminism, where `agents-cli`'s managed metrics would add both on top. ADK's eval is also the more mature of the two front-ends.
 
 A project that grows a large, judge-heavy eval suite and needs regression-diff (scoring deltas between two result sets) or failure-clustering should reach for the Agent Platform Eval SDK directly (`google-cloud-aiplatform[evaluation]`) or `agents-cli` at that point; both are out of scope for this template.
-
----
 
 ← [Back to References](README.md) | [Documentation](../README.md)

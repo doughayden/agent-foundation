@@ -1,8 +1,8 @@
-# OpenTelemetry Architecture
+# OpenTelemetry architecture
 
 Provider ownership, the ADK telemetry patch, export to Google Cloud, the resource, and dependency decisions for `telemetry.py`.
 
-## Provider Ownership
+## Provider ownership
 
 The application owns all three OpenTelemetry providers. `server.py` runs, at import time:
 
@@ -17,11 +17,11 @@ app = get_fast_api_app(...)  # ADK attaches only its web UI processors
 
 It must run before `get_fast_api_app()`: the patched ADK setup raises `RuntimeError` when the providers are not set yet.
 
-## The ADK Telemetry Patch
+## The ADK telemetry patch
 
 `get_fast_api_app()` calls ADK's private `google.adk.cli.api_server._setup_telemetry()`, passing the web UI's processors: `ApiServerSpanExporter` and `InMemoryExporter` for spans, and `WebUiLogExporter` for the GenAI event records that show message content in the trace view. Unpatched, that function:
 
-- Builds its own providers with OTLP/HTTP exporters when any `OTEL_EXPORTER_OTLP_*` endpoint is set, and instruments the GenAI SDK. With the application's providers already set, its `set_*_provider` calls do nothing, and the web UI processors passed in the same call are dropped
+- Builds its own providers with OTLP/HTTP exporters when any `OTEL_EXPORTER_OTLP_*` endpoint is set, and instruments the GenAI SDK; with the application's providers already set, its `set_*_provider` calls do nothing, and the web UI processors passed in the same call are dropped
 - Never attaches log processors to a logger provider set elsewhere, on any path
 
 `telemetry.py` replaces it at import with `_attach_web_ui_processors()`, which adds the web UI's span and log processors to the global providers and does nothing else. ADK then builds no providers, exporters or instrumentation of its own, whatever OTLP variables are set. With the web UI off, ADK passes no processors and the function returns.
@@ -40,24 +40,24 @@ The standard `OTEL_SDK_DISABLED=true` turns export off: the SDK providers read i
 
 **Export timing on Cloud Run:** every signal exports from background batch processors (spans and logs every few seconds, metrics every 60 seconds). The service allocates CPU only while it handles requests (`cpu_idle = true` in `terraform/main/main.tf`), so after a request ends the export threads barely run, and that request's traces, logs and metrics can reach Google only when a later request gives the instance CPU again. On a busy service the delay is short; on a quiet one it can be minutes. Two ways to remove it, neither applied by the template:
 
-- Flush at the end of each request: middleware that calls `force_flush()` on the tracer and logger providers before the response completes. Costs a little latency per request, no extra billing.
-- Keep CPU allocated between requests: `cpu_idle = false`. Exports run on schedule, and the service moves to instance-based billing for CPU.
+- Flush at the end of each request: middleware that calls `force_flush()` on the tracer and logger providers before the response completes; costs a little latency per request, no extra billing
+- Keep CPU allocated between requests: `cpu_idle = false`; exports run on schedule, and the service moves to instance-based billing for CPU
 
 Only `server.py` (`uv run server` and the container entry point) runs this setup. `adk web`, `adk api_server` and `adk run` build their app through ADK's own telemetry setup.
 
 Telemetry API permissions for the runtime service account: `roles/telemetry.tracesWriter` (traces), `roles/logging.logWriter` (logs) and `roles/telemetry.metricsWriter` (metrics), all in `app_iam_roles` in `terraform/main/main.tf`.
 
-## Trace Context and Sampling
+## Trace context and sampling
 
 ADK's `get_fast_api_app()` runs a middleware on every request that continues the caller's trace: when the request carries a W3C `traceparent` header and `GOOGLE_CLOUD_AGENT_ENGINE_ID` is unset, ADK makes that header's span the parent of its `invoke_workflow` span (since ADK 2.14.0, [google/adk-python#7846](https://github.com/google/adk-python/pull/7846)). Without the header, `invoke_workflow` starts a new trace.
 
 Cloud Run adds a `traceparent` to every request but marks only some of them sampled: it [samples at most 0.1 requests per second per instance](https://cloud.google.com/run/docs/trace), a rate cap rather than a percentage, so each instance sends at most one sampled request every 10 seconds and the rest arrive unsampled. The SDK's default sampler, `ParentBased(ALWAYS_ON)`, follows a remote parent's sampled flag. Under it, an agent turn is recorded only when it happens to be the request Cloud Run sampled, and every other turn's spans are dropped. Which turns survive depends on arrival order, since health checks and session calls compete for the same slot, and the share kept shrinks as traffic grows (about 1% at 10 requests per second on one instance). `build_sampler()` returns `ParentBased(root=ALWAYS_ON, remote_parent_not_sampled=ALWAYS_ON)` instead:
 
 - Every agent request is traced, whatever Cloud Run sampled
-- ADK's spans keep the caller's trace ID, so on Cloud Run the request log entry, the application logs and the agent spans share one trace ID. Cloud Run stores its own span for the request only when it sampled it
+- ADK's spans keep the caller's trace ID, so on Cloud Run the request log entry, the application logs and the agent spans share one trace ID; Cloud Run stores its own span for the request only when it sampled it
 - A caller that sends its own `traceparent`, like another instrumented service, gets the agent spans inside its trace
 
-Recording every turn suits development and low-volume services. Span volume, cost and noise grow with traffic, so a high-volume service should sample by ratio instead. Setting the standard `OTEL_TRACES_SAMPLER` replaces this sampler: `build_sampler()` returns `None` and the SDK reads the variable. Pick a sampler that ignores the parent's flag, like `traceidratio` with `OTEL_TRACES_SAMPLER_ARG=0.1` to keep a tenth of agent turns regardless of what Cloud Run sampled. A parent-based value, like `parentbased_always_on` (the SDK default), brings back Cloud Run's rate cap described above. Every recorded span counts toward [Cloud Trace pricing](https://cloud.google.com/products/observability/pricing#trace-costs); Cloud Run's own spans are free. On Cloud Run, set both variables in the environment's entry in `terraform/main/env.tf` ([Environment Variables: Deployed Values](../environment-variables.md#deployed-values-cloud-run)).
+Recording every turn suits development and low-volume services. Span volume, cost and noise grow with traffic, so a high-volume service should sample by ratio instead. Setting the standard `OTEL_TRACES_SAMPLER` replaces this sampler: `build_sampler()` returns `None` and the SDK reads the variable. Pick a sampler that ignores the parent's flag, like `traceidratio` with `OTEL_TRACES_SAMPLER_ARG=0.1` to keep a tenth of agent turns regardless of what Cloud Run sampled. A parent-based value, like `parentbased_always_on` (the SDK default), brings back Cloud Run's rate cap described above. Every recorded span counts toward [Cloud Trace pricing](https://cloud.google.com/products/observability/pricing#trace-costs); Cloud Run's own spans are free. On Cloud Run, set both variables in the environment's entry in `terraform/main/env.tf` ([Environment variables: Deployed values](../environment-variables.md#deployed-values-cloud-run)).
 
 ## Resource
 
@@ -70,7 +70,7 @@ Recording every turn suits development and low-volume services. Span volume, cos
 
 The result is the meter resource. When the detector reports `cloud.platform=gcp_cloud_run`, the traces and logs resource adds the `cloud_run_revision` attributes mapped from the detected ones (see Log Placement); elsewhere both are the same resource. The Telemetry API rejects logs whose resource lacks `gcp.project_id`.
 
-## Log Placement
+## Log placement
 
 **Log names:** the Telemetry API names a log after a record's `event_name`, or `otlp` when it has none. Application logs land in `otlp` and GenAI events in `gen_ai.client.inference.operation.details`. Filter by service through the resource labels.
 
@@ -78,15 +78,15 @@ The result is the meter resource. When the detector reports `cloud.platform=gcp_
 
 **SDK diagnostics:** the `opentelemetry` logger writes to the console with propagation off, so an export failure is printed rather than handed back to the log exporter that is failing.
 
-## GenAI Instrumentation
+## GenAI instrumentation
 
 ADK records the model call span (`generate_content {model}`), the GenAI event log records, token usage and its GenAI metrics itself. The template does not install `GoogleGenAiSdkInstrumentor`: ADK hands it the inference span only under `OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental`, and with that opt-in and content capture on, the instrumentor fails to serialize a Pydantic tool response such as `load_memory`'s.
 
 The template does not set `OTEL_SEMCONV_STABILITY_OPT_IN`. ADK's default telemetry schema already emits the experimental GenAI semantic conventions, and the opt-in only routes the inference span to the GenAI SDK instrumentor, which the template does not install.
 
-Message content placement is ADK's: `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` selects events, spans or both ([Message Content Capture](../observability.md#message-content-capture)).
+Message content placement is ADK's: `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` selects events, spans or both ([Message content capture](../observability.md#message-content-capture)).
 
-### ADK Span Hierarchy
+### ADK span hierarchy
 
 ADK produces its own span hierarchy using the `gcp.vertex.agent` tracer. The names below are ADK's default telemetry schema (OpenTelemetry GenAI semconv v2); setting `ADK_TELEMETRY_SCHEMA_VERSION_OPT_IN=otel_semconv_1_36` restores the legacy schema, which names the top-level span `invocation` and wraps each model call in a `call_llm` span:
 
@@ -97,13 +97,13 @@ ADK produces its own span hierarchy using the `gcp.vertex.agent` tracer. The nam
 | `generate_content {model}` | Model inference |
 | `execute_tool {name}` | Individual tool execution |
 
-### ADK Metrics
+### ADK metrics
 
 ADK records into the global `MeterProvider` (meter `gcp.vertex.agent`) whenever one is set. Seven `gen_ai.*` histograms are on by default: operation duration, token usage (`gen_ai.client.token.usage`, input and output), agent, workflow and tool durations, and per-agent inference and tool call counts. `ADK_EXPERIMENTAL_TELEMETRY=TRUE`, which the template sets locally (`.env.example`) and on Cloud Run, adds the `adk.experimental.*` set: per-agent and per-workflow token breakdowns (cache reads, reasoning, tool input), workflow call counts, skill loads and compactions, plus experimental span attributes such as context-cache and grounding data. `ADK_EXPERIMENTAL_TELEMETRY_FEATURES` selects individual features instead.
 
-## Dependency Management
+## Dependency management
 
-### Direct Dependencies
+### Direct dependencies
 
 | Package | Purpose |
 |---|---|
@@ -111,11 +111,11 @@ ADK records into the global `MeterProvider` (meter `gcp.vertex.agent`) whenever 
 | `opentelemetry-instrumentation-logging` | Attaches the OTel handler to the root logger and adds trace context to `LogRecord`s |
 | `opentelemetry-resourcedetector-gcp` | Cloud Run resource attributes, including the region the log placement needs |
 
-### Transitive Dependencies (via ADK)
+### Transitive dependencies (via ADK)
 
 `opentelemetry-api` and `opentelemetry-sdk` come from ADK, which caps their version; the OTLP exporter and contrib instrumentations follow that cap. ADK's `[gcp]` and `[otel-gcp]` extras also install packages the template does not import, like the GCP-native trace, logging and monitoring exporters and the GenAI SDK instrumentor.
 
-## Background Task Context Propagation
+## Background task context propagation
 
 FastAPI `BackgroundTasks` (via Starlette) does not propagate Python's `contextvars` across the async boundary. Any OpenTelemetry spans started in a background task are orphaned from the parent trace unless the OTel context is manually forwarded.
 
@@ -143,8 +143,6 @@ async def my_background_fn(..., parent_otel_context=None):
             otel_context.detach(token)
 ```
 
-Both `attach()` and `detach()` execute inside the background task's own async `contextvars.Context`. Because the token is created and released in the same context, no `ValueError` is raised and no defensive suppression is needed. This invariant is load-bearing: any refactor that moves `otel_context.attach(...)` outside the background task (e.g., back into the sync request handler) will introduce the "Token was created in a different Context" class of error.
-
----
+Both `attach()` and `detach()` execute inside the background task's own async `contextvars.Context`. Because the token is created and released in the same context, no `ValueError` is raised and no defensive suppression is needed. This invariant is load-bearing: any refactor that moves `otel_context.attach(...)` outside the background task (like back into the sync request handler) will introduce the "Token was created in a different Context" class of error.
 
 ← [Back to References](README.md) | [Documentation](../README.md)

@@ -1,10 +1,10 @@
-# Deployment Modes Reference
+# Deployment modes reference
 
 Multi-environment deployment strategy, infrastructure parity, and image promotion.
 
-## Deployment Mode Comparison
+## Deployment mode comparison
 
-### Dev-Only Mode (Default)
+### Dev-only mode (default)
 
 **Infrastructure:**
 - Single GCP project
@@ -33,7 +33,7 @@ jobs:
       production_mode: false
 ```
 
-### Production Mode (Opt-In)
+### Production mode (opt-in)
 
 **Infrastructure:**
 - Three GCP projects (dev/stage/prod)
@@ -62,7 +62,7 @@ jobs:
       production_mode: true
 ```
 
-### Switching Modes
+### Switching modes
 
 **Requirements:**
 1. Bootstrap Github Environment(s) and Google Cloud project(s) for target mode
@@ -72,9 +72,9 @@ jobs:
 
 **Why config job parameter?** GitHub Actions doesn't allow accessing workflow-level `env` variables (like `env.PRODUCTION_MODE: {true/false}`)in jobs that call reusable workflows. The config job output pattern works around this limitation.
 
-## Multi-Environment Strategy
+## Multi-environment strategy
 
-### Infrastructure Parity
+### Infrastructure parity
 
 All environments use **identical infrastructure configuration**. Stage validates the exact infrastructure that will deploy to prod.
 
@@ -85,11 +85,11 @@ All environments use **identical infrastructure configuration**. Stage validates
 
 **Infrastructure config is hard-coded** in Terraform and identical across environments, apart from the per-environment runtime config in `env.tf`. This ensures infrastructure changes (for example, the Cloud Run service minimum instance count) require explicit file edits and PR review, not hidden variable overrides.
 
-### Deployment Flow
+### Deployment flow
 
-For detailed job-level dependency graphs, see [CI/CD Workflows: Workflow Flows](cicd.md#workflow-flows).
+For detailed job-level dependency graphs, see [CI/CD workflows: Workflow flows](cicd.md#workflow-flows).
 
-#### Dev-Only Mode
+#### Dev-only mode
 
 **Pull Request:**
 - Build Docker image → Plan infrastructure (no apply)
@@ -101,7 +101,7 @@ For detailed job-level dependency graphs, see [CI/CD Workflows: Workflow Flows](
 **Tag push:**
 - No effect on deployment in dev-only mode
 
-#### Production Mode
+#### Production mode
 
 **Pull Request:**
 - Build Docker image → Plan infrastructure (no apply)
@@ -118,15 +118,15 @@ For detailed job-level dependency graphs, see [CI/CD Workflows: Workflow Flows](
 **Key principles:**
 - Dev deployment never waits for stage or prod
 - Stage validates every merge (continuous feedback)
-- Prod deploys only on an explicit `prod-vX.Y.Z` promotion tag, pushed by a repository admin on the commit a `vX.Y.Z` release tag marks (release discipline). Commands: [Promote to production: Promote a release](../promoting.md#promote-a-release)
-- Prod promotion is gated on the tagged commit's stage run passing (see [CI/CD Workflows: Require Stage Success](cicd.md#require-stage-successyml))
+- Prod deploys only on an explicit `prod-vX.Y.Z` promotion tag, pushed by a repository admin on the commit a `vX.Y.Z` release tag marks (release discipline); commands: [Promote to production: Promote a release](../promoting.md#promote-a-release)
+- Prod promotion is gated on the tagged commit's stage run passing (see [CI/CD workflows: Require stage success](cicd.md#require-stage-successyml))
 - Uniform plan → apply pattern across all environments
 
-## Image Promotion
+## Image promotion
 
 Production mode uses **image promotion** (pull from source, push to target) instead of rebuilding.
 
-### Dev → Stage
+### Dev → stage
 
 **Trigger:** Merge to main
 
@@ -142,7 +142,7 @@ Production mode uses **image promotion** (pull from source, push to target) inst
 - Stage WIF principal has `roles/artifactregistry.reader` on dev registry
 - Configured via `promotion_source_*` variables in stage bootstrap
 
-### Stage → Prod
+### Stage → prod
 
 **Trigger:** Promotion tag push (like `prod-v1.0.0`) on the commit the `v1.0.0` release tag marks
 
@@ -163,7 +163,7 @@ Production mode uses **image promotion** (pull from source, push to target) inst
 - Prod WIF principal has `roles/artifactregistry.reader` on stage registry
 - Configured via `promotion_source_*` variables in prod bootstrap
 
-### Why Promote Instead of Rebuild?
+### Why promote instead of rebuild?
 
 **Guarantees:**
 - Deploy the **exact bytes** that were tested in previous environment
@@ -178,11 +178,11 @@ Production mode uses **image promotion** (pull from source, push to target) inst
 - Same image digest across all environments
 - Easy to trace: "prod is running the same image validated in stage"
 
-## Runtime Configuration
+## Runtime configuration
 
-### Runtime vs Infrastructure Config
+### Runtime vs infrastructure config
 
-**Runtime app config** (per environment in `terraform/main/env.tf`): the log level, content capture mode, web interface and any variable a consumer adds for one environment. The variables and their values: [Environment Variables: Deployed Values](../environment-variables.md#deployed-values-cloud-run).
+**Runtime app config** (per environment in `terraform/main/env.tf`): the log level, content capture mode, web interface and any variable a consumer adds for one environment. The variables and their values: [Environment variables: Deployed values](../environment-variables.md#deployed-values-cloud-run).
 
 Terraform merges the deploying environment's entry over the infrastructure config below; an entry wins over a template key of the same name.
 
@@ -199,13 +199,13 @@ Terraform merges the deploying environment's entry over the infrastructure confi
 - Runtime config varies per environment, so it lives in one reviewed map instead of being spread through `main.tf`
 - Both go through a PR, so every deployed value is in version control
 
-### Changing Runtime Config
+### Changing runtime config
 
 1. Edit the environment's entry in `terraform/main/env.tf` (like `LOG_LEVEL = "DEBUG"` in `dev`)
 2. Create a PR; a dev change shows in its plan, stage and prod changes in the merge and promotion plans
 3. Merge (prod: promote) to deploy
 
-### Changing Infrastructure Config
+### Changing infrastructure config
 
 Edit Terraform files and create PR:
 
@@ -219,9 +219,9 @@ gh pr create
 # Merge PR → deploys to dev (+ stage in production mode)
 ```
 
-## Terraform Structure
+## Terraform structure
 
-### Bootstrap Module
+### Bootstrap module
 
 **Purpose:** One-time CI/CD infrastructure setup (per environment)
 
@@ -239,7 +239,7 @@ gh pr create
 
 **Runs:** Manually by infrastructure owners (one-time setup)
 
-### Main Module
+### Main module
 
 **Purpose:** Application deployment (runs in CI/CD)
 
@@ -249,7 +249,7 @@ gh pr create
 - VPC network + subnet + Private Services Access (Cloud SQL private IP)
 - Cloud NAT router (bastion outbound connectivity)
 - IAP firewall rules (SSH + SQL proxy port to bastion)
-- Bastion host (COS, Auth Proxy impersonating the app SA): [Bastion and IAP Tunnel](bastion.md)
+- Bastion host (COS, Auth Proxy impersonating the app SA): [Bastion and IAP tunnel](bastion.md)
 - Cloud Run Service (Auth Proxy sidecar + direct VPC egress)
 - Service Account (IAM identity for Cloud Run)
 - Cloud SQL instance (private IP only, session persistence via DatabaseSessionService)
@@ -263,13 +263,13 @@ gh pr create
 
 **Inputs:** All via `TF_VAR_*` environment variables from GitHub
 
-**Auth Proxy flags:** `local.cloud_sql_proxy_args` holds the flags shared by the Cloud Run sidecar and the bastion. The bastion-only flags and the iptables rule live in `templates/bastion-cloud-init.yaml` ([Bastion and IAP Tunnel](bastion.md)).
+**Auth Proxy flags:** `local.cloud_sql_proxy_args` holds the flags shared by the Cloud Run sidecar and the bastion. The bastion-only flags and the iptables rule live in `templates/bastion-cloud-init.yaml` ([Bastion and IAP tunnel](bastion.md)).
 
 **IAM layering:** each environment has its own GCP project. Project-level WIF roles are same-project only and live in `terraform/bootstrap/module/gcp/`. Cross-project Artifact Registry reader grants for promotion live in the stage and prod bootstrap roots. App service account roles live in `terraform/main/main.tf`, and consumer-added WIF roles in `terraform/main/iam.tf`.
 
 **Startup probes:** the app container's startup probe polls `/health` for up to ~120s (24 failures x 5s) to cover credential initialization. The Auth Proxy sidecar has no startup probe; Cloud Run restarts it on crash, which is more reliable than probing it. When the app works locally but fails on Cloud Run, suspect credentials or VPC egress first.
 
-### Resource Naming
+### Resource naming
 
 All resources named: `${var.agent_name}-${var.environment}`
 
@@ -279,7 +279,5 @@ All resources named: `${var.agent_name}-${var.environment}`
 - Service account: `my-agent-dev@project.iam.gserviceaccount.com`
 
 **Note:** Service account IDs truncate agent_name to 30 chars (GCP limit).
-
----
 
 ← [Back to References](README.md) | [Documentation](../README.md)
