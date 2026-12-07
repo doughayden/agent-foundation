@@ -4,6 +4,27 @@ All notable changes to this project will be documented in this file. This projec
 
 From v0.21.0, [release-please](https://github.com/googleapis/release-please) generates each entry from the squash-merge commit titles on `main`, grouped under [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) headings ([Release a Version](docs/releasing.md)). Earlier entries were written by hand in Keep a Changelog format.
 
+## [1.1.0](https://github.com/doughayden/agent-foundation/compare/v1.0.0...v1.1.0) (2026-12-07)
+
+
+### Added
+
+* **ci:** check PR titles and commit messages ([#440](https://github.com/doughayden/agent-foundation/issues/440)) ([ff9112f](https://github.com/doughayden/agent-foundation/commit/ff9112f78a037feba39fa7e8ef59e8542b47a18e)), closes [#375](https://github.com/doughayden/agent-foundation/issues/375)
+* **terraform:** add an opt-in main branch ruleset ([#442](https://github.com/doughayden/agent-foundation/issues/442)) ([be9dbbc](https://github.com/doughayden/agent-foundation/commit/be9dbbcc0c8c3a6dbc127e5e98cd2bd8328f3d85)), closes [#421](https://github.com/doughayden/agent-foundation/issues/421)
+
+
+### Changed
+
+* cancel superseded CI runs on pull requests ([be9dbbc](https://github.com/doughayden/agent-foundation/commit/be9dbbcc0c8c3a6dbc127e5e98cd2bd8328f3d85)), closes [#416](https://github.com/doughayden/agent-foundation/issues/416)
+* **dependabot:** title updates chore(deps) explicitly ([ff9112f](https://github.com/doughayden/agent-foundation/commit/ff9112f78a037feba39fa7e8ef59e8542b47a18e)), closes [#427](https://github.com/doughayden/agent-foundation/issues/427)
+
+
+### Fixed
+
+* **ci:** name required checks by their job name ([#447](https://github.com/doughayden/agent-foundation/issues/447)) ([bd95d87](https://github.com/doughayden/agent-foundation/commit/bd95d87d323fe84ce0300eb2153efdc52fa4a209)), closes [#424](https://github.com/doughayden/agent-foundation/issues/424)
+* **deps:** bump google-adk to 2.15.1 ([#436](https://github.com/doughayden/agent-foundation/issues/436)) ([c3d2450](https://github.com/doughayden/agent-foundation/commit/c3d245089ec9ac2869805eedb516b21810d82f68))
+* **pre-commit:** run actionlint through uv for shellcheck ([ff9112f](https://github.com/doughayden/agent-foundation/commit/ff9112f78a037feba39fa7e8ef59e8542b47a18e)), closes [#420](https://github.com/doughayden/agent-foundation/issues/420)
+
 ## [1.0.0](https://github.com/doughayden/agent-foundation/compare/v0.23.2...v1.0.0) (2026-11-17)
 
 
