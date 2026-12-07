@@ -34,7 +34,9 @@ on:
       - 'init_template.py'
       - 'mkdocs.yml'
       - 'LICENSE'
+      - '.agents/**'
       - '.claude/**'
+      - 'openspec/**'
       - '.env.example'
       - '.pre-commit-config.yaml'
   push:
@@ -45,7 +47,9 @@ on:
       - 'init_template.py'
       - 'mkdocs.yml'
       - 'LICENSE'
+      - '.agents/**'
       - '.claude/**'
+      - 'openspec/**'
       - '.env.example'
       - '.pre-commit-config.yaml'
     tags:
