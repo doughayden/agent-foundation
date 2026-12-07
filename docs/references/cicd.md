@@ -28,7 +28,7 @@ Jobs read these variables, and authenticate to GCP, only when they declare the m
 
 ## ci-cd.yml (Orchestrator)
 
-Builds, deploys and promotes. It runs on pull requests and pushes to `main` that change something deployable, and on `prod-v*` promotion tags (a `v*` release tag alone starts no run; [Release a Version: Promote to Production](../releasing.md#promote-to-production-production-mode)). Its header explains the path filters and the rules that keep them working.
+Builds, deploys and promotes. It runs on pull requests and pushes to `main` that change something deployable, and on `prod-v*` promotion tags (a `v*` release tag alone starts no run; [Promote to production: Promote a release](../promoting.md#promote-a-release)). Its header explains the path filters and the rules that keep them working.
 
 **Key jobs:**
 - `changes` - resolves the `deploy` and `eval` filters that gate `build` and `judge-eval` (branch events only)
@@ -249,7 +249,7 @@ Workflow logic beyond a few lines lives in root `scripts/`, where CI, Git hooks 
 
 - `scripts/check-ci-status.sh` - `ci.yml`'s `status` gate: fails unless every needed job succeeded or was skipped
 - `scripts/check-pr-title.sh` - `conventional-pr.yml`'s `title` check and the `commit-msg` hook: fails a title that is not a Conventional Commit with an allowed type, or is misspelled
-- `scripts/promotion-summary.sh` - the merge run's promotion summary (production mode); copies the promotion block from `docs/releasing.md`, its only source
+- `scripts/promotion-summary.sh` - the merge run's promotion summary (production mode); copies the promotion block from `docs/promoting.md`, its only source
 
 ## Standalone Workflows
 
@@ -269,7 +269,7 @@ Checks the pull request title, which becomes the squash commit title and release
 
 ### release.yml
 
-Runs release-please with a GitHub App token, and skips until the App is set up. Setup, release steps and the changelog mapping: [Release a Version](../releasing.md).
+Runs release-please with a GitHub App token, and skips until the App is set up. App setup: [GitHub setup](../github-setup.md#set-up-the-release-app). Release steps and the changelog mapping: [Release a version](../releasing.md).
 
 ### claude.yml and deploy-docs.yml
 
@@ -277,7 +277,7 @@ Runs release-please with a GitHub App token, and skips until the App is set up. 
 
 ## What You See in a Run
 
-- **Job summaries:** each run's summary page shows the deployment mode and plan (`config`), the event, commit and image tags (`meta`), the build digest, each Terraform plan or apply with its deployed resources and a collapsible plan, smoke and judge results, and in production mode the promotion summary: for a tagged release commit, the version and the promotion block to paste; for a release commit not tagged yet, a warning naming [Promote to Production](../releasing.md#promote-to-production-production-mode)
+- **Job summaries:** each run's summary page shows the deployment mode and plan (`config`), the event, commit and image tags (`meta`), the build digest, each Terraform plan or apply with its deployed resources and a collapsible plan, smoke and judge results, and in production mode the promotion summary: for a tagged release commit, the version and the promotion block to paste; for a release commit not tagged yet, a warning naming [Promote to production: Promote a release](../promoting.md#promote-a-release)
 - **Pull request comments:** each Terraform plan on a pull request posts a comment with the plan summary, init and validation results, and the full plan in collapsible sections
 
 ## Authentication
@@ -372,7 +372,7 @@ The reusable workflows (`docker-build.yml`, `pull-and-promote.yml`, `resolve-ima
 
 **Sub-context `.dockerignore` gotcha:** Docker reads `.dockerignore` from the *context root*, not the repo root. When `context: relay`, the build sees `relay/.dockerignore` (if it exists) and ignores the project-root `.dockerignore`. Add a `<context>/.dockerignore` per subproject if you need exclusions.
 
-**CI lane per subproject:** for code-quality coverage of a subproject, copy `ci.yml` to `ci-<name>.yml`, scope its `paths-filter` and step `working-directory` to the subdir, give the workflow a unique `name:` so its `status` check is uniquely addressable, and add the new `<Name> / status` to branch protection (bootstrap path: [Protection Strategies](protection-strategies.md#prerequisites) Prerequisites).
+**CI lane per subproject:** for code-quality coverage of a subproject, copy `ci.yml` to `ci-<name>.yml`, scope its `paths-filter` and step `working-directory` to the subdir, give the workflow a unique `name:` so its `status` check is uniquely addressable, and add the new `<Name> / status` to the `main` ruleset's required checks in `.github/rulesets/main.json`, then re-apply it ([GitHub setup](../github-setup.md#apply-the-ruleset)).
 
 **No `registry` override:** the parameterization deliberately stops at `image_name` (and `context` for builds). `vars.ARTIFACT_REGISTRY_URI` embeds the per-env GCP project, and GitHub Environment vars resolve in the callee's env context (not the caller's), so a static input override would defeat per-env isolation and break cross-project promotion. Subprojects therefore land in the same per-env Artifact Registry as the main app, distinguished only by `image_name`. If a subproject genuinely needs a different per-env registry, define a new env-scoped GitHub var in bootstrap and consume it directly in a per-subproject reusable workflow rather than threading it through the existing inputs.
 

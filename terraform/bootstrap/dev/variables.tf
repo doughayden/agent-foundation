@@ -73,7 +73,7 @@ variable "promotion_source_artifact_registry_name" {
 }
 
 variable "protect_main_branch" {
-  description = "Create a ruleset that protects main (default false: manage branch protection outside of terraform)"
+  description = "Create the main ruleset from .github/rulesets/main.json (default false: apply it by hand per docs/github-setup.md)"
   type        = bool
   default     = false
 }

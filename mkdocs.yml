@@ -64,7 +64,9 @@ nav:
   - Guides:
     - Development Workflow: development.md
     - Infrastructure & Deployment: infrastructure.md
-    - Release a Version: releasing.md
+    - GitHub setup: github-setup.md
+    - Release a version: releasing.md
+    - Promote to production: promoting.md
     - Observability: observability.md
     - Troubleshooting: troubleshooting.md
   - Template:

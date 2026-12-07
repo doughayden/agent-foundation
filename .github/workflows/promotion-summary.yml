@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           sparse-checkout: |
-            docs/releasing.md
+            docs/promoting.md
             .release-please-manifest.json
             scripts/promotion-summary.sh
           sparse-checkout-cone-mode: false
@@ -34,7 +34,7 @@ jobs:
           REPO: ${{ github.repository }}
           SHA: ${{ github.sha }}
           REPO_URL: ${{ github.server_url }}/${{ github.repository }}
-          DOCS_URL: ${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}/docs/releasing.md#promote-to-production-production-mode
-          DOC: docs/releasing.md
+          DOCS_URL: ${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}/docs/promoting.md#promote-a-release
+          DOC: docs/promoting.md
           MANIFEST: .release-please-manifest.json
         run: bash scripts/promotion-summary.sh

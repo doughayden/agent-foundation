@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Writes the merge run's promotion summary. Always writes exactly one message and exits 0,
 # so an informational job never fails a green deploy run:
-#   - tagged release: the promotion block from docs/releasing.md, pinned to the version
+#   - tagged release: the promotion block from docs/promoting.md, pinned to the version
 #   - release commit without its tag yet: a warning naming the docs section
 #   - any other commit: nothing to promote
 #   - GitHub API error: a warning naming the docs section
-# The block's only source is docs/releasing.md: the one fenced block that pushes the
+# The block's only source is docs/promoting.md: the one fenced block that pushes the
 # promotion tag (git push origin "prod-${VERSION}").
 #
 # Usage:
@@ -17,7 +17,7 @@
 # GITHUB_STEP_SUMMARY.
 set -euo pipefail
 
-DOCS_SECTION="\`docs/releasing.md\`, section Promote to Production"
+DOCS_SECTION="\`docs/promoting.md\`, section Promote a release"
 
 # Prints the one fenced block that pushes the promotion tag, with the list-item indent
 # removed; prints nothing unless exactly one closed fenced block does
@@ -87,14 +87,14 @@ main() {
     ""
   pinned=$(printf '%s\n' "${block}" | sed "s|^\([[:space:]]*\)VERSION=\$(git describe .*) &&\$|\1VERSION=${version} \&\&|")
   if [ -n "${block}" ] && [ "${pinned}" != "${block}" ]; then
-    summary "Paste this block whole in a clone of the repo. It is pinned to ${version}, prints the commit, and waits for \`y\` before it pushes \`prod-${version}\` ([Releasing: Promote to Production](${DOCS_URL})):" \
+    summary "Paste this block whole in a clone of the repo. It is pinned to ${version}, prints the commit, and waits for \`y\` before it pushes \`prod-${version}\` ([Promote to production: Promote a release](${DOCS_URL})):" \
       "" \
       '```bash' \
       "${pinned}" \
       '```'
   else
     echo "::warning::No promotion block with a VERSION lookup line in ${DOC}"
-    summary "Promote it with the guarded block in [Releasing: Promote to Production](${DOCS_URL})."
+    summary "Promote it with the guarded block in [Promote to production: Promote a release](${DOCS_URL})."
   fi
 }
 

@@ -6,85 +6,20 @@ Branch, tag, and environment protection setup and rationale.
 
 Three protection layers ensure code quality and security:
 
-1. **Branch Protection (main)** - Manual setup, or an opt-in bootstrap ruleset (`protect_main_branch`); requires PR approval and status checks
+1. **Branch Protection (main)** - The `.github/rulesets/main.json` ruleset, applied by hand or by the opt-in bootstrap ruleset (`protect_main_branch`); requires PR approval and status checks
 2. **Tag Protection (`prod-v*`)** - Automated by bootstrap (production mode), limits prod promotion to admins
 3. **Environment Protection (prod, prod-apply)** - Automated by bootstrap from `terraform.tfvars`, approval gate for production
 
-## Branch Protection (Manual Setup Required)
+## Branch Protection
 
-Main branch protection ensures code quality and prevents accidental commits to main. Set it up by hand as below, or, to adopt these rules unchanged, let bootstrap manage them as a ruleset ([Opt In: Bootstrap Ruleset](#opt-in-bootstrap-ruleset)).
+`.github/rulesets/main.json` defines the `main` ruleset, and `.github/CODEOWNERS` names the reviewers. Apply the ruleset one of two ways:
 
-### Prerequisites
-
-- **Repository admin access** — only admins (or org owners) can configure branch protection rules.
-- **Status check names must already exist before you can require them.** GitHub's required-status-check picker only offers check names it has seen at least once on the repository. If a workflow has never run, the check it produces won't appear as a selectable option. Three common paths:
-  - *Existing repo:* the workflow is already on `main` and has run on prior pushes — the status check name is already in the picker.
-  - *Fresh repo:* open a PR that adds `.github/workflows/ci.yml`. Workflows triggered by `pull_request` events run from the PR head ref (not the target branch), so the workflow runs on the PR even before protection is configured. After the first run completes, the status check name appears in the picker. Configure protection, then merge the PR.
-  - *Migrating an existing repo to a renamed required check (like the `Required Checks / required-status` → `CI / status` rename):* open a PR with the new/renamed workflow. After the first run on the PR, edit the protection rule to add the new check name and remove the old one before merging. Doing the swap on the PR (rather than after merge) avoids a window where the rule references a check that no longer exists.
-
-### What to Configure
-
-1. **Require pull request before merging:**
-   - Require approvals: 1 (minimum)
-   - Dismiss stale reviews when new commits are pushed: ✅
-   - Require review from Code Owners: ✅
-   - Allow only squash merges (a ruleset setting; with a classic rule, turn off merge commits and rebase merging under **Settings** → **General** → **Pull Requests**)
-
-2. **Require status checks to pass:**
-   - Require branches to be up to date: ✅
-   - Status checks required:
-     - `CI / status` (from `.github/workflows/ci.yml`)
-     - `title` (from `.github/workflows/conventional-pr.yml`)
-
-3. **Do not allow bypassing settings:**
-   - Allow specific actors to bypass: Repository admins only
-
-4. **Other settings:**
-   - ✅ Require signed commits
-   - ✅ Require linear history
-   - ❌ Allow force pushes (keep disabled)
-   - ❌ Allow deletions (keep disabled)
-
-### How to Configure (GitHub UI)
-
-1. Go to repository **Settings** → **Branches**
-2. Click **Add branch protection rule**
-3. Enter branch name pattern: `main`
-4. Configure protection settings:
-   - ✅ **Require a pull request before merging**
-     - Required approvals: `1`
-     - ✅ Dismiss stale pull request approvals when new commits are pushed
-     - ✅ Require review from Code Owners
-   - ✅ **Require status checks to pass before merging**
-     - ✅ Require branches to be up to date before merging
-     - Search for and select: `CI / status` and `title`
-   - ✅ **Do not allow bypassing the above settings**
-     - Allow specific actors to bypass: Repository admins (optional)
-   - ✅ Require signed commits
-   - ✅ Require linear history
-   - ❌ Allow force pushes (disabled)
-   - ❌ Allow deletions (disabled)
-5. Click **Create** or **Save changes**
-
-### Verify
-
-**GitHub UI:**
-1. Settings → Branches
-2. Confirm `main` branch protection rule exists
-3. Check rule shows: 1 required approval, required status checks, dismiss stale reviews
-
-**CLI:**
-```bash
-gh api repos/:owner/:repo/branches/main/protection | jq '{
-  pr_reviews: .required_pull_request_reviews.required_approving_review_count,
-  dismiss_stale: .required_pull_request_reviews.dismiss_stale_reviews,
-  status_checks: .required_status_checks.contexts
-}'
-```
+- **By hand:** [GitHub setup](../github-setup.md) lists what the ruleset enforces and applies the file with `gh api`.
+- **With bootstrap:** opt in below, and the dev bootstrap root manages the same ruleset in Terraform.
 
 ### Opt In: Bootstrap Ruleset
 
-Teams that adopt the rules above unchanged can let bootstrap create them as a `main` ruleset instead of clicking through them. Set `protect_main_branch = true` in `terraform/bootstrap/dev/terraform.tfvars` (the dev root, which every deployment mode applies) and apply it. The ruleset targets the default branch and enforces every rule in [What to Configure](#what-to-configure), with repository admins able to bypass. The variable defaults to `false`, so bootstrap leaves branch protection alone unless you opt in.
+Set `protect_main_branch = true` in `terraform/bootstrap/dev/terraform.tfvars` (the dev root, which every deployment mode applies) and apply it. The root builds the ruleset from `.github/rulesets/main.json`, so it enforces exactly what [GitHub setup](../github-setup.md#what-the-ruleset-enforces) describes. The variable defaults to `false`, so bootstrap leaves branch protection alone unless you opt in.
 
 To move from a classic branch protection rule to the ruleset:
 
@@ -97,19 +32,11 @@ To move from a classic branch protection rule to the ruleset:
 
 3. Delete the classic rule: **Settings** → **Branches** → `main` → **Delete**. Rules from both apply until you do, and the stricter one wins.
 
-Once bootstrap manages the ruleset, change the rules in Terraform, not in the GitHub UI: the next apply reverts UI edits.
+Once bootstrap manages the ruleset, change the rules in `main.json` and apply the dev root: the next apply reverts edits made in the GitHub UI. A rule type in `main.json` that the Terraform resource does not map fails the plan. A new setting inside an existing rule, its conditions or bypass actors needs a matching attribute in the resource, or Terraform leaves it out.
 
-### Why Manual by Default?
+### Why Opt-In?
 
-Branch protection rules are repository-wide policy decisions that vary by team workflow. Terraform would override manual adjustments on every apply, so bootstrap manages them only when a team opts in.
-
-Different teams may want:
-- Different approval counts (1 vs 2)
-- Different required status checks
-- Different bypass permissions
-- CODEOWNERS enforcement
-
-Bootstrap can't predict these preferences, so we make it a manual configuration step.
+Branch protection rules are repository-wide policy that varies by team: approval counts, required checks, bypass permissions, code owner enforcement. Terraform would override manual adjustments on every apply, so bootstrap manages the ruleset only when a team opts in.
 
 ## Tag Protection (Automated)
 
@@ -227,7 +154,7 @@ To keep a human approval on a private repository, use GitHub Enterprise or make 
 ### Production Deployment Flow
 
 1. A release tag (`vX.Y.Z`) marks the commit and deploys nothing
-2. After that commit's merge run passes its stage jobs, a repository admin pushes the promotion tag (`prod-vX.Y.Z`) on the same commit. Commands: [Release a Version: Promote to Production](../releasing.md#promote-to-production-production-mode)
+2. After that commit's merge run passes its stage jobs, a repository admin pushes the promotion tag (`prod-vX.Y.Z`) on the same commit. Commands: [Promote to production: Promote a release](../promoting.md#promote-a-release)
 3. GitHub Actions workflow starts. Metadata extraction fails unless the promotion tag has the form `prod-vX.Y.Z` and `vX.Y.Z` marks the same commit, and the tag must match the `prod-v*.*.*` tag rule to reach `prod` and `prod-apply`
 4. Jobs run sequentially:
    - Resolve image digest from stage
@@ -276,7 +203,7 @@ gh api --method POST repos/:owner/:repo/actions/runs/<run-id>/pending_deployment
 
 | Protection | Type | When | Why |
 |------------|------|------|-----|
-| Branch (main) | Manual | After repo creation | Team-specific workflow preferences |
+| Branch (main) | `main.json` ruleset, by hand or opt-in bootstrap | After repo creation | Team-specific workflow preferences |
 | Tags (`prod-v*`) | Automated | Bootstrap (prod mode) | Environment-specific requirement |
 | Environments (prod, prod-apply) | Automated | Bootstrap (prod mode), from `terraform.tfvars` | Reviewers are a human decision recorded in code and enforced on every apply |
 

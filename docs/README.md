@@ -29,7 +29,9 @@ Built for teams who need to move beyond prototypes and ship production AI agents
 
 - [Development](development.md) - Local workflow, testing, code quality, deployed resources
 - [Infrastructure](infrastructure.md) - Deployment modes, CI/CD, protection strategies, IaC
-- [Release a Version](releasing.md) - Release PRs, production promotion, hotfixes and rollback
+- [GitHub setup](github-setup.md) - The `main` ruleset, code owners, squash title and release App
+- [Release a version](releasing.md) - Release PRs, hotfixes and the changelog
+- [Promote to production](promoting.md) - Production promotion, rollback and deleting a release
 
 ## Operations
 
