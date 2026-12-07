@@ -18,14 +18,16 @@ With the service URIs in `.env` unset, ADK stores sessions and artifacts locally
 
 ## Feature Branch Workflow
 
+Branch names, commit titles, signing and pull request rules: `CONTRIBUTING.md` at the repo root.
+
 ```bash
-# Create branch (feat/, fix/, docs/, refactor/, test/)
+# Create branch <type>/<name>, the type a Conventional Commits type
 git checkout -b feat/your-feature-name
 
 # Develop locally
 SERVE_WEB_INTERFACE=TRUE RELOAD_AGENTS=TRUE uv run server
 
-# Commit (Conventional Commits: 50 char title, list body); the hooks run lint/format/typecheck
+# Commit with a Conventional Commits title; the hooks run lint, format and type checks
 git add . && git commit -m "feat: add new tool"
 
 # Before pushing: unit tests (100% coverage) and the Postgres integration lane (needs Docker)
@@ -35,7 +37,7 @@ uv run pytest tests/integration
 
 # Push and create PR
 git push origin feat/your-feature-name
-gh pr create  # Follow PR format: What, Why, How, Tests
+gh pr create --fill
 
 # After merge to main, monitor deployment
 gh run list --workflow=ci-cd.yml --limit 5
@@ -145,22 +147,6 @@ uv lock --upgrade-package package-name
 # - Locally: Restart server or Docker Compose (auto-rebuild with watch)
 # - CI/CD: Commit both files together (required for --locked to pass)
 ```
-
-### Version Bump
-
-When bumping version in `pyproject.toml`:
-
-```bash
-# Edit version in pyproject.toml
-# Then update lockfile
-uv lock
-
-# Commit both together
-git add pyproject.toml uv.lock
-git commit -m "chore: bump version to X.Y.Z"
-```
-
-**Why:** CI uses `uv sync --locked` which will fail if lockfile is out of sync.
 
 ### Python Version
 

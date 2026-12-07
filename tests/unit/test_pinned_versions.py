@@ -1,10 +1,11 @@
-"""Parity checks for versions pinned in more than one place.
+"""Parity checks for versions, CI checks and release names pinned in several places.
 
 A value pinned in several files drifts silently: nothing connects the pins, and
-``pre-commit autoupdate`` moves one of them on its own. Each check here reads
-the pins from their real files and fails the unit lane when they disagree.
+Dependabot, ``pre-commit autoupdate`` or a hand edit moves one of them on its own.
+Each check here reads the pins from their real files and fails the unit lane when
+they disagree.
 
-Add a case whenever a new pin gains a second home.
+Add a case whenever a pin gains a second home.
 """
 
 import json
@@ -23,6 +24,18 @@ TERRAFORM_VERSION_FILE = REPO_ROOT / ".terraform-version"
 PYPROJECT = REPO_ROOT / "pyproject.toml"
 DOCKERFILE = REPO_ROOT / "Dockerfile"
 WORKFLOWS_DIR = REPO_ROOT / ".github" / "workflows"
+CI_WORKFLOW = WORKFLOWS_DIR / "ci.yml"
+TITLE_WORKFLOW = WORKFLOWS_DIR / "conventional-pr.yml"
+TITLE_JOB = "title"
+TITLE_EVENTS = {"opened", "edited", "synchronize", "reopened"}
+REQUIRED_PR_EVENTS = {"opened", "synchronize"}
+PR_EVENTS = {"pull_request", "pull_request_target"}
+MAIN_BRANCH = "main"
+MAIN_RULESET = REPO_ROOT / ".github" / "rulesets" / "main.json"
+RELEASE_CONFIG = REPO_ROOT / "release-please-config.json"
+RELEASE_MANIFEST = REPO_ROOT / ".release-please-manifest.json"
+RELEASE_PACKAGE = "."
+STATUS_JOB = "status"
 
 DOCKER_FROM = re.compile(r"^FROM\s.*$", re.MULTILINE)
 DOCKER_PYTHON_BASE = re.compile(r"\bpython:(?P<version>\d+\.\d+)(?:\.\d+)?(?![\d.])")
@@ -40,6 +53,32 @@ WORKFLOW_PYTHON_OVERRIDES = re.compile(
 # The eval pipeline's scoring model, accepted in one place. Change it here and in
 # every eval config together; the agent's ROOT_AGENT_MODEL is a separate choice.
 JUDGE_MODEL = "gemini-3.5-flash"
+
+
+def _triggers(workflow: dict[Any, Any]) -> dict[str, dict[str, Any]]:
+    """Return a workflow's ``on:`` as a dict of event to config, for any YAML form."""
+    # PyYAML reads the bare key `on` as True
+    on = workflow.get("on", workflow.get(True))
+    if isinstance(on, str):
+        on = [on]
+    if isinstance(on, list):
+        return {event: {} for event in on}
+    return {event: config or {} for event, config in (on or {}).items()}
+
+
+def _reaches_main(config: dict[str, Any]) -> bool:
+    """Whether a ``pull_request`` trigger fires for every pull request to main."""
+    if set(config) & {"paths", "paths-ignore"}:
+        return False
+    if "branches" in config:
+        return MAIN_BRANCH in config["branches"]
+    return MAIN_BRANCH not in config.get("branches-ignore", [])
+
+
+def _workflows() -> list[Path]:
+    workflows = sorted(WORKFLOWS_DIR.glob("*.y*ml"))
+    assert workflows, f"no workflows found under {WORKFLOWS_DIR}"
+    return workflows
 
 
 def _eval_model_pins(node: Any, path: str) -> Iterator[tuple[str, str]]:
@@ -118,12 +157,9 @@ class TestPythonVersionParity:
         )
 
     def test_workflows_take_python_from_python_version_file(self):
-        workflows = sorted(WORKFLOWS_DIR.glob("*.y*ml"))
-        assert workflows, f"no workflows found under {WORKFLOWS_DIR}"
-
         overrides = [
             f"{workflow.name}:{lineno}"
-            for workflow in workflows
+            for workflow in _workflows()
             for lineno, line in enumerate(workflow.read_text().splitlines(), 1)
             if not line.lstrip().startswith("#")
             and WORKFLOW_PYTHON_OVERRIDES.search(line.split(" #", 1)[0])
@@ -150,7 +186,7 @@ class TestUvVersionPins:
             f"{workflow.name} {job_id} step {index}": str(
                 (step.get("with") or {}).get("version", "<unpinned>")
             )
-            for workflow in sorted(WORKFLOWS_DIR.glob("*.y*ml"))
+            for workflow in _workflows()
             for job_id, job in yaml.safe_load(workflow.read_text())["jobs"].items()
             for index, step in enumerate(job.get("steps", []), 1)
             if step.get("uses", "").startswith("astral-sh/setup-uv@")
@@ -199,7 +235,7 @@ class TestTerraformVersionPin:
     def test_setup_terraform_steps_read_terraform_version_file(self):
         setups = [
             (workflow.name, steps, step)
-            for workflow in sorted(WORKFLOWS_DIR.glob("*.y*ml"))
+            for workflow in _workflows()
             for job in yaml.safe_load(workflow.read_text())["jobs"].values()
             if (steps := job.get("steps"))
             for step in steps
@@ -222,4 +258,165 @@ class TestTerraformVersionPin:
         assert not drifted, (
             f"setup-terraform steps not reading .terraform-version: {drifted}. "
             "Pass terraform_version from an earlier step that reads the file"
+        )
+
+
+class TestRequiredCheckParity:
+    """Every required check runs on pull requests, and ``status`` gates every CI job."""
+
+    def _ci_jobs(self) -> dict[str, Any]:
+        jobs: dict[str, Any] = yaml.safe_load(CI_WORKFLOW.read_text())["jobs"]
+        return jobs
+
+    def _required(self) -> list[str]:
+        return [
+            check["context"]
+            for rule in json.loads(MAIN_RULESET.read_text())["rules"]
+            if rule["type"] == "required_status_checks"
+            for check in rule["parameters"]["required_status_checks"]
+        ]
+
+    def _pr_jobs(self) -> list[tuple[str, str, dict[str, Any], dict[str, Any] | None]]:
+        """List (check name, file, job, pull_request config) for every job a PR can run.
+
+        The config is None for a workflow that runs only on ``pull_request_target``.
+        """
+        jobs = []
+        for path in _workflows():
+            workflow = yaml.safe_load(path.read_text())
+            triggers = _triggers(workflow)
+            if not set(triggers) & PR_EVENTS:
+                continue
+            for job_id, job in workflow["jobs"].items():
+                name = job.get("name", job_id)
+                jobs.append((name, path.name, job, triggers.get("pull_request")))
+        return jobs
+
+    def _reporting_jobs(self) -> list[tuple[str, str, dict[str, Any], dict[str, Any]]]:
+        """Jobs whose ``pull_request`` trigger fires for every pull request to main.
+
+        A ``paths`` filter, or a branch filter that leaves out main, skips some pull
+        requests, and a required check that never reports blocks them.
+        """
+        return [
+            (name, file, job, config)
+            for name, file, job, config in self._pr_jobs()
+            if config is not None and _reaches_main(config)
+        ]
+
+    def test_required_checks_run_on_pull_requests(self):
+        required = self._required()
+        assert required, f"{MAIN_RULESET.name} requires no status checks"
+
+        reported = {name for name, *_ in self._reporting_jobs()}
+        missing = sorted(set(required) - reported)
+        assert not missing, (
+            f"{MAIN_RULESET.name} requires {missing}, which no pull_request workflow "
+            "job reports: every pull request would wait on a check that never runs"
+        )
+
+    def test_required_check_names_are_unique(self):
+        files: dict[str, set[str]] = {}
+        for name, file, _, _ in self._pr_jobs():
+            files.setdefault(name, set()).add(file)
+        shared = {
+            name: sorted(found)
+            for name, found in files.items()
+            if name in self._required() and len(found) > 1
+        }
+        assert not shared, (
+            f"required checks {shared} are reported by more than one workflow: "
+            "the ruleset matches checks by name only, so it can't tell them apart"
+        )
+
+    def test_required_checks_report_on_every_pull_request(self):
+        required = set(self._required())
+        for name, file, job, config in self._reporting_jobs():
+            if name not in required:
+                continue
+            types = set(config.get("types", REQUIRED_PR_EVENTS))
+            assert job.get("if", "always()") == "always()", (
+                f"{file} {name} has an if:. GitHub counts a skipped required check "
+                "as passing, so a skip would merge unchecked"
+            )
+            missing = sorted(REQUIRED_PR_EVENTS - types)
+            assert not missing, (
+                f"{file} pull_request.types lacks {missing}: a pull request opened "
+                f"or pushed to then never reports {name}"
+            )
+
+    def test_title_check_runs_on_every_title_change(self):
+        workflow = yaml.safe_load(TITLE_WORKFLOW.read_text())
+        job = workflow["jobs"].get(TITLE_JOB)
+        types = set(_triggers(workflow).get("pull_request", {}).get("types", []))
+
+        assert job is not None, f"{TITLE_WORKFLOW.name} has no {TITLE_JOB} job"
+        missing = sorted(TITLE_EVENTS - types)
+        assert not missing, (
+            f"{TITLE_WORKFLOW.name} pull_request.types lacks {missing}: a pull request "
+            f"opened, pushed to or retitled then never reports {TITLE_JOB}"
+        )
+
+    def test_status_needs_every_other_job(self):
+        jobs = self._ci_jobs()
+        needs = jobs[STATUS_JOB].get("needs", [])
+        needed = {needs} if isinstance(needs, str) else set(needs)
+
+        ungated = sorted(set(jobs) - needed - {STATUS_JOB})
+        assert not ungated, (
+            f"{STATUS_JOB}.needs is missing {ungated}: a failure there would merge "
+            "ungated. Add every job to the status job's needs"
+        )
+
+    def test_status_runs_after_failures(self):
+        assert self._ci_jobs()[STATUS_JOB].get("if") == "always()", (
+            f"{STATUS_JOB} must run with if: always(). Without it a failed job skips "
+            f"{STATUS_JOB}, and GitHub counts a skipped required check as passing"
+        )
+
+
+class TestReleaseParity:
+    """release-please names this project and bumps from its version."""
+
+    def _project(self) -> dict[str, Any]:
+        project: dict[str, Any] = tomllib.loads(PYPROJECT.read_text())["project"]
+        return project
+
+    def _package(self) -> dict[str, Any]:
+        package: dict[str, Any] = json.loads(RELEASE_CONFIG.read_text())["packages"][
+            RELEASE_PACKAGE
+        ]
+        return package
+
+    def test_package_name_is_the_project_name(self):
+        name = self._project()["name"]
+
+        assert self._package().get("package-name") == name, (
+            f"package-name in {RELEASE_CONFIG.name} drifted from [project] name "
+            f"{name!r} in {PYPROJECT.name}"
+        )
+
+    def test_uv_lock_entry_names_the_project(self):
+        name = self._project()["name"]
+        expected = f"$.package[?(@.name.value=='{name}')].version"
+        paths = [
+            entry.get("jsonpath")
+            for entry in self._package().get("extra-files", [])
+            if isinstance(entry, dict) and entry.get("path") == "uv.lock"
+        ]
+
+        assert paths == [expected], (
+            f"{RELEASE_CONFIG.name} needs one uv.lock extra-files entry with jsonpath "
+            f"{expected!r}, found {paths}: without it the release pull request leaves "
+            "the project's version in uv.lock behind and fails uv sync --locked"
+        )
+
+    def test_manifest_holds_the_project_version(self):
+        version = self._project()["version"]
+        manifest = json.loads(RELEASE_MANIFEST.read_text()).get(RELEASE_PACKAGE)
+
+        assert manifest == version, (
+            f"{RELEASE_MANIFEST.name} holds {manifest!r} but {PYPROJECT.name} holds "
+            f"{version!r}: release-please bumps from the manifest, so set it to the "
+            "project version"
         )

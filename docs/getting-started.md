@@ -175,7 +175,9 @@ The deployed service serves the web interface only when `SERVE_WEB_INTERFACE` is
 
 - [Development](development.md): feature branch workflow, testing, and code quality
 - [Infrastructure](infrastructure.md): deployment modes, pipeline behavior, and operations
-- [Release a Version](releasing.md): one-time GitHub App setup, then release pull requests and production promotion
+- [GitHub setup](github-setup.md): the `main` ruleset, code owners and the release App
+- [Release a version](releasing.md): release pull requests and hotfixes
+- [Promote to production](promoting.md): production promotion and rollback
 - [Observability](observability.md): traces and logs in Cloud Trace and Cloud Logging, with query examples
 
 ---

@@ -20,29 +20,7 @@ Setting up production mode or need full detail? See [Bootstrap Reference](refere
 
 ## Protection Strategies
 
-Configure protection rules after bootstrap (manual setup):
-
-**Branch Protection (main):** set these by hand, or set `protect_main_branch = true` in the dev bootstrap root to create them as a ruleset ([Protection Strategies: Opt In](references/protection-strategies.md#opt-in-bootstrap-ruleset)).
-1. Settings → Branches → Add rule for `main`
-2. Require PR with 1 approval, dismiss stale reviews
-3. Require status checks: `CI / status` and `title` (`Conventional PR`)
-4. No force pushes, no deletions
-
-**Squash Title (main):**
-
-The `title` check validates the pull request title, and release-please reads the squash commit title to pick the next version and changelog entry. By default GitHub fills in the squash title from the commit when a pull request has one commit, which can differ from the checked title. Make the merge dialog default to the pull request title, and keep the default body of commit messages. First see the current values:
-
-```bash
-gh api repos/{owner}/{repo} --jq '{squash_merge_commit_title, squash_merge_commit_message}'
-```
-
-Then set them:
-
-```bash
-gh api --method PATCH repos/{owner}/{repo} -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=COMMIT_MESSAGES
-```
-
-The same setting is under **Settings → General → Pull Requests → Allow squash merging → Default commit message** ([Configuring commit squashing](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/configuring-commit-squashing-for-pull-requests), [Update a repository](https://docs.github.com/en/rest/repos/repos#update-a-repository)).
+**Branch protection and squash title (main):** apply the `main` ruleset, choose the code owners and default the squash title to the pull request title with [GitHub setup](github-setup.md). To have the dev bootstrap root manage the same ruleset in Terraform instead, set `protect_main_branch = true` ([Protection Strategies: Opt In](references/protection-strategies.md#opt-in-bootstrap-ruleset)).
 
 **Tag Protection (production mode, automated):**
 - Bootstrap creates a ruleset that lets only repository admins create `prod-v*` promotion tags
@@ -64,7 +42,7 @@ See [Protection Strategies](references/protection-strategies.md) for the setting
 **Production Mode:**
 - Three GCP projects (dev/stage/prod)
 - Workflow: PR → plan, Merge → dev+stage, `prod-vX.Y.Z` promotion tag → prod (approval required)
-- Release steps: [Release a Version](releasing.md)
+- Release steps: [Release a version](releasing.md), then [Promote to production](promoting.md)
 - Use: Production services, staged deployment, compliance
 
 **Switch modes:** Edit `production_mode` in `.github/workflows/ci-cd.yml`
@@ -122,7 +100,7 @@ if: github.ref_type == 'branch'
 
 ### Release and Promote to Production
 
-Releases, production promotion, hotfixes and rollback: [Release a Version](releasing.md).
+Releases and hotfixes: [Release a version](releasing.md). Production promotion and rollback: [Promote to production](promoting.md).
 
 ### Tear Down an Environment
 

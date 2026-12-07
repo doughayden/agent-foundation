@@ -58,11 +58,15 @@ See [Getting Started](docs/getting-started.md) for the complete walkthrough.
 
 See [docs/](docs/) for complete documentation.
 
+To contribute, read [CONTRIBUTING.md](CONTRIBUTING.md): branches, commits, checks and versions.
+
 ### Core
 - **[Getting Started](docs/getting-started.md)** - Prerequisites, local run, bootstrap, deploy
 - **[Development](docs/development.md)** - Local workflow, testing, code quality, deployed resources
 - **[Infrastructure](docs/infrastructure.md)** - Deployment modes, CI/CD, protection strategies, IaC
-- **[Release a Version](docs/releasing.md)** - Release PRs, production promotion, hotfixes and rollback
+- **[GitHub setup](docs/github-setup.md)** - The `main` ruleset, code owners, squash title and release App
+- **[Release a version](docs/releasing.md)** - Release PRs, hotfixes and the changelog
+- **[Promote to production](docs/promoting.md)** - Production promotion, rollback and deleting a release
 - **[Environment Variables](docs/environment-variables.md)** - Complete configuration reference
 
 ### Operations

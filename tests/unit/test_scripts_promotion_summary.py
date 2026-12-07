@@ -1,6 +1,6 @@
 """Tests for ``scripts/promotion-summary.sh``.
 
-The script copies the promotion block from ``docs/releasing.md`` (the one fenced block
+The script copies the promotion block from ``docs/promoting.md`` (the one fenced block
 that pushes the promotion tag) and writes one merge-run summary. These tests run the
 real script: ``--extract`` against the real doc and crafted docs, and the report
 against a fake ``gh`` that pipes GitHub-shaped JSON through the script's own ``--jq``
@@ -18,11 +18,11 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = REPO_ROOT / "scripts" / "promotion-summary.sh"
-RELEASING_DOC = REPO_ROOT / "docs" / "releasing.md"
+PROMOTING_DOC = REPO_ROOT / "docs" / "promoting.md"
 SHA = "f16ea7f571f4a962f32a3bde63c41692196c8704"
 OTHER_SHA = "0a8180a0000000000000000000000000000000ff"
 MANIFEST_FILE = ".release-please-manifest.json"
-DOCS_URL = "https://github.example/owner/repo/blob/sha/docs/releasing.md#promote"
+DOCS_URL = "https://github.example/owner/repo/blob/sha/docs/promoting.md#promote"
 PUSH_LINE = 'git push origin "prod-${VERSION}"'
 LOOKUP_LINE = (
     "VERSION=$(git describe --tags --abbrev=0 --match 'v[0-9]*' origin/main) &&"
@@ -48,7 +48,7 @@ def _extract(doc: Path) -> str:
 
 
 def _run_report(
-    bin_dir: Path, tmp_path: Path, doc: Path = RELEASING_DOC
+    bin_dir: Path, tmp_path: Path, doc: Path = PROMOTING_DOC
 ) -> tuple[str, str]:
     (tmp_path / MANIFEST_FILE).write_text(json.dumps({".": "1.2.3"}))
     summary = tmp_path / "summary.md"
@@ -76,27 +76,27 @@ def _run_report(
 
 
 @pytest.fixture
-def releasing_block() -> str:
-    return _extract(RELEASING_DOC)
+def promoting_block() -> str:
+    return _extract(PROMOTING_DOC)
 
 
 class TestPromotionBlockExtraction:
-    def test_releasing_doc_block_is_the_guarded_tag_push(self, releasing_block):
-        assert "```" not in releasing_block
-        assert PUSH_LINE in releasing_block
-        assert "read -r REPLY </dev/tty" in releasing_block
-        assert LOOKUP_LINE in releasing_block
+    def test_promoting_doc_block_is_the_guarded_tag_push(self, promoting_block):
+        assert "```" not in promoting_block
+        assert PUSH_LINE in promoting_block
+        assert "read -r REPLY </dev/tty" in promoting_block
+        assert LOOKUP_LINE in promoting_block
 
-    def test_releasing_doc_block_parses_in_bash(self, releasing_block, tmp_path):
+    def test_promoting_doc_block_parses_in_bash(self, promoting_block, tmp_path):
         block = tmp_path / "block.sh"
-        block.write_text(releasing_block)
+        block.write_text(promoting_block)
 
         subprocess.run(["/bin/bash", "-n", str(block)], check=True)  # noqa: S603
 
     @pytest.mark.skipif(shutil.which("zsh") is None, reason="zsh not installed")
-    def test_releasing_doc_block_parses_in_zsh(self, releasing_block, tmp_path):
+    def test_promoting_doc_block_parses_in_zsh(self, promoting_block, tmp_path):
         block = tmp_path / "block.sh"
-        block.write_text(releasing_block)
+        block.write_text(promoting_block)
         zsh = shutil.which("zsh")
         assert zsh is not None
 
@@ -114,13 +114,13 @@ class TestPromotionBlockExtraction:
     def test_extract_prints_nothing_without_exactly_one_closed_block(
         self, doc_text, tmp_path
     ):
-        doc = tmp_path / "releasing.md"
+        doc = tmp_path / "promoting.md"
         doc.write_text(doc_text)
 
         assert _extract(doc) == ""
 
     def test_extract_strips_the_list_item_indent(self, tmp_path):
-        doc = tmp_path / "releasing.md"
+        doc = tmp_path / "promoting.md"
         doc.write_text(BLOCK_DOC)
 
         expected = ["{", f"  {LOOKUP_LINE}", f"  {PUSH_LINE}", "}"]
@@ -152,19 +152,19 @@ class TestPromotionSummaryReport:
         assert "## ⚠️ Release not tagged yet" in summary
         assert "no `v1.2.3` tag marks it yet" in summary
         assert "by hand when releases are cut without the App" in summary
-        assert "`docs/releasing.md`, section Promote to Production" in summary
+        assert "`docs/promoting.md`, section Promote a release" in summary
         assert "http" not in summary
         assert "::warning::v1.2.3 does not mark f16ea7f yet" in stdout
 
     def test_tagged_release_prints_the_block_pinned_to_its_version(
-        self, create_mock_gh, releasing_block, tmp_path
+        self, create_mock_gh, promoting_block, tmp_path
     ):
         gh = create_mock_gh(sha=SHA, files=[MANIFEST_FILE], tag_sha=SHA)
 
         summary, _ = _run_report(gh, tmp_path)
 
-        pinned = releasing_block.replace(LOOKUP_LINE, "VERSION=v1.2.3 &&")
-        assert pinned != releasing_block
+        pinned = promoting_block.replace(LOOKUP_LINE, "VERSION=v1.2.3 &&")
+        assert pinned != promoting_block
         assert "## 🚀 Ready to promote v1.2.3" in summary
         assert "https://github.example/owner/repo/releases/tag/v1.2.3" in summary
         assert DOCS_URL in summary
@@ -174,8 +174,8 @@ class TestPromotionSummaryReport:
         self, create_mock_gh, tmp_path
     ):
         gh = create_mock_gh(sha=SHA, files=[MANIFEST_FILE], tag_sha=SHA)
-        doc = tmp_path / "releasing.md"
-        doc.write_text("# Releasing\n\nNo block here.\n")
+        doc = tmp_path / "promoting.md"
+        doc.write_text("# Promote\n\nNo block here.\n")
 
         summary, stdout = _run_report(gh, tmp_path, doc)
 
@@ -200,5 +200,5 @@ class TestPromotionSummaryReport:
 
         assert "## ⚠️ Promotion status unknown" in summary
         assert f"The GitHub API read failed ({read})" in summary
-        assert "`docs/releasing.md`, section Promote to Production" in summary
+        assert "`docs/promoting.md`, section Promote a release" in summary
         assert f"::warning::GitHub API read failed: {read}" in stdout

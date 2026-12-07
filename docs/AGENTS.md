@@ -58,5 +58,5 @@ Rules for guides under `docs/`.
 ## This project
 
 - `docs/references/cicd.md` keeps the inputs and outputs of every reusable workflow `docs/public-contract.md` covers
-- **The `docs/releasing.md` promotion block is CI input** (`scripts/promotion-summary.sh` copies it): keep one closed block with the `prod-${VERSION}` push and the `VERSION=$(git describe ...) &&` line; `tests/unit/test_scripts_promotion_summary.py` guards it
+- **The `docs/promoting.md` promotion block is CI input** (`scripts/promotion-summary.sh` copies it): keep one closed block with the `prod-${VERSION}` push and the `VERSION=$(git describe ...) &&` line; `tests/unit/test_scripts_promotion_summary.py` guards it
 - MkDocs publishes `docs/`; `exclude_docs` in `mkdocs.yml` keeps this file off the site

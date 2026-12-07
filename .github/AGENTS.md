@@ -1,6 +1,8 @@
 # AGENTS.md: GitHub
 
-Rules for `.github/`: workflows, Dependabot and CODEOWNERS. **Template Internals:** the workflows are upstream-owned; customizing them raises upstream-sync cost. Cross-cutting rules live in the root `AGENTS.md`.
+Rules for `.github/`: workflows, Dependabot, CODEOWNERS and the `main` ruleset.
+
+**Template Internals:** the workflows are upstream-owned; customizing them raises upstream-sync cost. Cross-cutting rules live in the root `AGENTS.md`.
 
 ## Workflow patterns
 
@@ -45,7 +47,8 @@ Rules for `.github/`: workflows, Dependabot and CODEOWNERS. **Template Internals
 - Pin every external action to a full commit SHA with a `  # vX.Y.Z` comment, `actions/*` included; local `./.github/workflows/` calls stay unpinned. **Never a floating tag**
 - Remote pre-commit hook revs pin the same way, with a `# frozen: vX.Y.Z` comment. Dependabot bumps both, titled `chore(deps): ...`
 - `google-github-actions/*` pins the same way; how to resolve a pin: `docs/references/cicd.md` Action and Hook Pinning
-- The uv version on setup-uv's `version:` line is a pinned copy: change it with `docs/development.md` uv Version
+- The uv version on setup-uv's `version:` line is a pinned copy: change it with `CONTRIBUTING.md` Versions
+- The full uv bump procedure, including the setup-uv checksum-table check: `docs/development.md` uv Version
 
 ## Scripts
 
@@ -63,4 +66,5 @@ Rules for `.github/`: workflows, Dependabot and CODEOWNERS. **Template Internals
 
 ## Ruleset and owners
 
-- `CODEOWNERS` names the reviewers; the `main` ruleset is `github_repository_ruleset.main` in the dev bootstrap root, opt-in through `protect_main_branch` (`terraform/AGENTS.md` Bootstrap)
+- `rulesets/main.json` defines `main`'s rules and `CODEOWNERS` names the reviewers; neither takes effect until an admin applies the ruleset (`docs/github-setup.md`)
+- Or the dev bootstrap root applies `rulesets/main.json` through `github_repository_ruleset.main`, opt-in with `protect_main_branch` (`terraform/AGENTS.md` Bootstrap)
