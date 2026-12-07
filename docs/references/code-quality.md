@@ -306,6 +306,8 @@ value = result  # mypy knows this is str now, AND we validated at runtime
 
 Type narrowing keeps you honest about what the code actually does - it satisfies both mypy and provides runtime safety.
 
+`isinstance()` can't narrow a parameterized generic like `list[str]` or a `TypedDict`. For those, write a function annotated `-> TypeIs[list[str]]` (`typing` on Python 3.13+, `typing_extensions` before) that checks the value at runtime; mypy narrows on its result the same way ([PEP 742](https://peps.python.org/pep-0742/)).
+
 ## Workflow lint and version pins
 
 **actionlint** runs only as a pre-commit hook, so its `rev` in `.pre-commit-config.yaml` is the single version pin and CI enforces it through the `quality` pre-commit step, with no separate job or Docker image. actionlint also runs shellcheck over inline `run:` blocks, but only when `shellcheck` is on `PATH`, and it skips the pass without an error otherwise. The hook's `entry: uv run actionlint` puts the `shellcheck-py` dev dependency on `PATH` in the git commit hook and under `uv run pre-commit` (how CI runs the hooks) alike, so keep `shellcheck-py` in the dev group. Scripts extracted from workflows into root `scripts/*.sh` are outside actionlint's reach, so the separate `shellcheck` hook lints every shell file in the repo. Quote expansions (SC2086) and group consecutive appends to one file into `{ ...; } >> "$FILE"` (SC2129); where grouping would hurt readability, use a `# shellcheck disable=SC2129` on that one command with the reason beside it, never a file-wide directive. `zizmor` (template injection, unpinned actions, excessive permissions) is a separate audit with its own findings and is not part of the actionlint hook.

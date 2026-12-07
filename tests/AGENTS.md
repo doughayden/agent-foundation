@@ -1,10 +1,57 @@
 # AGENTS.md: Tests
 
-Rules for writing and changing tests under `tests/`. Consumer-owned: consumers add tests freely. The eval-gate internals below (`_gate`, liveness, failure reporting) are **Template Internals**. Rules that apply before you open a test file (lane commands, coverage, eval cost, no root conftest) live in the root `AGENTS.md` Testing patterns.
+Rules for writing and changing tests under `tests/`. Lane commands: `docs/getting-started.md` Test.
 
-## Lanes
+## Lanes and coverage
 
-A test's lane = runtime requirements + determinism. Lanes select by explicit path; `testpaths = ["tests/unit"]` keeps a bare `pytest` off Postgres. Only `unit` carries the `--cov` 100% gate. Credential posture is per lane (`docs/references/testing.md` Directory structure).
+- Put each test in the lane its runtime needs: `tests/unit/` runs in-process with no network or credentials, `tests/integration/` runs against the real libraries the project depends on, with no mocks; a test that needs a running stack belongs in `tests/smoke/`; add a lane, with its own registered marker, for a runtime need none of these cover (like real credentials for a paid API)
+- Put end-to-end tests against a running stack in `tests/smoke/`, marked per module with `pytestmark = pytest.mark.smoke`; the default run excludes them; register any new marker in `[tool.pytest.ini_options] markers`, since `--strict-markers` rejects unknown ones
+- Unit tests make zero real API calls: patch each client so a real call fails, and assert on `caplog` records where the code logs its calls
+- **100% coverage required:** exclude with `exclude_also` line patterns in `pyproject.toml` first; omit a whole file only when it's wiring another lane runs, named in its comment
+- Test behaviors, error conditions and edge cases, not just statement coverage; close a coverage gap by testing real behavior or restructuring the code, never with a test that only exercises wiring
+
+## Conftests and pytest_configure()
+
+- **No shared `tests/conftest.py`, even for a benign shared value:** a later `pytest_configure` there could silently suppress a credentialed lane's credentials; duplicate a cross-lane value per lane instead
+- Reusable fixtures live in each lane's `conftest.py`; after writing tests, check that shared setup moved into fixtures there
+- **NEVER import from `conftest.py`** in a test module (mock classes, constants, helpers): use or add a fixture
+- Set up the test environment in `pytest_configure()`, which runs before collection imports source modules; `unittest.mock` is right there (like patching `google.auth.default` before collection), since pytest-mock isn't loaded yet
+- Assign test environment variables directly: `os.environ["VAR"] = "value"`, never `setdefault()`
+- Type-hint every fixture definition, parameters and return type; mypy enforces annotations in conftest modules
+
+## Fixtures and mocks
+
+- Use the target package's own test fixtures when it ships them
+- Otherwise mirror the real signature with pytest-mock and `spec=`: `mocker.Mock(spec=RealClient)`
+- Return types use pytest-mock's aliases `MockType` and `AsyncMockType`, never `MagicMock` or `AsyncMock`; annotate a `mocker.Mock(...)` before returning it (`client: MockType = mocker.Mock(...)`), since mypy infers `Any`
+- Factory pattern, not context managers: a factory fixture returns a `Callable` whose inner function is named `_factory`
+- One-off environment override: `mocker.patch.dict(os.environ, {"VAR": "value"})`
+- Patch with `mocker.patch.object`, never by assignment
+
+## Naming
+
+- Test functions: `test_<what>_<condition>_<expected>` by default (`test_create_user_with_duplicate_email_raises`); another descriptive pattern is fine when applied consistently
+- Test-double classes: `Mock` prefix (`MockState`, `MockOAuthContextStore`), defined in `conftest.py`
+- Instance fixtures: `mock_xxx`, returning one mock (`mock_chat_client`)
+- Factory fixtures: `create_mock_xxx`, returning a `Callable` that builds mocks (`create_mock_tool_context`)
+- Convenience fixtures: no prefix, returning real objects or test data (`valid_server_env`)
+
+## Organization
+
+- Mirror the source tree: `src/<pkg>/config.py` → `tests/unit/test_config.py`; nested source paths flatten with underscores (`<pkg>/sub/foo.py` → `test_sub_foo.py`)
+- Group tests by feature in classes
+- Parametrize when it removes repetition without hiding what each case checks
+
+## Test typing
+
+- `tests.*` relaxes mypy's `arg-type`, `no-untyped-def` and `no-untyped-call`; conftest modules re-enable the last two (`[[tool.mypy.overrides]]` in `pyproject.toml`)
+- Don't annotate custom fixture parameters in test functions (pytest injects them by name); annotating built-ins like `mocker` and `caplog` is optional, for IDE help
+- Prefer clear tests over strict typing: duck-typed mocks are fine, and relax a mypy or ruff rule for tests when it costs clarity
+- Expect a Pydantic `ValidationError` at `model_validate()`
+
+## Lane selection
+
+Lanes select by explicit path; `testpaths = ["tests/unit"]` keeps a bare `pytest` off Postgres. Only `unit` carries the `--cov` 100% gate. Credential posture is per lane (`docs/references/testing.md` Directory structure). Coverage exclusions: `docs/references/code-quality.md` Coverage configuration; mypy overrides: `docs/references/code-quality.md` Test suite typing strategy.
 
 ## Eval lane
 
@@ -24,41 +71,20 @@ Full surface: `docs/references/agent-evals.md`.
 
 Post-deploy only (`smoke.yml`, called from `cd.yml` after each env apply), never in `ci.yml`. Single module, no conftest, real creds; authenticates by impersonating the invoker SA in-process for an OIDC ID token (no token through env). Layers, auth, and CI wiring: `docs/references/smoke-tests.md`.
 
-## Conftests and pytest_configure()
+## Lane conftests
 
-**pytest_configure()** - the only place using `unittest.mock` (runs before pytest-mock exists); mocks Google auth before collection and sets no env vars (if one is ever needed: `os.environ["KEY"] = "value"`, never `setdefault()`). Detail: `docs/references/testing.md` pytest_configure().
+**pytest_configure()** in the unit conftest mocks Google auth before collection and sets no env vars. Detail: `docs/references/testing.md` pytest_configure().
 
-Lane conftests are allowed (only a ROOT `tests/conftest.py` is forbidden): integration holds ONLY Docker setup, eval ONLY the exit-status hook (`docs/references/integration-tests.md` Run it locally). Keep those docs runtime-agnostic: describe the context/socket mechanism, never a specific runtime or local shim.
+Integration's conftest holds ONLY Docker setup, eval's ONLY the exit-status hook (`docs/references/integration-tests.md` Run it locally). Keep those docs runtime-agnostic: describe the context/socket mechanism, never a specific runtime or local shim.
 
-## Fixtures and mocks
+## ADK mocks and patterns
 
-- Type hints: `MockerFixture` → `MockType` return (mypy-enforced in `conftest.py`); annotate `mocker.Mock(...)` before returning it (`x: MockType = mocker.Mock(...)`), since mypy infers `Any`
-- Factory pattern (not context managers): `def _factory() -> MockType` returned by fixture
-- Environment mocking: `mocker.patch.dict(os.environ, env_dict)`
-- Test functions: Don't type hint custom fixtures, optional hints on built-ins for IDE
-- Naming: `Mock` prefix for test double classes (like `MockState`); `mock_xxx` for instance fixtures; `create_mock_xxx` for factory fixtures returning `Callable`; no prefix for convenience fixtures returning real objects (like `oauth_flow_config`); factory inner function named `_factory`
+**ADK mocks:** custom mocks mirror real ADK interfaces and live in `tests/unit/conftest.py` (readonly contexts, callback contexts, tool contexts, LLM request/response shapes). For edge cases requiring custom internal structure, add a specific named fixture.
 
-**ADK Mocks:** Custom mocks mirror real ADK interfaces and live in `tests/unit/conftest.py` (readonly contexts, callback contexts, tool contexts, LLM request/response shapes, etc.). For edge cases requiring custom internal structure, add a specific named fixture.
-
-**Mock Usage:** Never import mock classes directly in test files; always use or add a fixture in `conftest.py`.
-
-## Organization
-
-Test module path mirrors source path (`src/<pkg>/config.py` → `tests/unit/test_config.py`); nested source paths flatten with underscores (`<pkg>/sub/foo.py` → `test_sub_foo.py`). Duplicate cross-lane values per lane instead of sharing them (no root conftest). Class grouping. Descriptive names (`test_<what>_<condition>_<expected>`).
-
-**Package-name discovery:** Lanes resolve the package at runtime (`next(SRC_DIR.glob("*/__init__.py")).parent.name`) instead of hard-coding it (unit `conftest.py`, integration `APP_NAME`, eval `AGENT_MODULE`), so a consumer that renames the package reuses every lane unedited. **Do not wrap the bare `next()`** (intentional fail-fast on the single-package invariant) and **do not centralize it** (duplicated per lane by design). Rationale: `docs/references/testing.md` Package-name discovery.
-
-## Writing tests
-
-**Validation:** Pydantic `@field_validator` (validate at model creation). Tests expect `ValidationError` at `model_validate()`, not at property access. Property simplified with `# pragma: no cover` for impossible edge cases.
-
-**Mypy scope:** strict over `src/` and `tests/`; `tests.*` relaxes ONLY `arg-type`, `no-untyped-def`, `no-untyped-call` (conftests re-enable the latter two). Patch via `mocker.patch.object`, never assignment. Override mechanics and test-typing rules: `docs/references/code-quality.md` Test suite typing strategy.
-
-**Coverage:** Test behaviors (errors, edge cases, return values, logging), not just statements. Exclusions defined in `pyproject.toml`.
-
-**Parameterization:** Thoughtfully. Inline loops OK for documenting complex behavior (like boolean field parsing).
-
-**ADK patterns:**
-- **InstructionProvider:** Function `def fn(ctx: ReadonlyContext) -> str`; pass function ref (not called) to `GlobalInstructionPlugin(fn)`; plugin calls at runtime; test with `MockReadonlyContext`
-- **Async callbacks:** `asyncio_mode = "auto"` in pyproject.toml, verify caplog
+- **InstructionProvider:** function `def fn(ctx: ReadonlyContext) -> str`; pass the function ref (not called) to `GlobalInstructionPlugin(fn)`; the plugin calls it at runtime; test with `MockReadonlyContext`
+- **Async callbacks:** `asyncio_mode = "auto"` in `pyproject.toml`; verify with `caplog`
 - **Controlled errors:** `MockMemoryCallbackContext(should_raise, error_message)`
+
+## Package-name discovery
+
+Lanes resolve the package at runtime (`next(SRC_DIR.glob("*/__init__.py")).parent.name`) instead of hard-coding it (unit `conftest.py`, integration `APP_NAME`, eval `AGENT_MODULE`), so a consumer that renames the package reuses every lane unedited. **Do not wrap the bare `next()`** (intentional fail-fast on the single-package invariant) and **do not centralize it** (duplicated per lane by design). Rationale: `docs/references/testing.md` Package-name discovery.
