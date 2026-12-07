@@ -67,6 +67,8 @@ nav:
     - GitHub setup: github-setup.md
     - Release a version: releasing.md
     - Promote to production: promoting.md
+    - Spec-driven changes: spec-driven-changes.md
+    - Decisions: decisions/README.md
     - Observability: observability.md
     - Troubleshooting: troubleshooting.md
   - Template:

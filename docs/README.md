@@ -32,6 +32,8 @@ Built for teams who need to move beyond prototypes and ship production AI agents
 - [GitHub setup](github-setup.md): The `main` ruleset, code owners, squash title and release App
 - [Release a version](releasing.md): Release PRs, hotfixes and the changelog
 - [Promote to production](promoting.md): Production promotion, rollback and deleting a release
+- [Spec-driven changes](spec-driven-changes.md): Plan, build and archive a change with OpenSpec and your AI assistant
+- [Decisions](decisions/README.md): Architecture decision records, and how changes keep them current
 
 ## Operations
 

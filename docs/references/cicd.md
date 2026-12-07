@@ -45,7 +45,7 @@ Builds, deploys and promotes. It runs on pull requests and pushes to `main` that
 
 **Path filtering:** two layers decide what runs.
 
-- **Trigger `paths-ignore`:** changes only to these paths start no run at all: root Markdown (`'*.md'`, root files only), `docs/**`, `.claude/**`, `mkdocs.yml`, `LICENSE`, `init_template.py`, `.env.example` and `.pre-commit-config.yaml`. None of them can reach an image or the infrastructure.
+- **Trigger `paths-ignore`:** a change only to the paths in the `paths-ignore` lists of `cd.yml`'s `on:` block starts no run at all. Each entry is a path that can't reach an image or the infrastructure, like docs and agent tooling.
 - **`changes` job filters:** `deploy` lists everything that lands in an image or the infrastructure running it, plus every reusable workflow `cd.yml` calls except `judge-eval.yml`; `build` gates on it, and every deploy job needs `build`, so a change outside `deploy` builds and deploys nothing. `eval` is `deploy` plus `tests/eval/**` and `judge-eval.yml`; `judge-eval` gates on it, so an eval-data-only merge runs the judge gate and builds nothing.
 
 Never put a path in both layers: a run that never starts cannot reach the filter. A new push to a pull request cancels its in-progress run; runs on `main` never cancel each other. Tag pushes always run, since GitHub does not apply path filters to tags.

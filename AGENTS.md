@@ -17,6 +17,8 @@ Guidance for AI agents. **CRITICAL: Update this file when establishing project p
 
 **Root vs. directory files.** A rule that only matters while editing files in one directory goes in that directory's `AGENTS.md`; a rule a session can break without opening a file there (running a command, creating a file, changing another directory) stays here. Add new directory files to the table below.
 
+**Decisions go in ADRs.** One line per fact here; the reasoning behind a decision goes in an ADR (`docs/decisions/README.md`).
+
 ## Directory instructions
 
 Read the matching file before working in its directory. Claude Code also loads it on demand when a session reads a file there with the `Read` tool; with a `CLAUDE.md` in the repo it needs the setting in `docs/getting-started.md` Set up your AI assistant.
@@ -92,6 +94,8 @@ terraform -chdir=terraform/main init/plan/apply           # Deploy (TF_VAR_envir
 
 **Docker:** multi-stage, uv pinned, non-root. Layering and cache strategy: `docs/references/dockerfile-strategy.md`.
 
+**Planning:** `openspec/` holds living specs in `specs/` and planned changes in `changes/`; `.agents/skills/` holds the OpenSpec skills, linked into `.claude/skills/` for Claude Code.
+
 **Observability:** `configure_telemetry()` (`telemetry.py`) must run **before** `get_fast_api_app()`: it owns all providers, and a monkey-patch of ADK's `api_server._setup_telemetry` only attaches the web UI processors. Google Cloud only: every signal goes to the Telemetry API over OTLP gRPC with scoped ADC, endpoint passed explicitly (`OTEL_EXPORTER_OTLP_*` endpoints ignored); other backends replace `telemetry.py`. Resource from the GCP detector plus `OTEL_RESOURCE_ATTRIBUTES`; on Cloud Run the `cloud_run_revision` log labels map from detected `faas.*`/`cloud.region` (plus `K_CONFIGURATION`, which the detector does not expose). Metrics only when the resource has `cloud.region`. `OTEL_SDK_DISABLED` is left to the SDK. **Sampler must record under an unsampled remote parent** (`build_sampler()`): ADK continues Cloud Run's `traceparent` (sampled at most 0.1 req/s per instance), so the SDK default records only turns that land on a sampled request; `OTEL_TRACES_SAMPLER` replaces it. Never put `gcp.resource_type` on the meter resource (Telemetry API drops the metrics). Only `server.py` configures telemetry; `adk web`/`api_server`/`run` don't. Design, precedence, metrics routing: `docs/references/opentelemetry-architecture.md`.
 
 ## Consumer extension points
@@ -159,5 +163,7 @@ Test-writing rules (lanes, eval gate, fixtures, mocks, organization): `tests/AGE
 - **Terraform version:** `.terraform-version` (exact `X.Y.Z`) is the single pin for tenv and every CI `setup-terraform` step; `TestTerraformVersionPin` fails on a hard-coded `terraform_version`; **NEVER set a Terraform version literal in a workflow**; `required_version` in each root stays a range
 - **Python version:** `.python-version` is the source; `TestPythonVersionParity` asserts every other pin; **NEVER set a Python version in a workflow** (`uv python install X`, setup-uv `python-version:`, `UV_PYTHON`, `--python`); one interpreter, no CI matrix; pins and bump procedure: `docs/development.md` Python version
 - **uv version:** `[tool.uv] required-version` is a RANGE (the exact pin's minor series; `==` blocks every uv command for anyone whose uv moved); the Dockerfile uv image and every `setup-uv` `version:` hold one exact version; `TestUvVersionPins` asserts both; the `uv-lock` hook is `language: system` (the developer's uv, CI's setup-uv uv), so it carries no pin; **pick a uv the pinned `setup-uv` lists in its checksum table**, never pass `checksum:`; bump procedure: `docs/development.md` uv version
+- **OpenSpec:** plan changes that need it with OpenSpec (`docs/spec-driven-changes.md` When to use it)
+- **ADRs:** write or update one in the same pull request as the decision it records (`docs/decisions/README.md` How changes keep them current)
 - **Docs ship in the same PR as the change.** Writing rules, and where content lives (workflow header comment, directory `AGENTS.md` or guide): `docs/AGENTS.md`
 - **README.md:** ~200 lines max, quick start only, points to `docs/`
