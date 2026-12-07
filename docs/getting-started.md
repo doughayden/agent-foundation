@@ -66,6 +66,22 @@ cp .env.example .env
 
 Set `GOOGLE_CLOUD_PROJECT` to your dev project ID. Leave the deployed-resource block commented out: with those URIs unset, the agent stores sessions and artifacts locally.
 
+## Set up your AI assistant
+
+`AGENTS.md` at the root and in `src/`, `tests/`, `docs/`, `scripts/`, `terraform/` and `.github/` holds the rules for AI assistants; most assistants read it without setup.
+
+Claude Code reads `AGENTS.md` only while the repo has no `CLAUDE.md`. To load both, set **Project instructions** in `/config` to read CLAUDE.md and AGENTS.md together, or add this to `~/.claude/settings.json`. Claude Code ignores it in a project's `.claude/settings.json`, so each contributor sets it once ([AGENTS.md in Claude Code](https://code.claude.com/docs/en/memory)):
+
+```json
+{
+  "pluginConfigs": {
+    "cc-plugin-agents-md@builtin": {
+      "options": { "instructionFiles": "claude-md-and-agents-md" }
+    }
+  }
+}
+```
+
 ## Run the agent locally
 
 ```bash

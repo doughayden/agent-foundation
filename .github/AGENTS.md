@@ -11,12 +11,12 @@ Rules for `.github/`: workflows, Dependabot, CODEOWNERS and the `main` ruleset.
 - A `concurrency:` group on every top-level workflow whose newer run supersedes an older one; leave it off where each run answers its own event, since a group cancels or drops queued runs
 - `workflows/claude.yml` has no group: each run answers its own request (its header)
 - `timeout-minutes` on every job, with a trailing `# Typical run: ...` comment
-- `persist-credentials: false` on every checkout
+- `persist-credentials: false` on every checkout, unless a later step pushes with the checkout token (like a docs deploy that pushes to `gh-pages`)
 - `release.yml` skips until the release App's variable exists (`docs/github-setup.md`)
 - Optional overrides resolve `inputs.X || vars.X` once in job-level `env:` and steps read `${{ env.X }}`
 - Summary steps stream and capture in one pass: `cmd | tee "$FILE"` and `${PIPESTATUS[0]}` for the command's exit code; export context to shell variables first, check for empty outputs before rendering (`workflows/judge-eval.yml`)
 - **Auth:** WIF, no SA keys; bootstrap creates the GitHub Variables (`docs/references/cicd.md` GitHub variables); **every job that authenticates to GCP MUST declare `environment:`**: each provider accepts only its own environments' tokens (`github_environments` in each bootstrap root), and the environment's deployment policy MUST allow the job's ref (patterns in `terraform/bootstrap/{stage,prod}/main.tf`), or the job fails before it runs
-- **NEVER set a Terraform or Python version literal in a workflow** (pins and parity tests: root `AGENTS.md` Code quality and Dependencies)
+- **NEVER set a Terraform or Python version literal in a workflow** (pins and parity tests: root `AGENTS.md` Workflow)
 
 ## Orchestration
 
