@@ -1,8 +1,8 @@
-# Manual Environment Protection
+# Manual environment protection
 
 Configure the `prod-apply` approval gate by hand in the GitHub UI or with `gh api`, for repositories whose environments bootstrap does not manage.
 
-Bootstrap configures environment protection from `terraform/bootstrap/prod/terraform.tfvars` and `terraform/bootstrap/stage/main.tf` ([Protection Strategies](protection-strategies.md#environment-protection-automated)). Use this page when you set protection on an environment outside that root, or when you need the raw API calls to inspect or repair a setting.
+Bootstrap configures environment protection from `terraform/bootstrap/prod/terraform.tfvars` and `terraform/bootstrap/stage/main.tf` ([Protection strategies](protection-strategies.md#environment-protection-automated)). Use this page when you set protection on an environment outside that root, or when you need the raw API calls to inspect or repair a setting.
 
 > [!WARNING]
 > In a repository where `terraform/bootstrap/prod` and `terraform/bootstrap/stage` manage the environments, every bootstrap apply reverts settings made here to the values in those roots. Make lasting changes there, or the next apply undoes them.
@@ -98,8 +98,6 @@ gh api repos/:owner/:repo/environments/prod-apply/deployment-branch-policies \
 
 Expected: a non-empty `reviewers` list, `custom_branch_policies: true`, and a `{"name": "prod-v*.*.*", "type": "tag"}` policy.
 
-Plan availability for private repositories is in [Protection Strategies](protection-strategies.md#private-repositories).
-
----
+Plan availability for private repositories is in [Protection strategies](protection-strategies.md#private-repositories).
 
 ← [Back to References](README.md) | [Documentation](../README.md)

@@ -1,4 +1,4 @@
-# Environment Teardown
+# Environment teardown
 
 Destroy one environment's deployed resources (`terraform/main`) while its bootstrap root, registry, state bucket and Workload Identity setup stay in place.
 
@@ -9,7 +9,7 @@ Claude Code runs this procedure through the `teardown-environment` skill (`.clau
 > [!CAUTION]
 > A teardown permanently deletes the environment's session database and its automated backups, Memory Bank memories, and every artifact object version. None of it can be restored afterwards.
 
-## What Blocks a Destroy
+## What blocks a destroy
 
 | Resource | Failure without a fix | Handled by |
 |---|---|---|
@@ -20,18 +20,18 @@ Claude Code runs this procedure through the `teardown-environment` skill (`.clau
 | Agent Engine (Memory Bank) | `contains child resources: memories` when it holds memories | Temporary edit |
 | Subnetwork | `already being used by .../addresses/serverless-ipv4-cloudrun-...` | Wait and destroy again (step 7) |
 
-The SQL user owns objects in the `postgres` database because the bastion's boot script creates the pg_cron extension (for session cleanup) as that user ([Bastion and IAP Tunnel](bastion.md) pg_cron Bootstrap). Deleting the instance removes the user, so Terraform only drops it from state.
+The SQL user owns objects in the `postgres` database because the bastion's boot script creates the pg_cron extension (for session cleanup) as that user ([Bastion and IAP tunnel](bastion.md) pg_cron Bootstrap). Deleting the instance removes the user, so Terraform only drops it from state.
 
 Cloud SQL keeps using the connection for a while after its instance is deleted. `REMOVE_PEERING` deletes the VPC peering when the API refuses to delete the connection, so the network can go. It only acts when Terraform deletes the connection, which in this configuration follows the instance's deletion.
 
-## Before You Start
+## Before you start
 
 - Permission to delete every resource in the environment's project (project Owner covers it) and Application Default Credentials (`gcloud auth application-default login`)
-- No deploy to that environment while the teardown runs: hold merges to `main` for dev and stage, and promotion tags for prod. A merge run against a half-destroyed environment recreates what is missing
+- No deploy to that environment while the teardown runs: hold merges to `main` for dev and stage, and promotion tags for prod; a merge run against a half-destroyed environment recreates what is missing
 - The environment's values from its GitHub Environment Variables (`gh variable list --env <environment>`)
-- At least 20 minutes without traffic to the environment before the destroy. Cloud Run retains a scaled-down revision's IP addresses for up to 20 minutes ([Cloud Run: Direct VPC egress](https://docs.cloud.google.com/run/docs/configuring/vpc-direct-vpc)), and a destroy soon after traffic can stop on the subnetwork for 1-2 hours (step 7)
+- At least 20 minutes without traffic to the environment before the destroy; Cloud Run retains a scaled-down revision's IP addresses for up to 20 minutes ([Cloud Run: Direct VPC egress](https://docs.cloud.google.com/run/docs/configuring/vpc-direct-vpc)), and a destroy soon after traffic can stop on the subnetwork for 1-2 hours (step 7)
 
-## Tear Down
+## Tear down
 
 1. Work in a separate checkout or worktree, so the temporary edits cannot reach a commit:
 
@@ -97,7 +97,5 @@ Dev has no deletion protection, so skip that edit there; the bucket and Memory B
 ## Recreate
 
 The environment's next normal deploy recreates it: a merge run for dev and stage, a promotion tag for prod. The deploy passes the image digest, so the placeholder never reaches a real apply.
-
----
 
 ← [Back to References](README.md) | [Documentation](../README.md)

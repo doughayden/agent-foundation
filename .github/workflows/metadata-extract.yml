@@ -2,7 +2,7 @@
 # first: docker-build.yml and resolve-image-digest.yml read the first tag, so reordering
 # the list breaks the tag-time digest lookup. On a promotion tag (<env>-vX.Y.Z) it fails
 # unless release tag vX.Y.Z marks the same commit, then adds that version as a tag.
-# Tags by event: docs/references/cicd.md Image Tagging Strategy
+# Tags by event: docs/references/cicd.md Image tagging strategy
 name: Metadata Extract
 
 on:

@@ -1,4 +1,4 @@
-# Getting Started
+# Getting started
 
 First-time setup: from a fresh repository to an agent running locally, then deployed.
 
@@ -26,7 +26,7 @@ First-time setup: from a fresh repository to an agent running locally, then depl
 - Create a new repository from this template
 - Admin access (for GitHub Environments and Variables)
 
-## Set Up the Project
+## Set up the project
 
 ### 1. Authenticate
 
@@ -42,7 +42,7 @@ gh auth login
 
 ADC login can set the quota project automatically; the explicit command confirms the intended project. For quota and billing errors, see [Troubleshooting](troubleshooting.md#adc-quota-project-and-billing-errors).
 
-### 2. Enable the APIs for a Local Run
+### 2. Enable the APIs for a local run
 
 The local agent calls Gemini through Vertex AI and exports traces and logs through the Telemetry API.
 
@@ -50,7 +50,7 @@ The local agent calls Gemini through Vertex AI and exports traces and logs throu
 gcloud services enable aiplatform.googleapis.com telemetry.googleapis.com
 ```
 
-### 3. Install and Test
+### 3. Install and test
 
 ```bash
 uv sync                      # Create .venv with runtime and dev dependencies
@@ -66,7 +66,7 @@ cp .env.example .env
 
 Set `GOOGLE_CLOUD_PROJECT` to your dev project ID. Leave the deployed-resource block commented out: with those URIs unset, the agent stores sessions and artifacts locally.
 
-## Run the Agent Locally
+## Run the agent locally
 
 ```bash
 SERVE_WEB_INTERFACE=TRUE uv run server
@@ -79,11 +79,22 @@ The web interface is at `http://localhost:8000`. Sessions persist in SQLite unde
 
 Local options and connecting to deployed resources: [Development](development.md).
 
+## Test
+
+| Lane | Command | What it checks |
+| --- | --- | --- |
+| Unit | `uv run pytest` | The agent, server and scripts in-process, with no network or credentials; the default run |
+| Integration | `uv run pytest tests/integration` | Session storage against a real Postgres; needs Docker |
+| Eval | `uv run pytest tests/eval -m "deterministic"` | The agent against the real model; needs Vertex AI credentials and costs money |
+| Smoke | `uv run pytest tests/smoke` | A deployed service, end to end; needs its URL ([Smoke tests](references/smoke-tests.md)) |
+
+`uv run pytest --cov` runs the unit lane and requires 100% coverage. Add `--log-cli-level=DEBUG` to any run for live logs. Lane details: [Testing strategy](references/testing.md).
+
 ## Bootstrap CI/CD
 
-Bootstrap creates the one-time CI/CD infrastructure for the dev environment: keyless GitHub Actions authentication, the image registry, and the GitHub Environment and its variables. [Bootstrap Reference](references/bootstrap.md) lists every resource and covers production mode.
+Bootstrap creates the one-time CI/CD infrastructure for the dev environment: keyless GitHub Actions authentication, the image registry, and the GitHub Environment and its variables. [Bootstrap reference](references/bootstrap.md) lists every resource and covers production mode.
 
-### 1. Create State Buckets (Pre-Bootstrap)
+### 1. Create state buckets (pre-bootstrap)
 
 Pre-bootstrap creates the GCS state buckets used by bootstrap and the main module.
 
@@ -95,7 +106,7 @@ terraform -chdir=terraform/bootstrap/pre init
 terraform -chdir=terraform/bootstrap/pre apply
 ```
 
-See [Bootstrap Reference: Pre-Bootstrap](references/bootstrap.md#pre-bootstrap) for scope options (dev-only, full production, incremental) and how to skip pre-bootstrap if you already have a GCS bucket.
+See [Bootstrap reference: Pre-bootstrap](references/bootstrap.md#pre-bootstrap) for scope options (dev-only, full production, incremental) and how to skip pre-bootstrap if you already have a GCS bucket.
 
 ### 2. Configure
 
@@ -124,15 +135,15 @@ Confirm the GitHub Environment variables exist:
 gh variable list --env dev  # or GitHub repo Settings > Environments > dev
 ```
 
-### 4. Set Up Claude PR Review
+### 4. Set up Claude PR review
 
-Opening a pull request triggers an automated Claude code review. It needs a one-time setup before the first PR: install the Claude GitHub App, then pick a model auth path, either Vertex AI in the dev project or a direct Anthropic credential. See [Claude PR Review](references/claude-pr-review.md).
+Opening a pull request triggers an automated Claude code review. It needs a one-time setup before the first PR: install the Claude GitHub App, then pick a model auth path, either Vertex AI in the dev project or a direct Anthropic credential. See [Claude PR review](references/claude-pr-review.md).
 
 ## Deploy
 
-Merging to `main` deploys the agent's infrastructure and Cloud Run service to dev. [Infrastructure: Terraform Structure](infrastructure.md#terraform-structure) lists what the main module creates.
+Merging to `main` deploys the agent's infrastructure and Cloud Run service to dev. [Infrastructure: Terraform structure](infrastructure.md#terraform-structure) lists what the main module creates.
 
-### 1. Create Pull Request
+### 1. Create pull request
 
 ```bash
 git checkout -b feat/initial-setup
@@ -142,12 +153,12 @@ git push origin feat/initial-setup
 gh pr create --title "feat: initial setup" --body "Initial agent deployment"
 ```
 
-### 2. Review and Merge
+### 2. Review and merge
 
 1. Review the Terraform plan in the PR comments
 2. Merge the PR (triggers deployment to dev)
 
-### 3. Monitor Deployment
+### 3. Monitor deployment
 
 ```bash
 gh run list --workflow=ci-cd.yml --limit 5
@@ -155,9 +166,9 @@ gh run view <run-id> --web   # Job summary: Cloud Run URL and resource URIs
 gh run view <run-id> --log   # Full logs
 ```
 
-The job summary lists the deployed resource values. You need them only to run a local agent against deployed resources ([Development: Connect to Deployed Resources](development.md#connect-to-deployed-resources)).
+The job summary lists the deployed resource values. You need them only to run a local agent against deployed resources ([Development: Connect to deployed resources](development.md#connect-to-deployed-resources)).
 
-## Run the Deployed Agent
+## Run the deployed agent
 
 Proxy the deployed Cloud Run service to your machine:
 
@@ -169,9 +180,9 @@ gcloud run services proxy <service-name> --project <project-id> --region <region
 curl http://localhost:8000/health  # Expected: {"status": "ok"}
 ```
 
-The deployed service serves the web interface only when `SERVE_WEB_INTERFACE` is `TRUE` in `terraform/main/env.tf`; see [Environment Variables](environment-variables.md#deployed-values-cloud-run).
+The deployed service serves the web interface only when `SERVE_WEB_INTERFACE` is `TRUE` in `terraform/main/env.tf`; see [Environment variables](environment-variables.md#deployed-values-cloud-run).
 
-## Next Steps
+## Next steps
 
 - [Development](development.md): feature branch workflow, testing, and code quality
 - [Infrastructure](infrastructure.md): deployment modes, pipeline behavior, and operations
@@ -179,7 +190,5 @@ The deployed service serves the web interface only when `SERVE_WEB_INTERFACE` is
 - [Release a version](releasing.md): release pull requests and hotfixes
 - [Promote to production](promoting.md): production promotion and rollback
 - [Observability](observability.md): traces and logs in Cloud Trace and Cloud Logging, with query examples
-
----
 
 ← [Back to Documentation](README.md)

@@ -1,10 +1,10 @@
-# Cloud SQL Scaling and Reliability
+# Cloud SQL scaling and reliability
 
 Scaling, backup, high availability, and monitoring guidance for Cloud SQL Postgres beyond the baseline template configuration.
 
 The template provisions a minimal Cloud SQL instance (`db-custom-1-3840`, Enterprise edition, private IP only, IAM database auth). This document covers what to change as your workload grows, and when each option becomes worth the cost.
 
-## Baseline Configuration
+## Baseline configuration
 
 The template's `database.tf` creates:
 
@@ -18,11 +18,11 @@ The template's `database.tf` creates:
 
 All scaling options below are additive changes to `database.tf`. The template does not include them because the right configuration depends on your workload, budget, and availability requirements.
 
-## Instance Tier Scaling
+## Instance tier scaling
 
 **When to upgrade:** CPU or memory utilization consistently exceeds 70%, query latency increases, or connection count approaches the tier's limit.
 
-### Tier Options
+### Tier options
 
 Cloud SQL uses custom machine types with the format `db-custom-{vCPUs}-{memoryMB}`:
 
@@ -38,7 +38,7 @@ Cloud SQL uses custom machine types with the format `db-custom-{vCPUs}-{memoryMB
 
 **Connection limits** are approximate. Cloud SQL imposes its own per-tier limits below the theoretical maximum (RAM / ~10 MB per connection) due to reserved memory for system processes, shared buffers, and background workers.
 
-### How to Change
+### How to change
 
 Update the `tier` field in your `database.tf`:
 
@@ -52,15 +52,15 @@ settings {
 
 **Recommendation:** Start by upgrading the instance tier before adding connection pooling or high availability. Tier upgrades are the simplest scaling lever and typically complete in under 5 minutes (brief restart required).
 
-## Automated Backups
+## Automated backups
 
 The template enables daily backups with 7-day retention and point-in-time recovery (PITR) by default. PITR uses write-ahead logs to restore to any point within the retention window.
 
-### Backup and Maintenance Window Scheduling
+### Backup and maintenance window scheduling
 
-The backup window (`start_time`) defines the start of a [4-hour window](https://cloud.google.com/sql/docs/postgres/backup-recovery/backing-up) during which the backup begins. The template sets backups at 03:00 UTC and maintenance at 06:00 UTC Sunday to avoid overlap — maintenance involves a [brief restart](https://cloud.google.com/sql/docs/postgres/maintenance) (~5–10 minutes, <30s connectivity loss for Enterprise edition) that could interrupt a backup in progress. Google's documentation does not explicitly address this interaction, but the [maintenance overview](https://cloud.google.com/sql/docs/postgres/maintenance) states that "maintenance is canceled if an instance operation, such as an export, is ongoing" and advises to "ensure that no other instance operations are planned when maintenance is scheduled." Whether an automated backup qualifies as an "instance operation" in this context is unstated — offsetting the windows avoids the question entirely. For large databases where backups may exceed the 4-hour window, consider increasing the offset.
+The backup window (`start_time`) defines the start of a [4-hour window](https://cloud.google.com/sql/docs/postgres/backup-recovery/backing-up) during which the backup begins. The template sets backups at 03:00 UTC and maintenance at 06:00 UTC Sunday to avoid overlap: maintenance involves a [brief restart](https://cloud.google.com/sql/docs/postgres/maintenance) (~5–10 minutes, <30s connectivity loss for Enterprise edition) that could interrupt a backup in progress. Google's documentation does not explicitly address this interaction, but the [maintenance overview](https://cloud.google.com/sql/docs/postgres/maintenance) states that "maintenance is canceled if an instance operation, such as an export, is ongoing" and advises to "ensure that no other instance operations are planned when maintenance is scheduled." Whether an automated backup qualifies as an "instance operation" in this context is unstated; offsetting the windows avoids the question entirely. For large databases where backups may exceed the 4-hour window, consider increasing the offset.
 
-### Adjusting Retention
+### Adjusting retention
 
 The template's 7-day retention covers most workloads. To increase retention for production, update `database.tf`:
 
@@ -88,11 +88,11 @@ settings {
 
 **Retention trade-offs:**
 
-- **7 days (template default):** Sufficient for most workloads. Covers accidental deletes or corruption discovered within a week.
-- **14 days:** Better safety margin for issues discovered late. Recommended for production.
-- **Longer retention:** Increases storage cost linearly. Rarely needed for session data — consider database exports for long-term archival instead.
+- **7 days (template default):** Sufficient for most workloads; covers accidental deletes or corruption discovered within a week
+- **14 days:** Better safety margin for issues discovered late; recommended for production
+- **Longer retention:** Increases storage cost linearly; rarely needed for session data; consider database exports for long-term archival instead
 
-## Scheduled Session Cleanup
+## Scheduled session cleanup
 
 Unlike the scaling levers above (all opt-in), this is provisioned **by default**. `DatabaseSessionService` has no built-in server-side TTL, so the `sessions` and `events` tables grow without bound. A scheduled `pg_cron` job deletes old rows so storage and backup size stay bounded as the database ages.
 
@@ -122,12 +122,12 @@ Partition expiry remains the right tool for time-keyed append-only stores the pr
 
 ### How it is provisioned (no application code)
 
-- **Flag:** `cloudsql.enable_pg_cron = on` in `terraform/main/database.tf`.
-- **Bootstrap:** the bastion host creates the extension and schedules the job on boot. Script, ordering, idempotency, replacement on change, and the objects the app's database user ends up owning: [Bastion and IAP Tunnel: pg_cron Bootstrap](bastion.md#pg_cron-bootstrap).
+- **Flag:** `cloudsql.enable_pg_cron = on` in `terraform/main/database.tf`
+- **Bootstrap:** the bastion host creates the extension and schedules the job on boot; script, ordering, idempotency, replacement on change, and the objects the app's database user ends up owning: [Bastion and IAP tunnel: pg_cron bootstrap](bastion.md#pg_cron-bootstrap)
 
 ### Changing retention or schedule
 
-Both are named constants at the top of the bootstrap script in `bastion-cloud-init.yaml` (`RETENTION_INTERVAL` and `CLEANUP_SCHEDULE`). Edit them and `terraform apply`; the bastion is recreated ([Bastion and IAP Tunnel: pg_cron Bootstrap](bastion.md#pg_cron-bootstrap)) so cloud-init re-runs and re-asserts the job at the new value.
+Both are named constants at the top of the bootstrap script in `bastion-cloud-init.yaml` (`RETENTION_INTERVAL` and `CLEANUP_SCHEDULE`). Edit them and `terraform apply`; the bastion is recreated ([Bastion and IAP tunnel: pg_cron bootstrap](bastion.md#pg_cron-bootstrap)) so cloud-init re-runs and re-asserts the job at the new value.
 
 The default is 90 days. The floor is the backup window (7 days by default): retention shorter than that leaves a deleted session beyond what a backup could restore. 90 days clears the floor and sits past the 30-day default Cloud Logging retention, so the session database doubles as a recovery window for sessions that have aged off logs, while still bounding table growth. Shorten it if storage outweighs that window for your workload, or lengthen it for richer session histories worth keeping.
 
@@ -135,7 +135,7 @@ The default is 90 days. The floor is the backup window (7 days by default): rete
 
 Two surfaces expose job activity, and they carry different information, so a complete view uses both.
 
-`cron.job_run_details` (in-database, authoritative). Connect through the tunnel ([Bastion and IAP Tunnel](bastion.md)) to the `postgres` database:
+`cron.job_run_details` (in-database, authoritative). Connect through the tunnel ([Bastion and IAP tunnel](bastion.md)) to the `postgres` database:
 
 ```sql
 -- the scheduled job
@@ -151,19 +151,19 @@ This is the only surface that ties an outcome to a job by name, with `status` (`
 
 `postgres.log` (Cloud Logging, real-time). pg_cron logs job activity to the Postgres server log by default (`cron.log_run` and `cron.log_statement` are both on), and Cloud SQL ingests that log into Cloud Logging under `cloudsql.googleapis.com/postgres.log`, mapping the Postgres log level to the entry severity. Three line shapes appear:
 
-- INFO `LOG: cron job N starting: <command>` — logged by the pg_cron scheduler. Identifies the job by id and includes the full command text.
-- INFO `LOG: cron job N COMMAND completed: <result>` — logged by the scheduler on success, with the affected-row count ("DELETE 5 5"). A failed run produces no completed line.
-- ERROR `ERROR: <message>` — logged by the background worker that executed the statement. This is the real-time failure signal. Its payload is only the Postgres error, with no job id, name, or command.
+- INFO `LOG: cron job N starting: <command>`: logged by the pg_cron scheduler; identifies the job by id and includes the full command text
+- INFO `LOG: cron job N COMMAND completed: <result>`: logged by the scheduler on success, with the affected-row count ("DELETE 5 5"); a failed run produces no completed line
+- ERROR `ERROR: <message>`: logged by the background worker that executed the statement; this is the real-time failure signal; its payload is only the Postgres error, with no job id, name, or command
 
 Correlation shape (general; settle specifics when wiring alerting). The worker ERROR line and the scheduler `starting` line are emitted by different processes, so they share no PID, but they land in the same second. Join the ERROR to the nearest preceding `cron job N starting` line on timestamp to recover the job identity, and treat the `cron.job_run_details` row at the same `start_time` as the authoritative confirmation. In practice a real-time monitor keys off ERROR-severity `postgres.log` entries while a periodic check reads `cron.job_run_details` for `status = 'failed'` directly.
 
-## High Availability
+## High availability
 
 **When to enable:** Production environments where downtime is unacceptable. Do not enable for dev or staging unless you are testing HA failover behavior.
 
 Regional high availability creates a standby instance in a different zone within the same region. If the primary fails, Cloud SQL automatically promotes the standby. Failover typically completes in under 60 seconds.
 
-### How to Enable
+### How to enable
 
 Change `availability_type` in your `database.tf`:
 
@@ -195,21 +195,21 @@ resource "google_sql_database_instance" "sessions" {
 
 **Application impact:** Failover causes a brief connection interruption. The Auth Proxy sidecar reconnects automatically. ADK's `DatabaseSessionService` uses `pool_pre_ping=True` (auto-set for non-SQLite), which validates connections before use and discards stale ones. No application code changes are needed.
 
-## Managed Connection Pooling
+## Managed connection pooling
 
 **When to enable:** When autoscaling Cloud Run to many concurrent instances (roughly 10+) causes connection exhaustion. Not needed for single-instance or low-scale deployments.
 
-Each Cloud Run instance runs its own Auth Proxy sidecar, and each sidecar opens a separate connection pool to Cloud SQL. With ADK's default SQLAlchemy settings (`pool_size=5`, `max_overflow=10`), each instance can open up to 15 connections. At 10 Cloud Run instances, that is 150 connections — which may exceed the tier's limit.
+Each Cloud Run instance runs its own Auth Proxy sidecar, and each sidecar opens a separate connection pool to Cloud SQL. With ADK's default SQLAlchemy settings (`pool_size=5`, `max_overflow=10`), each instance can open up to 15 connections. At 10 Cloud Run instances, that is 150 connections, which may exceed the tier's limit.
 
 ### Prerequisites
 
 Managed connection pooling has specific requirements:
 
-- **Cloud SQL Enterprise Plus edition** (not Enterprise) — higher base cost
-- **Cloud SQL Auth Proxy >= 2.15.2** — earlier versions do not support the pooling endpoint
-- **Compatible with IAM database auth** — pooling is transparent to the application, which continues connecting to `localhost:5432` through the Auth Proxy
+- **Cloud SQL Enterprise Plus edition** (not Enterprise): higher base cost
+- **Cloud SQL Auth Proxy >= 2.15.2:** earlier versions do not support the pooling endpoint
+- **Compatible with IAM database auth:** pooling is transparent to the application, which continues connecting to `localhost:5432` through the Auth Proxy
 
-### How to Enable
+### How to enable
 
 1. **Upgrade to Enterprise Plus edition** in `database.tf`:
 
@@ -233,50 +233,50 @@ settings {
 }
 ```
 
-3. **No application code changes needed.** Managed connection pooling is transparent to the application and proxy configuration. Continue connecting to `localhost:5432`.
+3. **No application code changes needed**; managed connection pooling is transparent to the application and proxy configuration; continue connecting to `localhost:5432`
 
 > [!IMPORTANT]
 > Enterprise Plus edition has a significantly higher base cost than Enterprise. Evaluate whether upgrading the instance tier (more connections per instance) is sufficient before switching editions. For many workloads, a `db-custom-4-15360` on Enterprise (~$200/month) handles more connections than a minimum Enterprise Plus instance.
 
-### Decision Framework
+### Decision framework
 
 Use this sequence to address connection scaling:
 
-1. **Upgrade instance tier** — cheapest, simplest. Increase RAM to support more connections.
-2. **Tune SQLAlchemy pool settings** — reduce `pool_size` and `max_overflow` in application code if connections are underutilized.
-3. **Enable managed connection pooling** — when tier upgrades are no longer cost-effective or you need 50+ Cloud Run instances.
+1. **Upgrade instance tier:** cheapest, simplest; increase RAM to support more connections
+2. **Tune SQLAlchemy pool settings:** reduce `pool_size` and `max_overflow` in application code if connections are underutilized
+3. **Enable managed connection pooling:** when tier upgrades are no longer cost-effective or you need 50+ Cloud Run instances
 
 ## Monitoring
 
 Track these Cloud SQL metrics in Cloud Monitoring to anticipate scaling needs before they become incidents.
 
-### Key Metrics
+### Key metrics
 
 **Connections:**
 
-- `cloudsql.googleapis.com/database/postgresql/num_backends` — active connection count. Compare against the tier's max connections. Alert at 70% utilization.
-- `cloudsql.googleapis.com/database/network/connections` — total connection attempts including failed ones. Spikes indicate connection exhaustion.
+- `cloudsql.googleapis.com/database/postgresql/num_backends`: active connection count; compare against the tier's max connections; alert at 70% utilization
+- `cloudsql.googleapis.com/database/network/connections`: total connection attempts including failed ones; spikes indicate connection exhaustion
 
 **CPU:**
 
-- `cloudsql.googleapis.com/database/cpu/utilization` — CPU usage as a fraction (0.0 to 1.0). Sustained values above 0.7 indicate a tier upgrade is needed.
-- `cloudsql.googleapis.com/database/cpu/reserved_cores` — number of vCPUs reserved. Useful for confirming tier configuration.
+- `cloudsql.googleapis.com/database/cpu/utilization`: CPU usage as a fraction (0.0 to 1.0); sustained values above 0.7 indicate a tier upgrade is needed
+- `cloudsql.googleapis.com/database/cpu/reserved_cores`: number of vCPUs reserved; useful for confirming tier configuration
 
 **Memory:**
 
-- `cloudsql.googleapis.com/database/memory/utilization` — memory usage fraction. PostgreSQL uses memory for shared buffers, connection overhead, and sort/hash operations. Alert at 80%.
-- `cloudsql.googleapis.com/database/memory/usage` — absolute bytes used.
+- `cloudsql.googleapis.com/database/memory/utilization`: memory usage fraction; PostgreSQL uses memory for shared buffers, connection overhead, and sort/hash operations; alert at 80%
+- `cloudsql.googleapis.com/database/memory/usage`: absolute bytes used
 
 **Disk:**
 
-- `cloudsql.googleapis.com/database/disk/utilization` — disk usage fraction. Cloud SQL auto-grows storage by default, but monitor to avoid surprises.
-- `cloudsql.googleapis.com/database/disk/write_ops_count` — write IOPS. High values may indicate insufficient disk throughput.
+- `cloudsql.googleapis.com/database/disk/utilization`: disk usage fraction; Cloud SQL auto-grows storage by default, but monitor to avoid surprises
+- `cloudsql.googleapis.com/database/disk/write_ops_count`: write IOPS; high values may indicate insufficient disk throughput
 
 **Replication (if using HA):**
 
-- `cloudsql.googleapis.com/database/replication/replica_lag` — lag between primary and standby in seconds. Should be near zero under normal operation.
+- `cloudsql.googleapis.com/database/replication/replica_lag`: lag between primary and standby in seconds; should be near zero under normal operation
 
-### Alerting Recommendations
+### Alerting recommendations
 
 Create Cloud Monitoring alert policies for production:
 
@@ -299,7 +299,5 @@ Create Cloud Monitoring alert policies for production:
 - [Managed connection pooling](https://cloud.google.com/sql/docs/postgres/managed-connection-pooling)
 - [Cloud SQL machine series overview](https://cloud.google.com/sql/docs/postgres/machine-series-overview)
 - [Cloud Monitoring metrics for Cloud SQL](https://cloud.google.com/monitoring/api/metrics_gcp#gcp-cloudsql)
-
----
 
 ← [Back to References](README.md) | [Documentation](../README.md)

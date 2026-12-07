@@ -1,45 +1,45 @@
-# Agent Observability with OpenTelemetry
+# Agent observability with OpenTelemetry
 
 The server exports traces, logs and metrics over OTLP gRPC to Google Cloud, with the same setup locally and on Cloud Run. The ADK web UI keeps its trace view when enabled.
 
-## What's Instrumented
+## What's instrumented
 
 - **Agent runs**: ADK spans for each invocation, agent, model call and tool call, plus ADK's GenAI metrics (operation duration, token usage, agent and tool call counts, and the `adk.experimental.*` breakdowns that `ADK_EXPERIMENTAL_TELEMETRY` adds) whenever metrics are on
 - **GenAI events**: Model call details as log records, with message content when [capture](#message-content-capture) is on
 - **Application logs**: Python `logging` records with trace context, including the [callback logging](#callback-logging)
 
-## Key Features
+## Key features
 
 - **Owned providers**: `configure_telemetry()` sets the tracer, logger and (when the resource has `cloud.region`) meter providers before `get_fast_api_app()`; ADK only attaches its web UI processors to them
 - **Google Cloud**: Traces and logs go to the [Telemetry API](https://cloud.google.com/stackdriver/docs/reference/telemetry/overview) with Application Default Credentials, landing in Cloud Trace and Cloud Logging
-- **Metrics where a location is known**: On Cloud Run, metrics go to Google automatically. Locally they go to Google only when you add `cloud.region=<region>` to `OTEL_RESOURCE_ATTRIBUTES`; otherwise they are off. Google metrics land in Cloud Monitoring beside Cloud Run's native metrics
-- **One backend**: Telemetry targets Google Cloud only. To use another backend, replace `telemetry.py`
+- **Metrics where a location is known**: On Cloud Run, metrics go to Google automatically; locally they go to Google only when you add `cloud.region=<region>` to `OTEL_RESOURCE_ATTRIBUTES`, otherwise they are off; Google metrics land in Cloud Monitoring beside Cloud Run's native metrics
+- **One backend**: Telemetry targets Google Cloud only; to use another backend, replace `telemetry.py`
 - **Consistent resource**: Every signal carries the same identifying attributes: `service.name` from `AGENT_NAME`, `service.namespace` per environment, a unique `service.instance.id` per process, and the Cloud Run revision as `faas.version` from the resource detector
-- **Cloud Run logs in place**: On Cloud Run, the traces and logs resource adds the `cloud_run_revision` attributes, so logs appear in the service's Logs tab beside stdout. Metrics use a separate resource without them, because the Telemetry API drops metric points that carry `gcp.resource_type`, so metric queries cannot filter on revision labels
+- **Cloud Run logs in place**: On Cloud Run, the traces and logs resource adds the `cloud_run_revision` attributes, so logs appear in the service's Logs tab beside stdout; metrics use a separate resource without them, because the Telemetry API drops metric points that carry `gcp.resource_type`, so metric queries cannot filter on revision labels
 
 ## Configuration
 
 **Required environment variables:**
 - `AGENT_NAME`: OpenTelemetry `service.name` (required)
 - `GOOGLE_CLOUD_PROJECT`: GCP project ID (required)
-- `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`: Message content capture mode (required, see [Message Content Capture](#message-content-capture))
+- `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`: Message content capture mode (required, see [Message content capture](#message-content-capture))
 
 **Optional variables:**
 - `LOG_LEVEL`: Logging verbosity - `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL` (default: `INFO`)
 - `OTEL_RESOURCE_ATTRIBUTES`: override or add resource attributes, like `OTEL_RESOURCE_ATTRIBUTES=service.namespace=alice-local` to group your local experiments (Terraform sets `service.namespace` to the environment name when deployed)
 
-Details and defaults: [Environment Variables](environment-variables.md).
+Details and defaults: [Environment variables](environment-variables.md).
 
 > [!NOTE]
 > Only `uv run server` and the container entry point run this setup. `adk web`, `adk api_server` and `adk run` use ADK's own telemetry setup instead.
 
-## Viewing Telemetry in Google Cloud
+## Viewing telemetry in Google Cloud
 
-**[Cloud Trace](https://console.cloud.google.com/traces):** Filter by service name, view spans, timing, and generative AI events. Every agent request is traced. On Cloud Run, the agent spans continue the trace Cloud Run starts for the request, so a request log entry's trace link, the application logs and the agent spans share one trace ID. Sampling and how to override it: [OpenTelemetry Architecture](references/opentelemetry-architecture.md#trace-context-and-sampling).
+**[Cloud Trace](https://console.cloud.google.com/traces):** Filter by service name, view spans, timing, and generative AI events. Every agent request is traced. On Cloud Run, the agent spans continue the trace Cloud Run starts for the request, so a request log entry's trace link, the application logs and the agent spans share one trace ID. Sampling and how to override it: [OpenTelemetry architecture](references/opentelemetry-architecture.md#trace-context-and-sampling).
 
 On Cloud Run, an agent trace usually has no stored root span: Cloud Run stores its own span only for requests it samples, at most 0.1 per second per instance, so the `invoke_workflow` span points at a missing parent. Find agent turns by span name `invoke_workflow`, not with root-span filters.
 
-On Cloud Run, a request's traces, logs and metrics can arrive late on a quiet service, because CPU is allocated only during requests. Causes and options: [OpenTelemetry Architecture](references/opentelemetry-architecture.md#export).
+On Cloud Run, a request's traces, logs and metrics can arrive late on a quiet service, because CPU is allocated only during requests. Causes and options: [OpenTelemetry architecture](references/opentelemetry-architecture.md#export).
 
 **[Logs Explorer](https://console.cloud.google.com/logs):** Application logs land in the log `otlp` and GenAI events in `gen_ai.client.inference.operation.details`. On Cloud Run both are on the `cloud_run_revision` resource; locally they are on `generic_task`.
 
@@ -61,7 +61,7 @@ gcloud logging tail 'logName="projects/{PROJECT_ID}/logs/otlp" AND resource.type
 gcloud trace list --limit=10
 ```
 
-### VS Code GCP Extension
+### VS Code GCP extension
 
 Install the [Google Cloud Code extension](https://cloud.google.com/code/docs/vscode/install) to view logs and traces directly in your IDE.
 
@@ -69,9 +69,9 @@ Install the [Google Cloud Code extension](https://cloud.google.com/code/docs/vsc
 
 `server.py` calls `configure_telemetry()` before `get_fast_api_app()`. It builds the resource and the tracer, logger and meter providers (the meter provider only when the resource has `cloud.region`), sets them globally, and instruments logging. `telemetry.py` replaces ADK's internal telemetry setup with a function that only attaches the web UI's span and log processors to those providers, so ADK builds no providers, exporters or instrumentation of its own.
 
-Design decisions, the ADK patch, and dependencies: [OpenTelemetry Architecture](references/opentelemetry-architecture.md).
+Design decisions, the ADK patch, and dependencies: [OpenTelemetry architecture](references/opentelemetry-architecture.md).
 
-### Resource Attributes
+### Resource attributes
 
 | Attribute | Source | Example |
 |-----------|--------|---------|
@@ -105,13 +105,13 @@ The traffic policy fires on a spike rather than on silence: an idle environment 
 
 **Build from the console:** each chart on the Metrics tab has a bell icon that opens the alert builder prefilled with that chart's metric and aggregation, and its View Code button shows the policy JSON. Use it to try a threshold or draft a new policy, then carry the filter and aggregation into `monitoring.tf`.
 
-## Callback Logging
+## Callback logging
 
 `LoggingCallbacks` (in `callbacks.py`) logs agent lifecycle events (start/end, model calls, tool invocations) with automatic trace context correlation.
 
 ADK's `LoggingPlugin` prints a readable trace of every callback to stdout, including user content, outside `LOG_LEVEL` and the content-capture settings. `build_plugins()` (in `plugins.py`) registers it only off Cloud Run: in `uv run server`, Docker Compose, `adk web` and the eval lane, locally and in CI. Deployed services rely on `LoggingCallbacks` for lifecycle, ADK spans and GenAI event records for structure, timing and token usage, and the capture mode for content. A consumer deploying outside Cloud Run registers the plugin there too.
 
-### Gen AI Usage Attributes
+### Gen AI usage attributes
 
 ADK records token usage on its `generate_content` span from `GenerateContentResponseUsageMetadata`:
 
@@ -124,9 +124,9 @@ ADK records token usage on its `generate_content` span from `GenerateContentResp
 
 For usage analysis over time, use ADK's token metrics (`gen_ai.client.token.usage` and the `adk.experimental.*` token histograms) rather than span attributes.
 
-## Message Content Capture
+## Message content capture
 
-Two settings decide where user content (prompts, responses, tool arguments and results) lands in OpenTelemetry signals. They do not govern stdout, so `LoggingPlugin` stays off on Cloud Run and no plugin output reaches deployed logs ([Callback Logging](#callback-logging)):
+Two settings decide where user content (prompts, responses, tool arguments and results) lands in OpenTelemetry signals. They do not govern stdout, so `LoggingPlugin` stays off on Cloud Run and no plugin output reaches deployed logs ([Callback logging](#callback-logging)):
 
 | Setting | Controls | Default |
 |---|---|---|
@@ -145,7 +145,7 @@ The capture mode takes exactly one of these four values, defined by OpenTelemetr
 > [!IMPORTANT]
 > `NO_CONTENT` keeps content out of normal agent runs, but live streaming still records what it sends to the model on `gcp.vertex.agent.data` unless `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=false`. Deployed, Terraform sets it whenever the capture mode is `NO_CONTENT`; locally, set both in `.env`.
 
-Captured content raises logging costs and stores user data. Set the mode per environment in `terraform/main/env.tf` ([Environment Variables: Deployed Values](environment-variables.md#deployed-values-cloud-run)). Recommended:
+Captured content raises logging costs and stores user data. Set the mode per environment in `terraform/main/env.tf` ([Environment variables: Deployed values](environment-variables.md#deployed-values-cloud-run)). Recommended:
 
 - Dev: `SPAN_AND_EVENT`. The events feed Cloud Trace's Input/Output view, which reads events, not span attributes. The span attributes put tool arguments and results on the tool spans, the only place they are recorded, and show content in the span attribute panels of Cloud Trace and the ADK web UI. Content is stored twice, and model-call spans grow with the conversation.
 - Stage and prod: `NO_CONTENT`, so Terraform also sets `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=false` and no user content reaches telemetry.
@@ -157,7 +157,5 @@ Captured content raises logging costs and stores user data. Set the mode per env
 - [OpenTelemetry | Generative AI Instrumentation](https://opentelemetry.io/blog/2024/otel-generative-ai/)
 - [OpenTelemetry | Semantic Conventions for Generative AI](https://opentelemetry.io/docs/specs/semconv/gen-ai/)
 - [OpenTelemetry Environment Variables](https://opentelemetry.io/docs/specs/otel/configuration/sdk-environment-variables/)
-
----
 
 ← [Back to Documentation](README.md)

@@ -6,7 +6,7 @@ Rules for `.github/`: workflows, Dependabot, CODEOWNERS and the `main` ruleset.
 
 ## Workflow patterns
 
-- A header comment above `name:` on every workflow: what it does, why it is shaped that way, any invariant that breaks silently, and a pointer to its guide. An inline comment says why one line is unusual, never what it does. Change the header with the workflow
+- A header comment above `name:` on every workflow: what it does, why it is shaped that way, any invariant that breaks silently, and a pointer to its guide; an inline comment says why one line is unusual, never what it does; change the header with the workflow
 - Least-privilege `permissions:` at the top of each workflow (`{}` when no job needs any); grant more per job
 - A `concurrency:` group on every top-level workflow whose newer run supersedes an older one; leave it off where each run answers its own event, since a group cancels or drops queued runs
 - `workflows/claude.yml` has no group: each run answers its own request (its header)
@@ -15,19 +15,19 @@ Rules for `.github/`: workflows, Dependabot, CODEOWNERS and the `main` ruleset.
 - `release.yml` skips until the release App's variable exists (`docs/github-setup.md`)
 - Optional overrides resolve `inputs.X || vars.X` once in job-level `env:` and steps read `${{ env.X }}`
 - Summary steps stream and capture in one pass: `cmd | tee "$FILE"` and `${PIPESTATUS[0]}` for the command's exit code; export context to shell variables first, check for empty outputs before rendering (`workflows/judge-eval.yml`)
-- **Auth:** WIF, no SA keys; bootstrap creates the GitHub Variables (`docs/references/cicd.md` GitHub Variables). **Every job that authenticates to GCP MUST declare `environment:`**: each provider accepts only its own environments' tokens (`github_environments` in each bootstrap root), and the environment's deployment policy MUST allow the job's ref (patterns in `terraform/bootstrap/{stage,prod}/main.tf`), or the job fails before it runs
-- **NEVER set a Terraform or Python version literal in a workflow** (pins and parity tests: root `AGENTS.md` Code Quality and Dependencies)
+- **Auth:** WIF, no SA keys; bootstrap creates the GitHub Variables (`docs/references/cicd.md` GitHub variables); **every job that authenticates to GCP MUST declare `environment:`**: each provider accepts only its own environments' tokens (`github_environments` in each bootstrap root), and the environment's deployment policy MUST allow the job's ref (patterns in `terraform/bootstrap/{stage,prod}/main.tf`), or the job fails before it runs
+- **NEVER set a Terraform or Python version literal in a workflow** (pins and parity tests: root `AGENTS.md` Code quality and Dependencies)
 
 ## Orchestration
 
-`workflows/ci-cd.yml` orchestrates the reusable workflows; job graphs in `docs/references/cicd.md` Workflow Flows.
+`workflows/ci-cd.yml` orchestrates the reusable workflows; job graphs in `docs/references/cicd.md` Workflow flows.
 
 - **Deploy by immutable digest** (not tag) so every deploy creates a new Cloud Run revision
 - **A reusable-workflow caller job may not use `continue-on-error`** (nor `env`/`steps`/`timeout-minutes`): non-blocking behavior is an input the callee honors by exiting 0 (`judge-eval.yml` `gating`)
-- **Path filters** (`ci-cd.yml` header): trigger `paths-ignore` DENYLIST + `changes` job ALLOWLIST. **Never invert the allowlist.** **Every `paths-ignore` entry MUST be absent from both filters.** **Every reusable workflow `ci-cd.yml` calls (except `judge-eval.yml`, which belongs only to `eval`) and every `scripts/` file they run MUST be listed in `deploy`.** **Keep `'*.md'` root-only**
+- **Path filters** (`ci-cd.yml` header): trigger `paths-ignore` DENYLIST + `changes` job ALLOWLIST; **never invert the allowlist**; **every `paths-ignore` entry MUST be absent from both filters**; **every reusable workflow `ci-cd.yml` calls (except `judge-eval.yml`, which belongs only to `eval`) and every `scripts/` file they run MUST be listed in `deploy`**; **keep `'*.md'` root-only**
 - **Terraform concurrency lives on the `terraform` job, never the workflow** (`terraform-plan-apply.yml` header)
 - **No `registry` input override** (`docker-build.yml` header)
-- An eval-data-only merge builds nothing, so promoting it fails `require-stage-success` closed. Correct; do not relax (`require-stage-success.yml` header)
+- An eval-data-only merge builds nothing, so promoting it fails `require-stage-success` closed, which is correct; do not relax (`require-stage-success.yml` header)
 - **`promotion-summary`'s `needs` MUST equal the jobs `require-stage-success` checks** (`promotion-summary.yml` header)
 
 ## Required checks
@@ -44,11 +44,11 @@ Rules for `.github/`: workflows, Dependabot, CODEOWNERS and the `main` ruleset.
 
 ## Pins
 
-- Pin every external action to a full commit SHA with a `  # vX.Y.Z` comment, `actions/*` included; local `./.github/workflows/` calls stay unpinned. **Never a floating tag**
-- Remote pre-commit hook revs pin the same way, with a `# frozen: vX.Y.Z` comment. Dependabot bumps both, titled `chore(deps): ...`
-- `google-github-actions/*` pins the same way; how to resolve a pin: `docs/references/cicd.md` Action and Hook Pinning
+- Pin every external action to a full commit SHA with a `  # vX.Y.Z` comment, `actions/*` included; local `./.github/workflows/` calls stay unpinned; **never a floating tag**
+- Remote pre-commit hook revs pin the same way, with a `# frozen: vX.Y.Z` comment; Dependabot bumps both, titled `chore(deps): ...`
+- `google-github-actions/*` pins the same way; how to resolve a pin: `docs/references/cicd.md` Action and hook pinning
 - The uv version on setup-uv's `version:` line is a pinned copy: change it with `CONTRIBUTING.md` Versions
-- The full uv bump procedure, including the setup-uv checksum-table check: `docs/development.md` uv Version
+- The full uv bump procedure, including the setup-uv checksum-table check: `docs/development.md` uv version
 
 ## Scripts
 
@@ -59,10 +59,10 @@ Rules for `.github/`: workflows, Dependabot, CODEOWNERS and the `main` ruleset.
 
 - actionlint runs only as a pre-commit hook, its `rev` the single pin; no separate CI job
 - Its shellcheck pass over `run:` blocks uses `shellcheck-py` (`entry: uv run actionlint` puts it on `PATH`); **keep `shellcheck-py` in the dev group** or the pass skips silently
-- **Every `run:` edit MUST stay actionlint-clean with shellcheck installed:** quote expansions, group consecutive appends. A `# shellcheck disable=` goes on one command with its reason, never file-wide
+- **Every `run:` edit MUST stay actionlint-clean with shellcheck installed:** quote expansions, group consecutive appends; a `# shellcheck disable=` goes on one command with its reason, never file-wide
 - The shellcheck hook lints `.sh` files
-- `zizmor` is a separate surface: do NOT bolt it onto the actionlint hook (`docs/references/code-quality.md` Workflow Lint and Version Pins)
-- **Never add a separate CI step for a tool a hook already runs:** change the hook; CI's `quality` job runs every file hook (the `pre-commit` stage). The exception is a CI step that checks input only CI has, like the PR title
+- `zizmor` is a separate surface: do NOT bolt it onto the actionlint hook (`docs/references/code-quality.md` Workflow lint and version pins)
+- **Never add a separate CI step for a tool a hook already runs:** change the hook; CI's `quality` job runs every file hook (the `pre-commit` stage); the exception is a CI step that checks input only CI has, like the PR title
 
 ## Ruleset and owners
 

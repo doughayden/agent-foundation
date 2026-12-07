@@ -1,14 +1,14 @@
-# ADK Origin Check Middleware
+# ADK origin check middleware
 
 How ADK's `_OriginCheckMiddleware` validates request origins and how to configure `ALLOW_ORIGINS`.
 
-## What It Is
+## What it is
 
 ADK 1.27.3 introduced `_OriginCheckMiddleware` ([google/adk-python#4947](https://github.com/google/adk-python/issues/4947)), an ASGI middleware that blocks cross-origin state-changing requests. It rejects `POST`, `PUT`, and `DELETE` requests unless the `Origin` header matches one of the configured allowed origins or the request's own host.
 
 Safe methods (`GET`, `HEAD`, `OPTIONS`) always pass through regardless of origin.
 
-## How It Works
+## How it works
 
 1. The middleware inspects the `Origin` header on every incoming request
 2. For safe methods (`GET`, `HEAD`, `OPTIONS`), the request proceeds unconditionally
@@ -18,7 +18,7 @@ Safe methods (`GET`, `HEAD`, `OPTIONS`) always pass through regardless of origin
    - If the `Origin` header matches the request's own `Host` header, the request proceeds (same-origin)
    - Otherwise, the middleware returns `403 Forbidden` with body `"Forbidden: origin not allowed"`
 
-## Exact String Matching
+## Exact string matching
 
 The middleware compares origins as exact strings. This means:
 
@@ -28,7 +28,7 @@ The middleware compares origins as exact strings. This means:
 
 Ports must always be included when the origin has a non-default port (anything other than 80 for HTTP or 443 for HTTPS).
 
-## Why Both localhost and 127.0.0.1
+## Why both localhost and 127.0.0.1
 
 The `Origin` header is based on the URL the client uses, not on how `localhost` is resolved. So a browser visiting `http://localhost:8000` sends `Origin: http://localhost:8000`, while a browser visiting `http://127.0.0.1:8000` sends `Origin: http://127.0.0.1:8000`.
 
@@ -65,7 +65,7 @@ ALLOW_ORIGINS='["https://your-frontend.example.com"]'
 
 For Cloud Run deployments, `ALLOW_ORIGINS` is hard-coded in Terraform (`terraform/main/main.tf`). Update the Terraform configuration to add client service origins when a separate UI is deployed.
 
-## Diagnosing Failures
+## Diagnosing failures
 
 **Symptom:** `403 Forbidden` response with body `"Forbidden: origin not allowed"` and very fast response time (~1ms).
 
@@ -77,7 +77,5 @@ The fast response time is the key indicator -- the middleware rejects the reques
 2. Compare it exactly against the configured `ALLOW_ORIGINS` values
 3. Verify the port is included and matches exactly
 4. For `gcloud run services proxy`, the browser sends `Origin: http://localhost:8000` -- ensure this exact string is in the allowed origins list
-
----
 
 ← [Back to References](README.md) | [Documentation](../README.md)

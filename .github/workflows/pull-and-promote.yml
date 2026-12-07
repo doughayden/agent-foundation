@@ -8,7 +8,7 @@
 # read access on the source registry.
 #
 # Inputs and outputs are covered by docs/public-contract.md. Promotion:
-# docs/references/cicd.md Image Tagging Strategy
+# docs/references/cicd.md Image tagging strategy
 name: Pull from Source and Promote
 
 on:

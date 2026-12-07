@@ -58,44 +58,44 @@ markdown_extensions:
 
 nav:
   - Home: README.md
-  - Getting Started:
-    - First Deployment: getting-started.md
-    - Environment Variables: environment-variables.md
+  - Getting started:
+    - First deployment: getting-started.md
+    - Environment variables: environment-variables.md
   - Guides:
-    - Development Workflow: development.md
-    - Infrastructure & Deployment: infrastructure.md
+    - Development workflow: development.md
+    - Infrastructure & deployment: infrastructure.md
     - GitHub setup: github-setup.md
     - Release a version: releasing.md
     - Promote to production: promoting.md
     - Observability: observability.md
     - Troubleshooting: troubleshooting.md
   - Template:
-    - Syncing Upstream Changes: template-management.md
-    - Public Contract: public-contract.md
+    - Syncing upstream changes: template-management.md
+    - Public contract: public-contract.md
   - Reference:
     - Overview: references/README.md
     - Infrastructure:
-      - Bootstrap Setup: references/bootstrap.md
-      - Protection Strategies: references/protection-strategies.md
-      - Manual Environment Protection: references/manual-environment-protection.md
-      - Deployment Modes: references/deployment.md
-      - CI/CD Workflows: references/cicd.md
-      - Bastion and IAP Tunnel: references/bastion.md
-      - Cloud SQL Scaling: references/cloud-sql.md
-      - Environment Teardown: references/environment-teardown.md
+      - Bootstrap setup: references/bootstrap.md
+      - Protection strategies: references/protection-strategies.md
+      - Manual environment protection: references/manual-environment-protection.md
+      - Deployment modes: references/deployment.md
+      - CI/CD workflows: references/cicd.md
+      - Bastion and IAP tunnel: references/bastion.md
+      - Cloud SQL scaling: references/cloud-sql.md
+      - Environment teardown: references/environment-teardown.md
     - Security:
-      - Security Posture: references/security-posture.md
+      - Security posture: references/security-posture.md
     - Operations:
-      - ADK Origin Check Middleware: references/adk-origin-check-middleware.md
-      - Image Digest Resolution: references/image-digest-resolution.md
-      - OpenTelemetry Architecture: references/opentelemetry-architecture.md
+      - ADK origin check middleware: references/adk-origin-check-middleware.md
+      - Image digest resolution: references/image-digest-resolution.md
+      - OpenTelemetry architecture: references/opentelemetry-architecture.md
     - Development:
-      - Testing Patterns: references/testing.md
-      - Integration Tests: references/integration-tests.md
-      - Smoke Tests: references/smoke-tests.md
-      - Agent Evals: references/agent-evals.md
-      - Code Quality Tools: references/code-quality.md
-      - Cloud Backend Options: references/cloud-backend-options.md
+      - Testing patterns: references/testing.md
+      - Integration tests: references/integration-tests.md
+      - Smoke tests: references/smoke-tests.md
+      - Agent evals: references/agent-evals.md
+      - Code quality tools: references/code-quality.md
+      - Cloud backend options: references/cloud-backend-options.md
       - Docker Compose: references/docker-compose-workflow.md
-      - Dockerfile Strategy: references/dockerfile-strategy.md
-      - MkDocs Setup: references/mkdocs-setup.md
+      - Dockerfile strategy: references/dockerfile-strategy.md
+      - MkDocs setup: references/mkdocs-setup.md

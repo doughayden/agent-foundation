@@ -4,19 +4,19 @@ Promote a release to prod in production mode, roll back a bad deploy, and delete
 
 ## How a release reaches prod
 
-- **The release commit deploys like any merge:** merging the release pull request ([Release a version](releasing.md)) changes `pyproject.toml` and `uv.lock`, so it runs the normal merge pipeline (dev in dev-only mode, dev and stage in production mode). That merge run makes the release promotable, and in production mode its Promotion Summary prints the promotion block once stage and the judge eval pass.
-- **The `vX.Y.Z` tag deploys nothing.** Prod deploys only when a repository admin pushes the promotion tag `prod-vX.Y.Z` on the commit the release tag marks.
-- **Releases cut by hand promote the same way:** without the release App ([Release a version: Release without the App](releasing.md#release-without-the-app)), the release pull request's merge still changes `pyproject.toml` and `uv.lock` and deploys stage, and the `vX.Y.Z` tag you push marks that commit. Promote it once that merge run is green.
-- **Dev-only mode has no promotion:** dev deploys on every merge to `main`, and the release ends when release-please tags it.
+- **The release commit deploys like any merge:** merging the release pull request ([Release a version](releasing.md)) changes `pyproject.toml` and `uv.lock`, so it runs the normal merge pipeline (dev in dev-only mode, dev and stage in production mode); that merge run makes the release promotable, and in production mode its Promotion Summary prints the promotion block once stage and the judge eval pass
+- **The `vX.Y.Z` tag deploys nothing:** prod deploys only when a repository admin pushes the promotion tag `prod-vX.Y.Z` on the commit the release tag marks
+- **Releases cut by hand promote the same way:** without the release App ([Release a version: Release without the App](releasing.md#release-without-the-app)), the release pull request's merge still changes `pyproject.toml` and `uv.lock` and deploys stage, and the `vX.Y.Z` tag you push marks that commit; promote it once that merge run is green
+- **Dev-only mode has no promotion:** dev deploys on every merge to `main`, and the release ends when release-please tags it
 
 ## Promote a release
 
 > [!IMPORTANT]
-> The approval gate needs reviewers: set `prod_apply_reviewer_users` or `prod_apply_reviewer_teams` in `terraform/bootstrap/prod/terraform.tfvars` and apply the prod bootstrap root. See [Protection Strategies](references/protection-strategies.md#environment-protection-automated).
+> The approval gate needs reviewers: set `prod_apply_reviewer_users` or `prod_apply_reviewer_teams` in `terraform/bootstrap/prod/terraform.tfvars` and apply the prod bootstrap root. See [Protection strategies](references/protection-strategies.md#environment-protection-automated).
 
-The release commit's merge run builds the release candidate: prod receives exactly the image digest that run built, deployed and smoked. Run acceptance testing (UAT) on that deployment after the release pull request merges and before you push the promotion tag, which serves as the sign-off. With the template's three environments, UAT runs against stage. If you add a test environment below stage, run UAT there instead and keep stage as a prod-like standby, with the test environment's jobs added to the prod gate ([CI/CD Workflows: require-stage-success.yml](references/cicd.md#require-stage-successyml)). Testing an earlier merge doesn't cover the release: the release commit rebuilds the image with the new version, and the floating base image tag in the `Dockerfile` can pull a newer OS layer.
+The release commit's merge run builds the release candidate: prod receives exactly the image digest that run built, deployed and smoked. Run acceptance testing (UAT) on that deployment after the release pull request merges and before you push the promotion tag, which serves as the sign-off. With the template's three environments, UAT runs against stage. If you add a test environment below stage, run UAT there instead and keep stage as a prod-like standby, with the test environment's jobs added to the prod gate ([CI/CD workflows: require-stage-success.yml](references/cicd.md#require-stage-successyml)). Testing an earlier merge doesn't cover the release: the release commit rebuilds the image with the new version, and the floating base image tag in the `Dockerfile` can pull a newer OS layer.
 
-1. Wait for the release commit's merge run to pass `Apply Stage`, `Smoke Stage` and `Judge Eval`. A promotion pushed earlier fails `Require Stage Success` and needs a re-run once stage is green
+1. Wait for the release commit's merge run to pass `Apply Stage`, `Smoke Stage` and `Judge Eval`. A promotion pushed earlier fails `Require Stage Success` and needs a re-run once stage is green.
 2. Paste this block as one piece. It looks up the latest release on `main`, prints its version, commit and GitHub tag page (with the release notes when a GitHub Release exists), and waits for you to type `y` before it tags and pushes (`--force` replaces stale local tags, which `git fetch` otherwise never overwrites). To promote a different release, replace the `$(git describe ...)` value with `vX.Y.Z` and keep the line's trailing `&&`, so a failed step still stops the block:
    ```bash
    {

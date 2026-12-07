@@ -1,4 +1,4 @@
-# Smoke Tests
+# Smoke tests
 
 The smoke lane: post-deploy checks against a live Cloud Run revision.
 
@@ -26,7 +26,7 @@ The service deploys `--no-allow-unauthenticated`, so Cloud Run requires a Google
 - **Locally**: set your ADC using `gcloud`. Run `gcloud auth application-default login` once if you have not. Your principal needs permission to mint ID tokens as the invoker SA; grant yourself `roles/iam.serviceAccountOpenIdTokenCreator` (it includes only the `iam.serviceAccounts.getOpenIdToken` permission) on the invoker SA.
 - **In CI**: the GitHub Actions WIF principal, which `terraform/main/smoke.tf` grants `roles/iam.serviceAccountOpenIdTokenCreator` on the invoker SA.
 
-The invoker SA is a least-privilege identity distinct from the runtime app SA, holding only `roles/run.invoker` on the app's Cloud Run service. The test client reads the invoker SA email from `SMOKE_INVOKER_SA`, mints the ID token by impersonation, and sends it as `Authorization: Bearer`. See [Security Posture](security-posture.md) for the identity model.
+The invoker SA is a least-privilege identity distinct from the runtime app SA, holding only `roles/run.invoker` on the app's Cloud Run service. The test client reads the invoker SA email from `SMOKE_INVOKER_SA`, mints the ID token by impersonation, and sends it as `Authorization: Bearer`. See [Security posture](security-posture.md) for the identity model.
 
 ## Run it locally
 
@@ -42,8 +42,6 @@ Both are test-harness variables, not application runtime config, so they live he
 
 ## How CI runs it post-deploy
 
-The `smoke.yml` reusable workflow authenticates to GCP via WIF and runs `uv run pytest tests/smoke` with `SMOKE_BASE_URL` and `SMOKE_INVOKER_SA` set, surfacing pass/fail in the GitHub job summary. The test impersonates the SA in-process, so no token crosses the environment. The service URL and invoker SA email come from `terraform-plan-apply.yml` outputs (`smoke_target_url`, `smoke_invoker_service_account_email`), threaded through `ci-cd.yml`. The smoke test workflow is called after each environment apply — `dev-smoke` after `dev-apply` on merge, and in production mode `stage-smoke` after `stage-apply` on merge and `prod-smoke` after `prod-apply` on tag. This runs post-deploy against the live revision, not in the PR gate.
-
----
+The `smoke.yml` reusable workflow authenticates to GCP via WIF and runs `uv run pytest tests/smoke` with `SMOKE_BASE_URL` and `SMOKE_INVOKER_SA` set, surfacing pass/fail in the GitHub job summary. The test impersonates the SA in-process, so no token crosses the environment. The service URL and invoker SA email come from `terraform-plan-apply.yml` outputs (`smoke_target_url`, `smoke_invoker_service_account_email`), threaded through `ci-cd.yml`. The smoke test workflow is called after each environment apply: `dev-smoke` after `dev-apply` on merge, and in production mode `stage-smoke` after `stage-apply` on merge and `prod-smoke` after `prod-apply` on tag. This runs post-deploy against the live revision, not in the PR gate.
 
 ← [Back to References](README.md) | [Documentation](../README.md)
