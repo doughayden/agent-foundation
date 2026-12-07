@@ -45,7 +45,7 @@ See [Protection strategies](references/protection-strategies.md) for the setting
 - Release steps: [Release a version](releasing.md), then [Promote to production](promoting.md)
 - Use: Production services, staged deployment, compliance
 
-**Switch modes:** Edit `production_mode` in `.github/workflows/ci-cd.yml`
+**Switch modes:** Edit `production_mode` in `.github/workflows/cd.yml`
 
 See [Deployment modes](references/deployment.md) for mode comparison, workflow details, and switching instructions.
 
@@ -76,7 +76,7 @@ gh pr merge --squash
 
 GitHub Actions automatically builds and deploys to dev (+ stage in production mode) when PR is merged.
 
-Monitor: Actions tab → CI/CD Pipeline
+Monitor: Actions tab → CD
 
 ### Enable dev deployment on pull request (optional)
 
@@ -89,7 +89,7 @@ Monitor: Actions tab → CI/CD Pipeline
 - Requires team coordination for concurrent PRs
 - Useful for complex integrations requiring live environment testing
 
-**Enable:** Change the `dev-apply` job's condition in `.github/workflows/ci-cd.yml`:
+**Enable:** Change the `dev-apply` job's condition in `.github/workflows/cd.yml`:
 ```yaml
 # From:
 if: github.ref_type == 'branch' && github.event_name == 'push'
@@ -111,7 +111,7 @@ Deletion protection keeps stage and prod from being destroyed by accident, and s
 ### View workflow status
 
 **GitHub Actions UI:**
-1. Actions tab → CI/CD Pipeline
+1. Actions tab → CD
 2. Click run to view:
    - Job summaries (deployment outputs, Cloud Run URL, resources)
    - Individual job logs
@@ -120,7 +120,7 @@ Deletion protection keeps stage and prod from being destroyed by accident, and s
 **GitHub CLI:**
 ```bash
 # List recent runs
-gh run list --workflow=ci-cd.yml --limit 5
+gh run list --workflow=cd.yml --limit 5
 
 # View specific run
 gh run view <run-id>

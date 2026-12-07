@@ -322,7 +322,7 @@ Two gates run in CI, at two different points, both authenticating to Vertex AI w
 
 **Deterministic, on every PR.** The `agent-eval` job in `.github/workflows/ci.yml` runs `uv run pytest tests/eval -m "deterministic"` on every PR that touches code. The always-run `status` sentinel requires it, so the existing `status` required check blocks merges on eval failures with no separate registration.
 
-**Judge, on every merge to main.** The `judge-eval` job in `.github/workflows/ci-cd.yml` calls the reusable `judge-eval.yml` workflow. It runs in-process, so it needs no deployed revision and starts without waiting on a deploy. The workflow runs the lane in two steps:
+**Judge, on every merge to main.** The `judge-eval` job in `.github/workflows/cd.yml` calls the reusable `judge-eval.yml` workflow. It runs in-process, so it needs no deployed revision and starts without waiting on a deploy. The workflow runs the lane in two steps:
 
 1. `pytest tests/eval -m "judge and liveness"`: the model-endpoint liveness probes, always blocking
 2. `pytest tests/eval -m "judge and not liveness"`: the scored eval, where the deployment mode decides whether a failure blocks
@@ -355,7 +355,7 @@ In the judge workflow's scored step, exit 1 is therefore always ADK's verdict ov
 
 The judge gate is off the PR path deliberately: it is non-deterministic and calls the paid Gen AI evaluation service, so it belongs where a failure is investigated rather than where it would flake a merge queue. The user-simulation paths stay local and manual.
 
-**An eval-data change gets its own judge run.** A change to the eval set or the judge config is the change most likely to alter what the gate asserts, and it always gets a score. `ci-cd.yml` resolves two path filters in a `changes` job: `build` gates on `deploy`, and `judge-eval` gates on `eval`, which is `deploy` plus `tests/eval/**`. A merge touching only `tests/eval/data/` therefore runs the judge gate and builds no image. That works because `judge-eval` scores the checked-out agent in-process, independent of the build chain. Details in [CI/CD reference: Path filtering](cicd.md#ci-cdyml-orchestrator).
+**An eval-data change gets its own judge run.** A change to the eval set or the judge config is the change most likely to alter what the gate asserts, and it always gets a score. `cd.yml` resolves two path filters in a `changes` job: `build` gates on `deploy`, and `judge-eval` gates on `eval`, which is `deploy` plus `tests/eval/**`. A merge touching only `tests/eval/data/` therefore runs the judge gate and builds no image. That works because `judge-eval` scores the checked-out agent in-process, independent of the build chain. Details in [CI/CD reference: Path filtering](cicd.md#cdyml-orchestrator).
 
 Such a merge has no `Apply Stage` or `Smoke Stage` conclusion, so in production mode promoting that commit with a `prod-v*` tag fails `require-stage-success` closed. That is correct: no image was built, so there is nothing to promote. Put a release tag on a commit whose merge deployed stage.
 
@@ -370,7 +370,7 @@ JUDGE_NUM_RUNS = 5
 
 The judge gate averages more runs to buy resolution: its per-rubric verdicts are binary, so a case's achievable scores are the multiples of `1 / (rubrics x num_runs x invocations)` and a threshold that lands between them silently rounds up. Five runs put the shipped thresholds on the achievable set; see "How a judge score is built" above. The deterministic gate keeps 2: exact trajectory matching wants unanimity regardless, and ROUGE-1 is spaced finely enough that a two-run mean still carries information. Finely spaced is not the same as continuous. `response_match_score` is an f-measure over unigram overlap, so its denominators are the response's and the reference's token counts, and the response's token count moves between runs; its achievable scores shift run to run exactly as `hallucinations_v1`'s do. The difference is scale, tokens numbering in the tens where sentences number in the low single digits, so the same mechanism that makes groundedness coarse leaves ROUGE finer. ADK generates the runs one after another, so raising `JUDGE_NUM_RUNS` adds inference time on every merge, and every added run adds a result to score.
 
-To vary either one, edit the constant. That is a reviewable diff in the same file as the eval cases, rather than a value threaded through a workflow input. Nothing calls `judge-eval.yml` except `ci-cd.yml` on merge (it has no `workflow_dispatch`), so a run knob would have no caller while still carrying failure modes: sentinel defaults, a threshold margin that relaxes the gate, and an eval-set override that silently swaps the deterministic criteria for ADK's built-in ones. A consumer changing what is evaluated edits `tests/eval/` either way.
+To vary either one, edit the constant. That is a reviewable diff in the same file as the eval cases, rather than a value threaded through a workflow input. Nothing calls `judge-eval.yml` except `cd.yml` on merge (it has no `workflow_dispatch`), so a run knob would have no caller while still carrying failure modes: sentinel defaults, a threshold margin that relaxes the gate, and an eval-set override that silently swaps the deterministic criteria for ADK's built-in ones. A consumer changing what is evaluated edits `tests/eval/` either way.
 
 **Stress-test by looping, not by raising the count.** Repeated runs at the shipped setting measure flakiness better than one run at a higher setting, because a marginal metric passes a high-`num_runs` invocation while still sitting one bad draw from red.
 
@@ -388,7 +388,7 @@ The orchestration reads only a job's conclusion, never how the job scored, so yo
 | Gate | Interface the pipeline relies on |
 |---|---|
 | Deterministic (PR) | The `agent-eval` job in `ci.yml` succeeds or fails; the `status` sentinel reads `needs.agent-eval.result` |
-| Judge (merge) | A `ci-cd.yml` job named `Judge Eval` that calls a reusable workflow with `environment` and `gating` inputs. `require-stage-success` matches that job name (and its `Judge Eval / <inner job>` children) for the tagged commit and requires success |
+| Judge (merge) | A `cd.yml` job named `Judge Eval` that calls a reusable workflow with `environment` and `gating` inputs. `require-stage-success` matches that job name (and its `Judge Eval / <inner job>` children) for the tagged commit and requires success |
 
 The judge workflow also owes the pipeline its failure semantics: with `gating: false` only a sub-threshold score may pass, and a run that could not score (dead endpoint, broken data, unscored runs) fails in both modes. Keep that contract, or dev-only mode reports a broken run as green.
 
@@ -398,7 +398,7 @@ The judge workflow also owes the pipeline its failure semantics: with `gating: f
 
 1. Add the framework with `uv add --group dev <package>` and put its tests in the eval lane (`tests/eval/`), so the local command and CI stay the same
 2. Write a reusable workflow, starting from a copy of `judge-eval.yml`; keep `on: workflow_call` with the `environment` and `gating` inputs, the `id-token: write` permission and WIF auth step if your evaluator calls Vertex AI, and the gating logic: only a sub-threshold result may exit 0 when `gating` is false
-3. Point the `judge-eval` job in `ci-cd.yml` at it with `uses: ./.github/workflows/<your-workflow>.yml`; leave the job's `name: Judge Eval`, its `if:` and its `with:` inputs unchanged
+3. Point the `judge-eval` job in `cd.yml` at it with `uses: ./.github/workflows/<your-workflow>.yml`; leave the job's `name: Judge Eval`, its `if:` and its `with:` inputs unchanged
 4. Add the new workflow path to the `eval` filter in the `changes` job, so a change to it triggers a judge run
 
 For the PR gate, change the run step in the `agent-eval` job; the sentinel needs no edit.

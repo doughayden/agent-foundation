@@ -26,7 +26,7 @@ Jobs read these variables, and authenticate to GCP, only when they declare the m
 
 **Note:** These are Variables (not Secrets) because they're resource identifiers, not credentials. Security comes from WIF IAM policies.
 
-## ci-cd.yml (orchestrator)
+## cd.yml (orchestrator)
 
 Builds, deploys and promotes. It runs on pull requests and pushes to `main` that change something deployable, and on `prod-v*` promotion tags (a `v*` release tag alone starts no run; [Promote to production: Promote a release](../promoting.md#promote-a-release)). Its header explains the path filters and the rules that keep them working.
 
@@ -46,7 +46,7 @@ Builds, deploys and promotes. It runs on pull requests and pushes to `main` that
 **Path filtering:** two layers decide what runs.
 
 - **Trigger `paths-ignore`:** changes only to these paths start no run at all: root Markdown (`'*.md'`, root files only), `docs/**`, `.claude/**`, `mkdocs.yml`, `LICENSE`, `init_template.py`, `.env.example` and `.pre-commit-config.yaml`. None of them can reach an image or the infrastructure.
-- **`changes` job filters:** `deploy` lists everything that lands in an image or the infrastructure running it, plus every reusable workflow `ci-cd.yml` calls except `judge-eval.yml`; `build` gates on it, and every deploy job needs `build`, so a change outside `deploy` builds and deploys nothing. `eval` is `deploy` plus `tests/eval/**` and `judge-eval.yml`; `judge-eval` gates on it, so an eval-data-only merge runs the judge gate and builds nothing.
+- **`changes` job filters:** `deploy` lists everything that lands in an image or the infrastructure running it, plus every reusable workflow `cd.yml` calls except `judge-eval.yml`; `build` gates on it, and every deploy job needs `build`, so a change outside `deploy` builds and deploys nothing. `eval` is `deploy` plus `tests/eval/**` and `judge-eval.yml`; `judge-eval` gates on it, so an eval-data-only merge runs the judge gate and builds nothing.
 
 Never put a path in both layers: a run that never starts cannot reach the filter. A new push to a pull request cancels its in-progress run; runs on `main` never cancel each other. Tag pushes always run, since GitHub does not apply path filters to tags.
 
@@ -174,7 +174,7 @@ Two consequences follow. Stage `{sha}` must still exist when you promote, or `re
 
 ## Reusable workflows
 
-`ci-cd.yml` calls each of these as a job. Each workflow's header says what it does and why; this section keeps what a caller needs.
+`cd.yml` calls each of these as a job. Each workflow's header says what it does and why; this section keeps what a caller needs.
 
 **Caller constraints:** a job that calls a reusable workflow may not set `continue-on-error`, `env`, `steps` or `timeout-minutes`. Non-blocking behavior therefore has to be an input the called workflow honors by exiting 0 itself; `judge-eval.yml`'s `gating` input is the instance.
 
@@ -228,7 +228,7 @@ Looks up the digest behind an environment's `{sha}` tag. [Public contract](../pu
 
 ### judge-eval.yml
 
-Runs the LLM-as-judge behavioral gate (the `judge` marker in `tests/eval`) in-process against the checked-out agent, so it needs Vertex AI credentials but no deployed revision. `ci-cd.yml` passes `environment: dev` in both modes, and `gating: true` only in production mode. Scoring and exit codes: [Agent evals](agent-evals.md).
+Runs the LLM-as-judge behavioral gate (the `judge` marker in `tests/eval`) in-process against the checked-out agent, so it needs Vertex AI credentials but no deployed revision. `cd.yml` passes `environment: dev` in both modes, and `gating: true` only in production mode. Scoring and exit codes: [Agent evals](agent-evals.md).
 
 **Swapping the eval body:** change what is scored by editing `tests/eval/data/` (the eval set and `full_eval_config.json`) and, for the file paths or run counts, the constants in `tests/eval/test_agent_eval.py`. The workflow takes no eval inputs, so there is nothing to override from the caller. To replace the eval framework entirely (deepeval, ragas or another), point the `judge-eval` job at a different reusable workflow; the gate interface is the job's name and conclusion, so `require-stage-success` needs no change as long as the job is still named `Judge Eval`.
 
@@ -253,7 +253,7 @@ Workflow logic beyond a few lines lives in root `scripts/`, where CI, Git hooks 
 
 ## Standalone workflows
 
-These run on their own triggers; `ci-cd.yml` does not call them.
+These run on their own triggers; `cd.yml` does not call them.
 
 ### ci.yml
 
@@ -329,7 +329,7 @@ gh api repos/<owner>/<repo>/git/tags/<sha> --jq '.object.sha'
 
 ### Change deployment mode
 
-Edit `production_mode` in `.github/workflows/ci-cd.yml`:
+Edit `production_mode` in `.github/workflows/cd.yml`:
 
 ```yaml
 jobs:
@@ -357,16 +357,16 @@ See [Deployment modes](deployment.md) for runtime vs infrastructure distinction.
 
 ### Add build steps
 
-Edit `.github/workflows/ci-cd.yml` or reusable workflows:
+Edit `.github/workflows/cd.yml` or reusable workflows:
 - Code quality checks → Edit `ci.yml`
-- Integration tests → Add job after `docker-build` in `ci-cd.yml`
+- Integration tests → Add job after `docker-build` in `cd.yml`
 - Custom notifications → Add to orchestrator
 
 ### Subproject builds
 
-The reusable workflows (`docker-build.yml`, `pull-and-promote.yml`, `resolve-image-digest.yml`) accept optional `image_name` and (for `docker-build.yml`) `context` overrides. This lets a single `ci-cd.yml` orchestrate multiple images, like a primary app plus a sidecar/relay subproject under `relay/`.
+The reusable workflows (`docker-build.yml`, `pull-and-promote.yml`, `resolve-image-digest.yml`) accept optional `image_name` and (for `docker-build.yml`) `context` overrides. This lets a single `cd.yml` orchestrate multiple images, like a primary app plus a sidecar/relay subproject under `relay/`.
 
-**Pattern:** add a parallel `build-<name>` job per subproject in `ci-cd.yml`, calling `docker-build.yml` with the subproject's `image_name` and `context`. Mirror with parallel promote/resolve jobs (same `image_name` override) and pass each resulting `digest_uri` through to `terraform-plan-apply.yml` as a new `TF_VAR_*` input.
+**Pattern:** add a parallel `build-<name>` job per subproject in `cd.yml`, calling `docker-build.yml` with the subproject's `image_name` and `context`. Mirror with parallel promote/resolve jobs (same `image_name` override) and pass each resulting `digest_uri` through to `terraform-plan-apply.yml` as a new `TF_VAR_*` input.
 
 **Path filters:** add the subproject's context path to the `changes` job's `deploy` filter and gate the new job on `needs.changes.outputs.deploy == 'true'` like `build`, or give the subproject its own filter output if it should build independently of the main app. Nothing to add at the trigger, which ignores documentation rather than allowlisting code, but confirm the new path is not swallowed by an existing `paths-ignore` entry.
 
@@ -378,6 +378,6 @@ The reusable workflows (`docker-build.yml`, `pull-and-promote.yml`, `resolve-ima
 
 ### Modify triggers
 
-Edit the `paths-ignore` lists, kept identical, in `ci-cd.yml`'s `on:` block, or add branches and tag patterns there. Adding a path to `paths-ignore` only stops runs from starting. To change what a run *does*, edit the `changes` job's `deploy` or `eval` filter; see [Path filtering](#ci-cdyml-orchestrator). Never put a path in both, or the allowlist entry becomes unreachable.
+Edit the `paths-ignore` lists, kept identical, in `cd.yml`'s `on:` block, or add branches and tag patterns there. Adding a path to `paths-ignore` only stops runs from starting. To change what a run *does*, edit the `changes` job's `deploy` or `eval` filter; see [Path filtering](#cdyml-orchestrator). Never put a path in both, or the allowlist entry becomes unreachable.
 
 ← [Back to References](README.md) | [Documentation](../README.md)

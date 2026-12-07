@@ -23,7 +23,7 @@
 # Terraform applies queue per environment on their own job-level group.
 #
 # Job graphs, image tags and customization: docs/references/cicd.md
-name: CI/CD Pipeline
+name: CD
 
 on:
   pull_request:
@@ -58,7 +58,7 @@ permissions:
   actions: read  # require-stage-success reads the merge run's job conclusions (a called workflow's token can only be reduced from the caller's, not elevated)
 
 concurrency:
-  group: ci-cd-${{ github.ref }}
+  group: cd-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -89,7 +89,7 @@ jobs:
               - '.dockerignore'
               - 'terraform/main/**'
               - '.terraform-version'
-              - '.github/workflows/ci-cd.yml'
+              - '.github/workflows/cd.yml'
               - '.github/workflows/config-summary.yml'
               - '.github/workflows/docker-build.yml'
               - '.github/workflows/metadata-extract.yml'

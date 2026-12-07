@@ -48,7 +48,7 @@ $S cleanup --env stage
 
 Rules that keep the run honest:
 
-- **Before any `--apply`, check that deploys are held.** `prepare` prints the running `ci-cd.yml` runs; a merge run (dev, stage) or promotion (prod) during the teardown recreates resources. Ask the user to hold them.
+- **Before any `--apply`, check that deploys are held.** `prepare` prints the running `cd.yml` runs; a merge run (dev, stage) or promotion (prod) during the teardown recreates resources. Ask the user to hold them.
 - **Never edit Terraform files in the user's checkout.** The temporary edits exist only in the script's worktree, and `cleanup` discards them.
 - **Report from script output only:** destroyed counts, remaining state and errors come from the `destroy` and `verify` lines, not from inference.
 

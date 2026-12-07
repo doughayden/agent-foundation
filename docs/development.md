@@ -40,7 +40,7 @@ git push origin feat/your-feature-name
 gh pr create --fill
 
 # After merge to main, monitor deployment
-gh run list --workflow=ci-cd.yml --limit 5
+gh run list --workflow=cd.yml --limit 5
 gh run view --log
 ```
 

@@ -187,7 +187,7 @@ To keep a human approval on a private repository, use GitHub Enterprise or make 
 
 ```bash
 # Find the waiting run
-gh run list --workflow=ci-cd.yml --status waiting
+gh run list --workflow=cd.yml --status waiting
 
 # Show what it is waiting on
 gh api repos/:owner/:repo/actions/runs/<run-id>/pending_deployments \

@@ -25,7 +25,7 @@ Multi-environment deployment strategy, infrastructure parity, and image promotio
 
 **Configuration:**
 ```yaml
-# .github/workflows/ci-cd.yml
+# .github/workflows/cd.yml
 jobs:
   config:
     uses: ./.github/workflows/config-summary.yml
@@ -54,7 +54,7 @@ jobs:
 
 **Configuration:**
 ```yaml
-# .github/workflows/ci-cd.yml
+# .github/workflows/cd.yml
 jobs:
   config:
     uses: ./.github/workflows/config-summary.yml
@@ -67,7 +67,7 @@ jobs:
 **Requirements:**
 1. Bootstrap Github Environment(s) and Google Cloud project(s) for target mode
 2. Configure protection rules (if switching to production mode)
-3. Create PR with mode change in ci-cd.yml
+3. Create PR with mode change in cd.yml
 4. Merge PR to apply new workflow behavior
 
 **Why config job parameter?** GitHub Actions doesn't allow accessing workflow-level `env` variables (like `env.PRODUCTION_MODE: {true/false}`)in jobs that call reusable workflows. The config job output pattern works around this limitation.

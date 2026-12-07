@@ -20,11 +20,11 @@ Rules for `.github/`: workflows, Dependabot, CODEOWNERS and the `main` ruleset.
 
 ## Orchestration
 
-`workflows/ci-cd.yml` orchestrates the reusable workflows; job graphs in `docs/references/cicd.md` Workflow flows.
+`workflows/cd.yml` orchestrates the reusable workflows; job graphs in `docs/references/cicd.md` Workflow flows.
 
 - **Deploy by immutable digest** (not tag) so every deploy creates a new Cloud Run revision
 - **A reusable-workflow caller job may not use `continue-on-error`** (nor `env`/`steps`/`timeout-minutes`): non-blocking behavior is an input the callee honors by exiting 0 (`judge-eval.yml` `gating`)
-- **Path filters** (`ci-cd.yml` header): trigger `paths-ignore` DENYLIST + `changes` job ALLOWLIST; **never invert the allowlist**; **every `paths-ignore` entry MUST be absent from both filters**; **every reusable workflow `ci-cd.yml` calls (except `judge-eval.yml`, which belongs only to `eval`) and every `scripts/` file they run MUST be listed in `deploy`**; **keep `'*.md'` root-only**
+- **Path filters** (`cd.yml` header): trigger `paths-ignore` DENYLIST + `changes` job ALLOWLIST; **never invert the allowlist**; **every `paths-ignore` entry MUST be absent from both filters**; **every reusable workflow `cd.yml` calls (except `judge-eval.yml`, which belongs only to `eval`) and every `scripts/` file they run MUST be listed in `deploy`**; **keep `'*.md'` root-only**
 - **Terraform concurrency lives on the `terraform` job, never the workflow** (`terraform-plan-apply.yml` header)
 - **No `registry` input override** (`docker-build.yml` header)
 - An eval-data-only merge builds nothing, so promoting it fails `require-stage-success` closed, which is correct; do not relax (`require-stage-success.yml` header)
@@ -36,7 +36,7 @@ Rules for `.github/`: workflows, Dependabot, CODEOWNERS and the `main` ruleset.
 - Add every new CI job, conditional or not, to the `status` job's `needs` in `workflows/ci.yml`, or it never gates a merge
 - `status` runs with `if: always()`, so a failed or skipped job still reaches the gate and fails it
 - `title` runs `scripts/check-pr-title.sh` (format, then codespell) on the PR title through `uv run --locked --only-dev`, rerunning on `edited` without rerunning CI; the `commit-msg` pre-commit hook runs the same script, so change the allowed types there once
-- **Release-please PRs** (`release_pr`: bot author AND bot sender AND `release-please--` branch; never the branch alone, so a human push runs every check) skip `integration`, `agent-eval` and `ci-cd.yml`'s `build` (so `dev-plan`); the merge run is unchanged
+- **Release-please PRs** (`release_pr`: bot author AND bot sender AND `release-please--` branch; never the branch alone, so a human push runs every check) skip `integration`, `agent-eval` and `cd.yml`'s `build` (so `dev-plan`); the merge run is unchanged
 
 ## Release
 

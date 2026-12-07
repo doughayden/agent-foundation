@@ -29,7 +29,7 @@ on:
         description: 'Workflow file whose merge-to-main run deployed stage'
         required: false
         type: string
-        default: ci-cd.yml
+        default: cd.yml
 
 permissions:
   contents: read

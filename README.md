@@ -1,7 +1,7 @@
 # agent-foundation
 
 ![CI](https://github.com/doughayden/agent-foundation/actions/workflows/ci.yml/badge.svg)
-![CI/CD](https://github.com/doughayden/agent-foundation/actions/workflows/ci-cd.yml/badge.svg)
+![CD](https://github.com/doughayden/agent-foundation/actions/workflows/cd.yml/badge.svg)
 [![Documentation](https://img.shields.io/badge/docs-mkdocs-blue)](https://doughayden.github.io/agent-foundation/)
 
 Opinionated, production-ready LLM Agent deployment with enterprise-grade infrastructure
