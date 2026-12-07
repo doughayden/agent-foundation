@@ -11,6 +11,7 @@ data "terraform_remote_state" "main" {
 locals {
   # Run app service account roles
   app_iam_roles = toset([
+    "roles/aiplatform.memoryUser",
     "roles/aiplatform.user",
     "roles/cloudsql.client",
     "roles/cloudsql.instanceUser",
