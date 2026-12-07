@@ -22,7 +22,9 @@ async def add_session_to_memory(callback_context: CallbackContext) -> None:
     """Automatically save completed sessions to memory bank.
 
     This callback checks if the invocation context has a memory service.
-    If so, it saves the session to memory for future retrieval.
+    If so, it saves the session to memory for future retrieval. A missing memory
+    service (``ValueError``) logs a warning; any other failure is unexpected and
+    logs an error with its traceback. Neither stops the agent.
 
     Args:
         callback_context: The callback context with access to invocation context
@@ -33,7 +35,7 @@ async def add_session_to_memory(callback_context: CallbackContext) -> None:
     except ValueError as e:
         logger.warning(e)
     except Exception as e:
-        logger.warning(f"Failed to add session to memory: {type(e).__name__}: {e}")
+        logger.exception(f"Failed to add session to memory: {type(e).__name__}: {e}")
 
     return
 

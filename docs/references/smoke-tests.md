@@ -16,7 +16,7 @@ Checks run cheapest-first, each a distinct failure class so a failure localizes 
 
 - **L0 liveness**: `GET /health` -> 200. The revision serves HTTP at all.
 - **L1 session create**: create a session, read it back -> 200. Cloud SQL is reachable through the Auth Proxy sidecar over VPC egress, and a session row persists. Deterministic, no model. A module-scoped fixture owns the create so teardown deletes the row unconditionally even when a later check fails.
-- **L2 thin agent turn**: `POST /run_sse` with a trivial prompt, parse the SSE event stream, and assert at least one event carries a text part. The real model is invoked, but the assertion checks only that a text part returned, never what it says, so the check is robust to the model's stochastic output and carries no LLM-judge dependency. `/run_sse` returns 200 even when the run fails, so an error event in the stream (ADK's `error` event, or a turn's `errorCode` and `errorMessage`) fails the check with that error's text.
+- **L2 thin agent turn**: `POST /run_sse` with a trivial prompt, parse the SSE event stream, and assert at least one event carries a text part. The real model is invoked, but the assertion checks only that a text part returned, never what it says, so the check is robust to the model's stochastic output and carries no LLM-judge dependency.
 - **L3 cleanup**: delete the smoke session, then a follow-up GET returns 404. Proves the delete path and leaves no residue.
 
 ## How authentication works

@@ -53,50 +53,37 @@ class TestAddSessionToMemory:
             in caplog.text
         )
 
-    async def test_add_session_to_memory_handles_attribute_error(
+    @pytest.mark.parametrize(
+        ("error", "message"),
+        [
+            (AttributeError, "'MockMemoryCallbackContext' has no invocation context"),
+            (RuntimeError, "Memory service connection failed"),
+        ],
+    )
+    async def test_add_session_to_memory_unexpected_error_logs_error_with_traceback(
         self,
         create_mock_memory_callback_context,
         caplog: pytest.LogCaptureFixture,
+        error: type[Exception],
+        message: str,
     ) -> None:
-        """Test that callback handles AttributeError gracefully."""
+        """Test that an unexpected failure logs an error with its traceback."""
         caplog.set_level(logging.WARNING)
         ctx = create_mock_memory_callback_context(
-            should_raise=AttributeError,
-            error_message="'MockMemoryCallbackContext' has no invocation context",
+            should_raise=error, error_message=message
         )
 
         # Execute callback - should not raise
         await add_session_to_memory(ctx)
 
-        # Verify the method was attempted
         assert ctx.add_session_to_memory_called
-
-        # Verify warning was logged with exception details
-        assert "Failed to add session to memory" in caplog.text
-        assert "AttributeError" in caplog.text
-
-    async def test_add_session_to_memory_handles_runtime_error(
-        self,
-        create_mock_memory_callback_context,
-        caplog: pytest.LogCaptureFixture,
-    ) -> None:
-        """Test that callback handles RuntimeError gracefully."""
-        caplog.set_level(logging.WARNING)
-        ctx = create_mock_memory_callback_context(
-            should_raise=RuntimeError,
-            error_message="Memory service connection failed",
+        [record] = caplog.records
+        assert record.levelno == logging.ERROR
+        assert record.exc_info is not None
+        assert record.exc_info[0] is error
+        assert record.getMessage() == (
+            f"Failed to add session to memory: {error.__name__}: {message}"
         )
-
-        # Execute callback - should not raise
-        await add_session_to_memory(ctx)
-
-        # Verify the method was attempted
-        assert ctx.add_session_to_memory_called
-
-        # Verify warning was logged with exception details
-        assert "Failed to add session to memory" in caplog.text
-        assert "RuntimeError" in caplog.text
-        assert "Memory service connection failed" in caplog.text
 
     async def test_add_session_to_memory_logging_levels(
         self,
