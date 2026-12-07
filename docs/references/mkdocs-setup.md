@@ -92,3 +92,5 @@ GitHub-style alerts work automatically:
 - [MkDocs Documentation](https://www.mkdocs.org/)
 - [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/) - Theme and features
 - [Material Icons](https://pictogrammers.com/library/mdi/) - Logo icons
+
+← [Back to References](README.md) | [Documentation](../README.md)

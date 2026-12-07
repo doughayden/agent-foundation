@@ -61,7 +61,7 @@ COPY --from=ghcr.io/astral-sh/uv:X.Y.Z /uv /uvx /bin/
 ```
 **What:** Extract just the `uv` and `uvx` binaries from Astral's image
 **Why:**
-- Pinned to an exact version for reproducible, deterministic builds (bump procedure: `docs/development.md` uv Version)
+- Pinned to an exact version for reproducible, deterministic builds (bump procedure: `docs/development.md` uv version)
 - Copies two binaries, not a whole base image
 - Puts them in `/bin/` so they're in PATH
 

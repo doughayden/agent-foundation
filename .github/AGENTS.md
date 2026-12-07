@@ -15,7 +15,7 @@ Rules for `.github/`: workflows, Dependabot, CODEOWNERS and the `main` ruleset.
 - `release.yml` skips until the release App's variable exists (`docs/github-setup.md`)
 - Optional overrides resolve `inputs.X || vars.X` once in job-level `env:` and steps read `${{ env.X }}`
 - Summary steps stream and capture in one pass: `cmd | tee "$FILE"` and `${PIPESTATUS[0]}` for the command's exit code; export context to shell variables first, check for empty outputs before rendering (`workflows/judge-eval.yml`)
-- **Auth:** WIF, no SA keys; bootstrap creates the GitHub Variables (`docs/references/cicd.md` GitHub Variables); **every job that authenticates to GCP MUST declare `environment:`**: each provider accepts only its own environments' tokens (`github_environments` in each bootstrap root), and the environment's deployment policy MUST allow the job's ref (patterns in `terraform/bootstrap/{stage,prod}/main.tf`), or the job fails before it runs
+- **Auth:** WIF, no SA keys; bootstrap creates the GitHub Variables (`docs/references/cicd.md` GitHub variables); **every job that authenticates to GCP MUST declare `environment:`**: each provider accepts only its own environments' tokens (`github_environments` in each bootstrap root), and the environment's deployment policy MUST allow the job's ref (patterns in `terraform/bootstrap/{stage,prod}/main.tf`), or the job fails before it runs
 - **NEVER set a Terraform or Python version literal in a workflow** (pins and parity tests: root `AGENTS.md` Code quality and Dependencies)
 
 ## Orchestration

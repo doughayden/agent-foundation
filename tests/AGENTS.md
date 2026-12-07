@@ -4,7 +4,7 @@ Rules for writing and changing tests under `tests/`. Consumer-owned: consumers a
 
 ## Lanes
 
-A test's lane = runtime requirements + determinism. Lanes select by explicit path; `testpaths = ["tests/unit"]` keeps a bare `pytest` off Postgres. Only `unit` carries the `--cov` 100% gate. Credential posture is per lane (`docs/references/testing.md` Directory Structure).
+A test's lane = runtime requirements + determinism. Lanes select by explicit path; `testpaths = ["tests/unit"]` keeps a bare `pytest` off Postgres. Only `unit` carries the `--cov` 100% gate. Credential posture is per lane (`docs/references/testing.md` Directory structure).
 
 ## Eval lane
 
@@ -46,13 +46,13 @@ Lane conftests are allowed (only a ROOT `tests/conftest.py` is forbidden): integ
 
 Test module path mirrors source path (`src/<pkg>/config.py` → `tests/unit/test_config.py`); nested source paths flatten with underscores (`<pkg>/sub/foo.py` → `test_sub_foo.py`). Duplicate cross-lane values per lane instead of sharing them (no root conftest). Class grouping. Descriptive names (`test_<what>_<condition>_<expected>`).
 
-**Package-name discovery:** Lanes resolve the package at runtime (`next(SRC_DIR.glob("*/__init__.py")).parent.name`) instead of hard-coding it (unit `conftest.py`, integration `APP_NAME`, eval `AGENT_MODULE`), so a consumer that renames the package reuses every lane unedited. **Do not wrap the bare `next()`** (intentional fail-fast on the single-package invariant) and **do not centralize it** (duplicated per lane by design). Rationale: `docs/references/testing.md` Package-Name Discovery.
+**Package-name discovery:** Lanes resolve the package at runtime (`next(SRC_DIR.glob("*/__init__.py")).parent.name`) instead of hard-coding it (unit `conftest.py`, integration `APP_NAME`, eval `AGENT_MODULE`), so a consumer that renames the package reuses every lane unedited. **Do not wrap the bare `next()`** (intentional fail-fast on the single-package invariant) and **do not centralize it** (duplicated per lane by design). Rationale: `docs/references/testing.md` Package-name discovery.
 
 ## Writing tests
 
 **Validation:** Pydantic `@field_validator` (validate at model creation). Tests expect `ValidationError` at `model_validate()`, not at property access. Property simplified with `# pragma: no cover` for impossible edge cases.
 
-**Mypy scope:** strict over `src/` and `tests/`; `tests.*` relaxes ONLY `arg-type`, `no-untyped-def`, `no-untyped-call` (conftests re-enable the latter two). Patch via `mocker.patch.object`, never assignment. Override mechanics and test-typing rules: `docs/references/code-quality.md` Test Suite Typing Strategy.
+**Mypy scope:** strict over `src/` and `tests/`; `tests.*` relaxes ONLY `arg-type`, `no-untyped-def`, `no-untyped-call` (conftests re-enable the latter two). Patch via `mocker.patch.object`, never assignment. Override mechanics and test-typing rules: `docs/references/code-quality.md` Test suite typing strategy.
 
 **Coverage:** Test behaviors (errors, edge cases, return values, logging), not just statements. Exclusions defined in `pyproject.toml`.
 
