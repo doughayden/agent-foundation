@@ -283,13 +283,14 @@ git restore --staged terraform/main/
 Safe to bulk checkout — downstream-only workflow files are preserved.
 
 ```bash
-git checkout foundation-tags/$VERSION -- .github/workflows/
-git restore --staged .github/workflows/
+git checkout foundation-tags/$VERSION -- .github/workflows/ .github/AGENTS.md
+git restore --staged .github/workflows/ .github/AGENTS.md
 ```
 
 **After checkout, verify and clean up:**
 1. Remove any foundation-only workflows not needed downstream (e.g., `deploy-docs.yml` if MkDocs is not used)
-2. Show diff stats: `git diff --stat -- .github/workflows/`
+2. Delete `.github/workflows/AGENTS.md` if it still exists: `.github/AGENTS.md` replaced it, and a directory checkout never deletes files
+3. Show diff stats: `git diff --stat -- .github/`
 
 **STOP** for confirmation.
 
@@ -300,7 +301,7 @@ git restore --staged .github/workflows/
 **Review order:**
 1. `.gitignore` / `.dockerignore` — Check diff, usually no changes
 2. `mkdocs.yml` — Skip if not used in downstream
-3. `AGENTS.md` / `tests/AGENTS.md` — Have project-specific patterns, skip (updated separately). `terraform/AGENTS.md` and `.github/workflows/AGENTS.md` are template internals and arrive with the Phase 5-6 bulk checkouts
+3. `AGENTS.md` / `tests/AGENTS.md` — Have project-specific patterns, skip (updated separately). `terraform/AGENTS.md`, `.github/AGENTS.md` and `docs/AGENTS.md` are template internals and arrive with the Phase 5, 6 and 8 checkouts
 
 For each: check if diff exists, skip if empty, **STOP** if non-empty.
 

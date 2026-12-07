@@ -12,6 +12,10 @@
 # `Judge Eval` is required alongside the two stage jobs. It scores the same commit's
 # agent code in-process rather than a deployed revision, so it gates the behavior the
 # promoted digest carries without depending on the stage rollout.
+#
+# A merge that built no image (eval data only) has no Apply Stage or Smoke Stage success,
+# so the gate fails closed on its commit. Keep it that way: there is no stage digest to
+# promote. Adding an environment: docs/references/cicd.md require-stage-success.yml
 name: Require Stage Success
 
 on:

@@ -2,7 +2,10 @@
 #
 # Merge-run summary of whether the commit is ready for prod promotion. The caller runs it
 # after the jobs `require-stage-success` checks at tag time; the logic, its outcomes and
-# the promotion block's single source are in `scripts/promotion-summary.sh`.
+# the promotion block's single source are in `scripts/promotion-summary.sh`. Keep the
+# caller's `needs` equal to the jobs `require-stage-success` checks, or the summary
+# reports a commit promotable that the tag-time gate rejects. Never fails: one message
+# per run, exit 0 on every path.
 name: Promotion Summary
 
 on:

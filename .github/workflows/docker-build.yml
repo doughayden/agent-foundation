@@ -1,3 +1,14 @@
+# Builds the image for linux/amd64 (the Cloud Run platform) and, unless push is false,
+# pushes it to the environment's registry with the given tags, using the registry's buildcache tag as the
+# layer cache. Callers deploy the digest_uri output, never a tag.
+#
+# image_name and context let one ci-cd.yml build several images. There is no registry
+# input on purpose: ARTIFACT_REGISTRY_URI is an environment variable that embeds the
+# environment's project, so an input override would break per-environment isolation and
+# cross-project promotion.
+#
+# Inputs and outputs are covered by docs/public-contract.md. Subproject builds:
+# docs/references/cicd.md
 name: Docker Build
 
 on:

@@ -3,6 +3,10 @@ site_url: https://doughayden.github.io/agent-foundation/
 repo_url: https://github.com/doughayden/agent-foundation
 edit_uri: edit/main/docs/
 
+# Rules for AI agents, not a page
+exclude_docs: |
+  AGENTS.md
+
 theme:
   name: material
   icon:

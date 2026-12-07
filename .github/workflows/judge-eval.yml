@@ -12,6 +12,11 @@
 # `gating` decides whether a sub-threshold score fails the job. It is an input rather
 # than `continue-on-error` on the caller because a job that calls a reusable workflow
 # may not use that keyword, and the tag-time gate reads this job's conclusion.
+#
+# gating absorbs only a sub-threshold score. A liveness probe runs first, and the scored
+# step exits 70 (EVAL_ERROR_EXIT_CODE) when the eval could not run or left a run
+# unscored, so exit 1 always means a scored regression and a dead endpoint fails the job
+# in both modes. Eval lane: docs/references/agent-evals.md
 name: Judge Eval
 
 on:

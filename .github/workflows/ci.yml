@@ -1,6 +1,8 @@
+# Runs every pre-commit file hook and the tests on each pull request and push to main.
 # `status` is CI's only required check in the main ruleset.
 # Every other job goes in its `needs`, so a new job, conditional or not, gates merges
 # without a ruleset edit. A needed job that was skipped, not failed, passes.
+# Required checks: docs/github-setup.md
 name: CI
 
 on:
@@ -53,6 +55,7 @@ jobs:
           fetch-depth: 1
           persist-credentials: false  # Keep the repo token out of .git/config; pre-commit runs third-party hook code
 
+      # Exact uv, inside [tool.uv] required-version, and known to this setup-uv's checksum table
       - name: Install uv
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
         with:
@@ -60,7 +63,7 @@ jobs:
           enable-cache: true
           cache-dependency-glob: "uv.lock"
 
-      - name: Set up Python
+      - name: Set up Python from .python-version
         run: uv python install
 
       - name: Read Terraform version
@@ -132,7 +135,7 @@ jobs:
           # Restore-only: same key as quality, which is the sole saver (avoids reserve race)
           save-cache: false
 
-      - name: Set up Python
+      - name: Set up Python from .python-version
         run: uv python install
 
       - name: Install dependencies
@@ -172,7 +175,7 @@ jobs:
           # Restore-only: same key as quality, which is the sole saver (avoids reserve race)
           save-cache: false
 
-      - name: Set up Python
+      - name: Set up Python from .python-version
         run: uv python install
 
       - name: Install dependencies

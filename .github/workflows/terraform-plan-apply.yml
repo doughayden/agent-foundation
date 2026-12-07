@@ -1,10 +1,21 @@
-# Terraform Plan and Apply Workflow
+# Plans or applies terraform/main for one environment with the image digest it is given.
+# A pull request plan comments on the pull request; a merge plan saves the plan as an
+# artifact, and the apply job applies exactly that plan. Apply outputs feed smoke.yml.
 #
-# This workflow supports two environment concepts:
-# - GitHub Environment: Controls approval gates and secrets (can be prod-apply for gated deploys)
-# - Terraform Environment: Controls resource naming and state (always prod for production resources)
+# Two environment inputs: environment is the GitHub Environment (approvals, variables,
+# WIF trust), and terraform_environment names resources and state. prod-apply exists
+# only as a GitHub Environment, so the approval-gated apply still deploys prod.
 #
-# This decoupling allows approval-gated production deployments without breaking artifact naming.
+# Concurrency lives on the terraform job, never the workflow. Applies to one environment
+# share terraform-apply-<env> and never cancel; each plan gets a group of its own, since
+# GitHub keeps one pending job per group and a shared plan group would let a new plan
+# cancel a pending job, a merge's apply included. The GCS state lock serializes state
+# access instead: plan and apply wait for it with -lock-timeout, sized to cover a plan
+# queued behind a first apply, and the job's timeout-minutes sits above that wait plus a
+# first apply. Keep both generous: a timeout mid-apply can leave the lock held and the
+# apply half done.
+#
+# Workflow flows: docs/references/cicd.md
 name: Terraform Plan and Apply
 
 on:

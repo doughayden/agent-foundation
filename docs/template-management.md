@@ -86,7 +86,7 @@ Work through each phase in order. See [Quick Reference](#quick-reference) for co
 | 4 | Dependencies & build | Manual review (`pyproject.toml`, `Dockerfile`, `compose.yml`) |
 | 5 | Infrastructure (`terraform/`) | Bulk checkout, verify downstream files preserved |
 | 6 | CI/CD (`.github/workflows/`) | Bulk checkout, remove foundation-only workflows |
-| 7 | Config & project files | Per-file review (`.gitignore`, `AGENTS.md`, `tests/AGENTS.md`, `README.md`); `terraform/AGENTS.md` and `.github/workflows/AGENTS.md` arrive with phases 5-6 |
+| 7 | Config & project files | Per-file review (`.gitignore`, `AGENTS.md`, `tests/AGENTS.md`, `README.md`); `terraform/AGENTS.md` arrives with phase 5 and `docs/AGENTS.md` with phase 8; check out `.github/AGENTS.md` with phase 6 |
 | 8 | Documentation (`docs/`) | Bulk checkout, verify downstream docs preserved |
 | 9 | Wrap-up | Quality suite, summary, PR |
 

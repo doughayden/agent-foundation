@@ -14,6 +14,10 @@
 # (a security guard, not standard GitHub Actions behavior), so a pull request
 # that changes this file skips its own review and the change takes effect only
 # after it merges. Expected: https://github.com/anthropics/claude-code-action/issues/443
+#
+# No concurrency group: the automatic review runs once, when a pull request opens, and
+# every other run answers its own @claude request. A group would cancel or drop queued
+# requests, since GitHub keeps one pending run per group.
 
 name: Claude PR Assistant
 

@@ -1,3 +1,7 @@
+# Builds the MkDocs site from docs/ and pushes it to the gh-pages branch, which GitHub
+# Pages serves. Runs never cancel, so the newest merge's build lands last. The checkout
+# keeps its credentials and the token has contents: write because mkdocs gh-deploy pushes
+# with them.
 name: Deploy Documentation
 
 on:

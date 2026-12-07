@@ -1,10 +1,30 @@
+# Orchestrates build, deploy and promotion. A pull request that changes deployable files
+# builds an image and plans dev.
+# A merge to main deploys and smokes dev (and stage in production mode) and runs the
+# judge gate. A prod-vX.Y.Z tag promotes stage's digest to prod behind
+# require-stage-success and the prod-apply approval. Every deploy takes an image digest,
+# never a tag, so each deploy creates a new Cloud Run revision.
+#
+# Path filtering has two layers with opposite polarity. The trigger's paths-ignore is a
+# denylist that decides only whether a run starts: a path missing from it costs a run
+# whose jobs skip. The changes job's filters are an allowlist that decides what runs: a
+# path missing from deploy means no build, which is visible and safe, where a denylist
+# there would fail open and roll out unchanged source.
+#   - A paths-ignore entry must never appear in a changes filter, or that filter entry
+#     is unreachable
+#   - Workflow YAML rejects anchors, so the two paths-ignore lists are duplicated and
+#     must stay equal
+#   - '*.md' is root-only on purpose: a recursive pattern would also skip Markdown a
+#     consumer adds under src/, like a prompt fragment
+#   - deploy lists every reusable workflow this file calls, tag-only ones included, and
+#     every scripts/ file they run; judge-eval.yml belongs only to eval
+#
+# A new push to a pull request cancels its in-progress run; runs on main never cancel.
+# Terraform applies queue per environment on their own job-level group.
+#
+# Job graphs, image tags and customization: docs/references/cicd.md
 name: CI/CD Pipeline
 
-# The `paths-ignore` exclusion lists prevent the CI/CD workflow from running on docs or local
-# development changes; the `changes` job selects which downstream jobs run when the change set
-# passes the workflow-level exclusions. A `paths-ignore` entry must never appear in a `changes`
-# filter, or that filter entry is unreachable. Workflow YAML rejects anchors, so the two `paths-ignore`
-# lists are duplicated deliberately and must be kept in sync.
 on:
   pull_request:
     branches: [main]
