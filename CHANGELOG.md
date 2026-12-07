@@ -4,6 +4,23 @@ All notable changes to this project will be documented in this file. This projec
 
 From v0.21.0, [release-please](https://github.com/googleapis/release-please) generates each entry from the squash-merge commit titles on `main`, grouped under [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) headings ([Release a Version](docs/releasing.md)). Earlier entries were written by hand in Keep a Changelog format.
 
+## [1.2.0](https://github.com/doughayden/agent-foundation/compare/v1.1.0...v1.2.0) (2026-12-07)
+
+
+### Added
+
+* adopt OpenSpec and decision records ([#452](https://github.com/doughayden/agent-foundation/issues/452)) ([cefa624](https://github.com/doughayden/agent-foundation/commit/cefa624450014fc0defd7e0c72641975ddf17145)), closes [#422](https://github.com/doughayden/agent-foundation/issues/422)
+
+
+### Changed
+
+* rename ci-cd.yml to cd.yml ([#448](https://github.com/doughayden/agent-foundation/issues/448)) ([8a528e6](https://github.com/doughayden/agent-foundation/commit/8a528e6dedef060c246d2f23e2bb718491aad10a)), closes [#435](https://github.com/doughayden/agent-foundation/issues/435)
+
+
+### Fixed
+
+* **terraform:** grant the app the Memory Bank role ([#451](https://github.com/doughayden/agent-foundation/issues/451)) ([ce948b3](https://github.com/doughayden/agent-foundation/commit/ce948b3b470a1a6a001d43ee74069ec360fc412d))
+
 ## [1.1.0](https://github.com/doughayden/agent-foundation/compare/v1.0.0...v1.1.0) (2026-12-07)
 
 
