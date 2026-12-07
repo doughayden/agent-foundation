@@ -17,7 +17,7 @@ wheels = [
 
 [[package]]
 name = "agent-foundation"
-version = "1.0.0"
+version = "1.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "google-adk", extra = ["gcp", "otel-gcp"] },
