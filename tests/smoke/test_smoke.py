@@ -193,6 +193,11 @@ class TestSmoke:
         instead of breaking on first text: closing mid-flight makes Cloud Run log a
         spurious client disconnect on every run, eroding the post-deploy log signal,
         and the trivial prompt's response is small enough that draining is cheap.
+
+        ``/run_sse`` returns 200 even when the run fails: ADK streams the exception as
+        a final ``{"error": ...}`` event, and a blocked or empty model turn carries
+        ``errorCode``/``errorMessage`` instead of text. Either fails the check with
+        that text, so the CI log names the cause.
         """
         body = {
             "app_name": APP_NAME,
@@ -203,21 +208,30 @@ class TestSmoke:
         }
 
         saw_text = False
+        errors: list[str] = []
         async with client.stream("POST", "/run_sse", json=body) as resp:
             if resp.status_code != 200:
                 detail = (await resp.aread()).decode(errors="replace")
                 pytest.fail(f"/run_sse returned {resp.status_code}: {detail}")
             async for line in resp.aiter_lines():
-                if saw_text or not line.startswith("data:"):
+                if not line.startswith("data:"):
                     continue
                 payload = line.removeprefix("data:").strip()
                 if not payload:
                     continue
                 event = json.loads(payload)
+                if "error" in event:
+                    errors.append(str(event["error"]))
+                elif event.get("errorCode") or event.get("errorMessage"):
+                    errors.append(
+                        f"{event.get('errorCode')}: {event.get('errorMessage')}"
+                    )
                 parts = event.get("content", {}).get("parts", [])
                 if any(isinstance(p.get("text"), str) and p["text"] for p in parts):
                     saw_text = True
 
+        if errors:
+            pytest.fail(f"/run_sse streamed an error: {'; '.join(errors)}")
         assert saw_text, "no text-bearing event in the /run_sse stream"
 
     async def test_l3_session_delete_returns_404(
