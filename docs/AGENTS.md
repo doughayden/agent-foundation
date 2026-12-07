@@ -21,6 +21,7 @@ Rules for guides under `docs/`.
 | Content | Home |
 |---|---|
 | What a workflow or script does, why it is shaped that way, the invariant that breaks silently, a pointer to its guide | Its header comment |
+| What a module, class, function or test does, and why it behaves that way | Its docstring |
 | Why one line is unusual | An inline comment on that line, never restating what the line does |
 | Rules an agent must not break | The directory `AGENTS.md`: a terse rule that points to the header instead of repeating its reasoning |
 | What a reader does or sees: flows, setup, customization, the inputs and outputs others call | A guide under `docs/` |
