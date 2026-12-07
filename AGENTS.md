@@ -23,7 +23,8 @@ Read the matching file before working in its directory. Claude Code also loads i
 
 | File | Covers | Ownership |
 |---|---|---|
-| `.github/workflows/AGENTS.md` | Orchestration, path filters, stage-success gate, release automation, required checks, workflow patterns, actionlint | Template Internals |
+| `.github/AGENTS.md` | Workflow patterns and header rule, orchestration, path filters, stage-success gate, required checks, release automation, pins, actionlint | Template Internals |
+| `docs/AGENTS.md` | Doc structure, where content lives, writing style, Markdown, alerts | Template Internals (text shared with the scaffold base) |
 | `scripts/AGENTS.md` | Shell scripts shared by CI, hooks and people: writing and testing rules | Template Internals |
 | `terraform/AGENTS.md` | Pre-bootstrap, bootstrap roots, main module, Cloud Run env vars, Cloud Run probes | Template Internals (except `services.tf`/`iam.tf`/`env.tf`/`monitoring.tf` locals) |
 | `tests/AGENTS.md` | Lanes, eval gate, smoke lane, conftests, fixtures, mocks, organization | Consumer-owned; eval-gate internals marked |
@@ -182,7 +183,7 @@ uv lock --upgrade               # Update all
 
 **Deployment Modes:** Dev-only (default, `production_mode: false` in ci-cd.yml config job) deploys to dev on merge. Production mode (`production_mode: true`) deploys dev+stage on merge, prod on an admin-pushed `prod-vX.Y.Z` promotion tag (on the commit a `vX.Y.Z` release tag marks; `v*` alone deploys nothing) with approval gate. See [Infrastructure Guide](docs/infrastructure.md).
 
-**Template Internals:** orchestration, the stage-success gate, release automation, required checks and workflow patterns: `.github/workflows/AGENTS.md`. Terraform bootstrap and main module: `terraform/AGENTS.md`.
+**Template Internals:** orchestration, the stage-success gate, release automation, required checks and workflow patterns: `.github/AGENTS.md`. Terraform bootstrap and main module: `terraform/AGENTS.md`.
 
 ## Local Development
 
@@ -194,23 +195,5 @@ uv lock --upgrade               # Update all
 
 ## Documentation Strategy
 
-**CRITICAL:** Task-based organization (match developer mental model), not technical boundaries.
-
-**Structure:**
-- **README.md:** ~200 lines max. Quick start only. Points to docs/.
-- **docs/*.md:** ~300 lines max. Action paths ("I want to..."). Index in `docs/README.md`.
-- **docs/references/*.md:** No limit. Deep-dive technical docs. Optional follow-up. Index in `docs/references/README.md`.
-
-**Rules:**
-- Task-based, not tech-based (e.g., "Infrastructure" not "Terraform" + "CI/CD" separately)
-- Hub-and-spoke navigation: `docs/README.md` and `docs/references/README.md` are the navigation indexes
-- Inline cross-links only when critically contextual (hybrid approach)
-- No "See Also" sections - rely on index navigation instead
-- Single source of truth: env vars only in `docs/environment-variables.md`
-- Never name the Python version in docs (prose or examples); point to `.python-version`, use `X.Y` in snippets. Literals drift on every bump
-- Committed docs name the symbol or section, never `file:line`: line numbers drift on every edit
-- **The `docs/releasing.md` promotion block is CI input** (`promotion-summary.sh` copies it): keep one closed block with the `prod-${VERSION}` push and the `VERSION=$(git describe ...) &&` line; `test_scripts_promotion_summary.py` guards it
-- Update `docs/README.md` when adding docs
-- Keep guides digestible (<300 lines). Move details to `references/`.
-
-**Callouts:** Use GFM callout blocks (`> [!TYPE]`) sparingly — only when content genuinely warrants elevated attention. Don't use callouts for normal information. (`NOTE` = you should know this, `TIP` = this could help you, `IMPORTANT` = do this, `WARNING` = don't do that, `CAUTION` = this will destroy something)
+- **Docs ship in the same PR as the change.** Writing rules, and where content lives (workflow header comment, directory `AGENTS.md` or guide): `docs/AGENTS.md`
+- **README.md:** ~200 lines max, quick start only, points to `docs/`

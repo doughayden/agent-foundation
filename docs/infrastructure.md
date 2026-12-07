@@ -73,28 +73,7 @@ See [Deployment Modes](references/deployment.md) for mode comparison, workflow d
 
 ## Workflow Behavior
 
-What GitHub Actions does at each trigger:
-
-**PR Flow:**
-- Builds Docker image → pushes to dev registry as `pr-{number}-{sha}`
-- Runs Terraform plan for dev
-- Comments plan on PR
-- No deployment
-
-**Merge Flow (dev-only mode):**
-- Builds image → pushes as `{sha}`, `latest`
-- Deploys to dev
-
-**Merge Flow (production mode):**
-- Builds image → pushes to dev registry
-- Deploys to dev and stage (parallel after build)
-
-**Tag Flow (production mode):**
-- Resolves image from stage registry
-- Promotes to prod registry
-- Deploys to prod (requires approval in prod-apply environment)
-
-See [CI/CD Workflows](references/cicd.md) for workflow architecture, job details, and customization.
+What GitHub Actions runs on a pull request, a merge and a promotion tag, job by job: [CI/CD Workflows: Workflow Flows](references/cicd.md#workflow-flows).
 
 ## Deployment Operations
 

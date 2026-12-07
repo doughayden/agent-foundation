@@ -1,5 +1,6 @@
 # The squash commit takes the PR title, and release-please reads it for the version and changelog entry.
 # `title` is an independent required check (branch protection on main), so a title or description edit reruns only this.
+# Title rules: docs/releasing.md. Required checks: docs/github-setup.md
 name: Conventional PR
 
 on:

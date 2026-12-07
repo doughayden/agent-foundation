@@ -1,3 +1,8 @@
+# Runs the smoke lane (tests/smoke) against the Cloud Run revision an apply just
+# deployed. The service rejects unauthenticated requests, so the lane impersonates the
+# invoker service account from the apply's outputs and mints an ID token in-process; no
+# token crosses the environment. Not a pull request gate. Smoke lane:
+# docs/references/smoke-tests.md
 name: Smoke
 
 on:

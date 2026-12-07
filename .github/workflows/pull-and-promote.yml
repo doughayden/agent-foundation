@@ -1,3 +1,14 @@
+# Copies an image by digest from one environment's registry to the next (dev to stage on
+# merge, stage to prod on a promotion tag) with crane cp under every target tag, then
+# fails unless the target digest equals the source. Nothing rebuilds, so the next
+# environment runs the bytes the previous one tested.
+#
+# Two jobs because a job reads only its own environment's variables: the first reads the
+# source registry, the second authenticates to the target project, whose identity has
+# read access on the source registry.
+#
+# Inputs and outputs are covered by docs/public-contract.md. Promotion:
+# docs/references/cicd.md Image Tagging Strategy
 name: Pull from Source and Promote
 
 on:

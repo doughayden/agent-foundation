@@ -1,9 +1,7 @@
-# Keeps a release pull request open with the next version and changelog, and
-# tags vX.Y.Z plus an immutable GitHub Release when it merges. A v* tag starts
-# no deploy; promotion is the separate prod-vX.Y.Z tag. release-please writes
-# with a GitHub App token, since a pull request opened or updated with
-# GITHUB_TOKEN starts no workflow runs and would never get its required checks.
-# Setup: docs/releasing.md
+# Keeps a release pull request open with the next version and changelog, and tags
+# vX.Y.Z with a GitHub Release when it merges. Writes with a GitHub App token: a pull
+# request opened with GITHUB_TOKEN starts no workflows, so it never gets its checks.
+# App setup: docs/github-setup.md. Release flow: docs/releasing.md
 name: Release
 
 on:
@@ -19,10 +17,10 @@ concurrency:
 jobs:
   release-please:
     name: Release Please
-    # Consumers without the release App skip the job instead of failing every push
+    # Skips instead of failing every push until the release App is set up
     if: vars.RELEASE_APP_CLIENT_ID != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 10  # Typical run: <1 min. 10 min prevents hanging
+    timeout-minutes: 5  # Typical run: <1 min (updates one pull request). 5 min is generous buffer
     steps:
       - name: Mint App token
         id: app-token

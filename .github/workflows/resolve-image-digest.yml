@@ -1,3 +1,9 @@
+# Looks up the digest behind an environment's {sha} tag (the first tag from
+# metadata-extract.yml) with crane, which needs no Container Analysis API. A promotion
+# tag run uses it to find the digest stage deployed, so nothing rebuilds for prod.
+#
+# Inputs and outputs are covered by docs/public-contract.md. Promotion:
+# docs/references/cicd.md Image Tagging Strategy
 name: Resolve Image Digest
 
 on:

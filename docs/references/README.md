@@ -8,7 +8,7 @@ Deep-dive technical documentation for optional follow-up.
 - [Protection Strategies](protection-strategies.md) - Branch, tag, environment protection
 - [Manual Environment Protection](manual-environment-protection.md) - Configure the prod approval gate by hand in the GitHub UI or with gh api
 - [Deployment Modes](deployment.md) - Multi-environment strategy and infrastructure
-- [CI/CD Workflows](cicd.md) - Workflow architecture, mechanics, and image tagging strategy
+- [CI/CD Workflows](cicd.md) - Job graphs, image tagging, reusable workflow inputs and outputs, and customization
 - [Claude PR Review](claude-pr-review.md) - Automated PR review setup: GitHub App, model auth paths, and workflow behavior
 - [Bastion and IAP Tunnel](bastion.md) - Developer access to private-IP Cloud SQL: architecture, access roles, pg_cron bootstrap, health and recovery
 - [Environment Teardown](environment-teardown.md) - Destroy one environment's deployed resources: blockers, temporary edits, and the subnet wait
