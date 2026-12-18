@@ -173,16 +173,8 @@ class TestPythonVersionParity:
 class TestUvVersionPins:
     """Exact uv pins agree, and ``required-version`` is their minor-series range."""
 
-    def _exact_pins(self) -> dict[str, str]:
-        pins = {
-            f"Dockerfile uv image #{index}": match.group("version")
-            for index, match in enumerate(
-                DOCKER_UV_IMAGE.finditer(DOCKERFILE.read_text()), 1
-            )
-        }
-        assert pins, "no ghcr.io/astral-sh/uv image in Dockerfile"
-
-        setups = {
+    def _workflow_pins(self) -> dict[str, str]:
+        workflow_pins = {
             f"{workflow.name} {job_id} step {index}": str(
                 (step.get("with") or {}).get("version", "<unpinned>")
             )
@@ -191,16 +183,33 @@ class TestUvVersionPins:
             for index, step in enumerate(job.get("steps", []), 1)
             if step.get("uses", "").startswith("astral-sh/setup-uv@")
         }
-        assert setups, f"no astral-sh/setup-uv step under {WORKFLOWS_DIR}"
-        return pins | setups
+        assert workflow_pins, f"no astral-sh/setup-uv step under {WORKFLOWS_DIR}"
+        return workflow_pins
+
+    def _dockerfile_pins(self) -> dict[str, str]:
+        dockerfile_pins = {
+            f"Dockerfile uv image #{index}": match.group("version")
+            for index, match in enumerate(
+                DOCKER_UV_IMAGE.finditer(DOCKERFILE.read_text()), 1
+            )
+        }
+        assert dockerfile_pins, "no ghcr.io/astral-sh/uv image in Dockerfile"
+        return dockerfile_pins
+
+    def _exact_pins(self) -> dict[str, str]:
+        """Return every exact uv pin by location, one helper per pin source.
+
+        Add a source as its own helper and merge it here, like
+        ``return self._workflow_pins() | self._dockerfile_pins()``.
+        """
+        return self._workflow_pins() | self._dockerfile_pins()
 
     def test_exact_uv_pins_agree(self):
         pins = self._exact_pins()
         values = set(pins.values())
 
         assert len(values) == 1, (
-            f"uv pins disagree: {pins}. Set the Dockerfile image and every "
-            "setup-uv version input to one exact version"
+            f"uv pins disagree: {pins}. Set every exact uv pin to one version"
         )
         assert UV_VERSION_FORMAT.fullmatch(values.pop()), (
             f"uv pins must be exact versions (X.Y.Z): {pins}"

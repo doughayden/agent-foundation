@@ -43,6 +43,8 @@ A new CI job goes in the `status` job's `needs`, since `status` is CI's only che
 - To change Python or uv, edit the source pin, run the unit tests, and update every copy they name in the same commit
 - When you pin a version in a new place, add a case to those tests
 
+`requires-python` in `pyproject.toml` holds the same minor version as `.python-version` (`>=X.Y,<X.(Y+1)`), so uv refuses to run the project on any other Python.
+
 ## Docs and decisions
 
 - Update the docs in the same pull request as the change, and add each new guide in `docs/` to [docs/README.md](docs/README.md)
