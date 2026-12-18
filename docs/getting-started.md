@@ -68,21 +68,7 @@ Set `GOOGLE_CLOUD_PROJECT` to your dev project ID. Leave the deployed-resource b
 
 ## Set up your AI assistant
 
-`AGENTS.md` at the root and in `src/`, `tests/`, `docs/`, `scripts/`, `terraform/` and `.github/` holds the rules for AI assistants; most assistants read it without setup.
-
-Claude Code reads `AGENTS.md` only while the repo has no `CLAUDE.md`. To load both, set **Project instructions** in `/config` to read CLAUDE.md and AGENTS.md together, or add this to `~/.claude/settings.json`. Claude Code ignores it in a project's `.claude/settings.json`, so each contributor sets it once ([AGENTS.md in Claude Code](https://code.claude.com/docs/en/memory)):
-
-```json
-{
-  "pluginConfigs": {
-    "cc-plugin-agents-md@builtin": {
-      "options": { "instructionFiles": "claude-md-and-agents-md" }
-    }
-  }
-}
-```
-
-The repo's skills live in `.agents/skills/`, which [Antigravity](https://antigravity.google/docs/skills/) reads directly, and each one is linked into `.claude/skills/` for Claude Code by a committed relative symlink, so a fresh clone needs no setup. On Windows, the links check out only where Git can create symlinks (like with Developer Mode on); otherwise Git checks them out as plain files that hold the link path ([`core.symlinks`](https://git-scm.com/docs/git-config#Documentation/git-config.txt-coresymlinks)).
+`AGENTS.md` at the root and in `src/`, `tests/`, `docs/`, `scripts/`, `terraform/` and `.github/` holds the rules for AI assistants; most assistants read it without setup. Skills live in `.agents/skills/`. Follow the common patterns for your assistant: see [AGENTS.md](https://agents.md/) and [Agent Skills](https://agentskills.io).
 
 ## Run the agent locally
 
