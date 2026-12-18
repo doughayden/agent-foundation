@@ -59,7 +59,7 @@ These change in any release, including a patch:
 - **Agent code:** `agent.py`, `tools.py`, `callbacks.py`, `prompt.py`, `plugins.py`, and the shipped eval cases written against them. Constants like `ROOT_AGENT_MODEL` and function names like `build_plugins()` illustrate the strategies above.
 - **Workflow internals:** job graphs, names of jobs that are not required checks, and reusable workflow internals beyond their inputs and outputs.
 - **Dependency majors** (ADK, Terraform providers, OpenTelemetry), unless one changes a covered surface. Upstream changes to ADK's own spans, eval formats or CLI follow ADK's release notes.
-- **Repository tooling:** `.claude/skills/` and other developer assistant files.
+- **Repository tooling:** `.agents/skills/`, `.claude/skills/` and other developer assistant files.
 - **Documentation wording and structure**, apart from the commands it documents.
 
 ## When an upstream sync breaks something

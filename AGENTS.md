@@ -21,7 +21,7 @@ Guidance for AI agents. **CRITICAL: Update this file when establishing project p
 
 ## Directory instructions
 
-Read the matching file before working in its directory. Claude Code also loads it on demand when a session reads a file there with the `Read` tool; with a `CLAUDE.md` in the repo it needs the setting in `docs/getting-started.md` Set up your AI assistant.
+Read the matching file before working in its directory. Claude Code also loads it on demand when a session reads a file there with the `Read` tool.
 
 | File | Covers | Ownership |
 |---|---|---|
@@ -94,7 +94,7 @@ terraform -chdir=terraform/main init/plan/apply           # Deploy (TF_VAR_envir
 
 **Docker:** multi-stage, uv pinned, non-root. Layering and cache strategy: `docs/references/dockerfile-strategy.md`.
 
-**Planning:** `openspec/` holds living specs in `specs/` and planned changes in `changes/`; `.agents/skills/` holds the OpenSpec skills, linked into `.claude/skills/` for Claude Code.
+**Planning:** `openspec/` holds living specs in `specs/` and planned changes in `changes/`; `.agents/skills/` holds the repo's skills (OpenSpec's and the template's), each linked into `.claude/skills/` for Claude Code by a committed relative symlink.
 
 **Observability:** `configure_telemetry()` (`telemetry.py`) must run **before** `get_fast_api_app()`: it owns all providers, and a monkey-patch of ADK's `api_server._setup_telemetry` only attaches the web UI processors. Google Cloud only: every signal goes to the Telemetry API over OTLP gRPC with scoped ADC, endpoint passed explicitly (`OTEL_EXPORTER_OTLP_*` endpoints ignored); other backends replace `telemetry.py`. Resource from the GCP detector plus `OTEL_RESOURCE_ATTRIBUTES`; on Cloud Run the `cloud_run_revision` log labels map from detected `faas.*`/`cloud.region` (plus `K_CONFIGURATION`, which the detector does not expose). Metrics only when the resource has `cloud.region`. `OTEL_SDK_DISABLED` is left to the SDK. **Sampler must record under an unsampled remote parent** (`build_sampler()`): ADK continues Cloud Run's `traceparent` (sampled at most 0.1 req/s per instance), so the SDK default records only turns that land on a sampled request; `OTEL_TRACES_SAMPLER` replaces it. Never put `gcp.resource_type` on the meter resource (Telemetry API drops the metrics). Only `server.py` configures telemetry; `adk web`/`api_server`/`run` don't. Design, precedence, metrics routing: `docs/references/opentelemetry-architecture.md`.
 

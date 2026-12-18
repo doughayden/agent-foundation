@@ -21,7 +21,7 @@ If docker lacks registry auth, run `gcloud auth configure-docker ${REGION}-docke
 
 ## Procedure
 
-Run `scripts/resolve_chain.sh` with the mode that matches the question. All modes are read-only.
+Run `scripts/resolve_chain.sh` (relative to this skill's directory) with the mode that matches the question. All modes are read-only.
 
 | Question | Mode |
 |---|---|
@@ -40,7 +40,7 @@ Three findings are only valid when they come from script output — shortcuts on
 - **"unknown/unknown" without a specific digest:** run `--tag` on a relevant tag (or `latest`) and read the children — the `unknown/unknown` entry users see in the registry UI is always the attestation child, never the index. Confirm with `--classify` on its digest.
 
 ```bash
-.claude/skills/verify-image-provenance/scripts/resolve_chain.sh \
+scripts/resolve_chain.sh \
   --project PROJECT --region REGION --service SERVICE
 ```
 
