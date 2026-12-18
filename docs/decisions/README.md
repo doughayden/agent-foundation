@@ -10,13 +10,23 @@ The list of ADRs is in [Records](#records), at the end of this page.
 
 Write an ADR when a change picks between real alternatives and the choice would be costly to reverse or would surprise someone reading the code later. Tooling defaults, naming and one-off fixes don't need one.
 
-## How changes keep them current
+## How to record decisions
 
-Write or update an ADR in the pull request that makes the decision, not after the fact:
+Write the ADR in the pull request that makes the decision, not after the fact:
 
 1. The pull request names each decision it makes, revises or reverses
-2. It writes or updates the ADR and its entry in [Records](#records)
-3. When later work verifies something an ADR left open, update the ADR with the finding and the date
+2. It writes a new ADR for each one and adds its entry in [Records](#records)
+3. For a revised or reversed decision, it sets the old ADR's status and updates the old entry in Records
+
+## Accepted ADRs don't change
+
+An accepted ADR keeps its text as written, so it shows what was known when the decision was made. Besides its status and typo fixes, add only dated entries under `## Updates`, after Sources:
+
+```markdown
+## Updates
+
+- YYYY-MM-DD: a finding that leaves the decision standing, and what it means
+```
 
 ## Format
 
@@ -65,19 +75,19 @@ Chosen option: "Option title", because the justification, stated plainly with th
 
 ## Status and date
 
-Set `date` to the day the ADR last changed; Git keeps the earlier versions. Change `status` in the pull request that changes the decision:
+Set `date` to the day the ADR is accepted or rejected; it never changes.
 
-- `proposed`: written down but not yet decided, like a choice waiting on a stakeholder's answer; the pull request that settles it sets the final status
-- `accepted`: decided; write a new ADR as `accepted` in the pull request that makes the decision, and merging that pull request accepts it, so no follow-up commit changes the status
-- `rejected`: considered and turned down; the record keeps the option from coming back without new facts
-- `deprecated`: no longer applies, and nothing replaces it
-- `superseded by ADR-NNNN`: a newer ADR replaces it, and the new ADR links back to this one in its Context
+- `proposed`: written down, but not yet agreed to; use it only when the decision waits on someone outside the pull request
+- `accepted`: agreed to; write a new ADR as `accepted`, since merging its pull request is the agreement
+- `rejected`: turned down, with the reason, so the option doesn't come back without new facts
+- `deprecated by ADR-NNNN`: a later ADR reverses it and puts nothing in its place
+- `superseded by ADR-NNNN`: a later ADR replaces it
 
-**Revising:** for a small correction or a new finding, edit the ADR in place and update `date`. When a new ADR replaces only part of an old one, the old one stays `accepted`, and each links to the other and names the part that changed.
+A later ADR's Context opens with `Supersedes` or `Deprecates [ADR-NNNN](NNNN-slug.md).`, restating any part of the old decision that still holds.
 
 ## Records
 
-Add or update an ADR's entry here in the same pull request as the ADR. Keep entries in number order, as `- [NNNN: Title](NNNN-slug.md) (status): its one-line summary`.
+Add an ADR's entry here in the same pull request as the ADR, and update the entry when the ADR's status changes. Keep entries in number order, as `- [NNNN: Title](NNNN-slug.md) (status): its one-line summary`.
 
 None yet.
 
