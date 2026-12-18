@@ -433,11 +433,11 @@ Google's `agents-cli` 2.0 bundles its own scorer, which ports ADK's metric seman
 
 The gates stay on ADK's evaluator for four reasons:
 
-- It is the reference implementation, shipped in `google-adk`, that agents-cli ports
+- It is the reference implementation, shipped in `google-adk`, that `agents-cli` ports
 - It runs in process under pytest, with no HTTP server to start
 - It reads the full eval config, so every criterion and option ADK documents works in the gates
 - The gates depend only on the `google-adk` pin, not on a second tool's release line
 
-Use agents-cli beside the gates for what they do not do ([agents-cli: Evaluation](https://google.github.io/agents-cli/guide/evaluation/)). `agents-cli eval compare` diffs two runs with per-metric deltas, significance tests and per-case changes, and it reads the results `adk eval` writes (see "The CLI: `adk eval`" above); `agents-cli eval analyze` clusters failures. Both are optional tools for a growing suite, not part of the gates.
+Use `agents-cli` beside the gates for what they do not do ([agents-cli: Evaluation](https://google.github.io/agents-cli/guide/evaluation/)). `agents-cli eval compare` diffs two runs with per-metric deltas, significance tests and per-case changes, and it reads the results `adk eval` writes (see "The CLI: `adk eval`" above); `agents-cli eval analyze` clusters failures. Both are optional tools for a growing suite, not part of the gates.
 
 ← [Back to References](README.md) | [Documentation](../README.md)
