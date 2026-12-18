@@ -32,7 +32,7 @@ uv run pytest tests/integration --log-cli-level=INFO
 
 The rest of this guide covers the unit lane. The non-unit lanes each carry their own reference doc:
 
-- **Integration** (`tests/integration/`): the real FastAPI app against a real Postgres session service, no mocks. See [Integration tests](integration-tests.md).
+- **Integration** (`tests/integration/`): the real FastAPI app against a real Postgres session service, with credentials and the model faked. See [Integration tests](integration-tests.md).
 - **Smoke** (`tests/smoke/`): assertions against a live deployed URL, run post-deploy against a freshly applied Cloud Run revision. See [Smoke tests](smoke-tests.md).
 - **Eval** (`tests/eval/`): real agent behavior scored against committed eval sets; the only lane that catches LLM behavioral regression. Cases split by pytest marker, and each marker is a CI gate: `deterministic` (exact tool-trajectory + ROUGE match) gates every PR, and `judge` (LLM-judged, non-deterministic) gates every merge to main, blocking in production mode. Inference runs the full `App` and its plugins, so evals score the same agent the deployed server runs. `tests/unit/test_eval_artifacts.py` schema-checks the eval data in the unit lane, with no LLM cost. See [Agent evals](agent-evals.md).
 

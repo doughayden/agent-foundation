@@ -4,7 +4,7 @@ Rules for writing and changing tests under `tests/`. Lane commands: `docs/gettin
 
 ## Lanes and coverage
 
-- Put each test in the lane its runtime needs: `tests/unit/` runs in-process with no network or credentials, `tests/integration/` runs against the real libraries the project depends on, with no mocks; a test that needs a running stack belongs in `tests/smoke/`; add a lane, with its own registered marker, for a runtime need none of these cover (like real credentials for a paid API)
+- Put each test in the lane its runtime needs: `tests/unit/` runs in-process with no network or credentials, `tests/integration/` runs against the real libraries and local services the project depends on (like a Postgres container), faking only remote calls that need the network or cost money; a test that needs a running stack, with nothing faked, belongs in `tests/smoke/`; add a lane, with its own registered marker, for a runtime need none of these cover (like real credentials for a paid API)
 - Put end-to-end tests against a running stack in `tests/smoke/`, marked per module with `pytestmark = pytest.mark.smoke`; the default run excludes them; register any new marker in `[tool.pytest.ini_options] markers`, since `--strict-markers` rejects unknown ones
 - Unit tests make zero real API calls: patch each client so a real call fails, and assert on `caplog` records where the code logs its calls
 - **100% coverage required:** exclude with `exclude_also` line patterns in `pyproject.toml` first; omit a whole file only when it's wiring another lane runs, named in its comment

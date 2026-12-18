@@ -1,4 +1,4 @@
-"""Shared pytest fixtures for unit tests.
+"""Unit test fixtures: no network, no external services.
 
 ``pytest_configure()`` mocks Google auth so unit collection never touches real
 credentials. Config tests stay off the real ``.env`` via ``isolated_environ``.
@@ -56,31 +56,21 @@ TELEMETRY_SDK_NAMES = (
 
 
 def pytest_configure(config: pytest.Config) -> None:
-    """Pytest hook to set up environment before test collection.
+    """Set the test environment before collection imports any source module.
 
-    IMPORTANT: This hook runs BEFORE pytest's plugin system is fully initialized,
-    including pytest-mock. We must use unittest.mock.patch here because:
+    Order: ``pytest_configure()`` -> collection (imports test and source modules)
+    -> session setup (fixtures, including pytest-mock) -> tests. Source code that
+    reads the environment or calls out at import time runs during collection, so
+    its environment and patches belong here.
 
-    1. This hook runs before test collection
-    2. Test collection imports test modules, which imports source package modules
-    3. Agent modules may trigger API calls during import (auth, config loading)
-    4. pytest-mock's mocker/session_mocker fixtures aren't available until AFTER
-       test collection completes
+    - Assign variables directly: ``os.environ["VAR"] = "value"``, never ``setdefault``
+    - Patch with ``unittest.mock.patch(...).start()``; pytest-mock is not loaded yet
+    - Import source packages inside fixtures, never at this module's top level
 
-    Pytest execution order:
-    - pytest_configure() ← We are here (only stdlib available)
-    - Test collection (imports happen, triggers API calls if not mocked)
-    - Session setup (fixtures become available)
-    - Test execution
-
-    Therefore, unittest.mock is the ONLY tool available at this stage. This is
-    the only place in the codebase where unittest.mock is used - all other mocking
-    (fixtures and tests) uses pytest-mock's mocker fixture.
-
-    CONSEQUENCE: All src package imports in this file MUST be deferred to fixture
-    or function bodies. A top-level ``from package.x import Y`` would execute
-    during test collection — before these patches take effect — possibly triggering
-    real API calls.
+    Agent modules can look up Google credentials at import time, so Google auth is
+    patched here. This is the only place ``unittest.mock`` is used; fixtures and
+    tests use pytest-mock. A top-level source import in this module runs when
+    pytest loads it, before these patches start, and could reach real credentials.
     """
     from unittest.mock import Mock, patch
 

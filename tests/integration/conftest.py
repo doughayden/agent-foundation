@@ -1,8 +1,8 @@
-"""Integration lane Docker setup for testcontainers.
+"""Integration test fixtures: real local dependencies, fakes for remote services.
 
-Holds only the ``pytest_configure`` hook, which pytest collects from ``conftest.py``
-files and never from test modules. Fixtures and credential blocking stay in
-``test_server_integration.py``.
+Holds only the testcontainers Docker setup in ``pytest_configure``, a hook pytest
+collects from ``conftest.py`` files and never from test modules. Fixtures and
+credential blocking stay in ``test_server_integration.py``.
 """
 
 import os

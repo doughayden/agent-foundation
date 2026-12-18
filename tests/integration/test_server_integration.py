@@ -1,9 +1,10 @@
-"""Integration tests: real FastAPI app against real Postgres, no mocks, no LLM.
+"""Integration tests: real FastAPI app against real Postgres, remote calls faked.
 
 Validates that the wired components (ADK ``get_fast_api_app()``,
 ``DatabaseSessionService``, asyncpg, session persistence) work together against the
-Postgres dialect, not just sqlite. The session service is never mocked; the only
-substitution is a deterministic stubbed model on the run path (``MockLlm`` below).
+Postgres dialect, not just sqlite. The session service is never mocked; only calls
+that need the network or cost money are faked: Google credentials and ``.env``
+(``_mock_gcp_credentials``) and the model on the run path (``MockLlm`` below).
 
 This lane builds the production FastAPI app via ADK ``get_fast_api_app()`` against a
 real ``postgresql+asyncpg://`` session service and drives it in-process with httpx

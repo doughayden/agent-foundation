@@ -4,7 +4,7 @@ The integration lane: the real FastAPI app exercised against a real Postgres ses
 
 ## What it is
 
-The integration lane (`tests/integration/`) exercises the real FastAPI app against a real Postgres session service with no mocks. It builds the production app via ADK `get_fast_api_app()` with a `postgresql+asyncpg://` URI (a real `DatabaseSessionService`) and drives it in-process with httpx `ASGITransport`. The only substitution is the LLM: `root_agent.model` is replaced with a deterministic stub, so the run path persists and reads session state without a network call or cost.
+The integration lane (`tests/integration/`) exercises the real FastAPI app against a real Postgres session service, faking only what needs the network or costs money. It builds the production app via ADK `get_fast_api_app()` with a `postgresql+asyncpg://` URI (a real `DatabaseSessionService`) and drives it in-process with httpx `ASGITransport`. Two things are faked: Google credentials (with the `.env` lookup) are patched for the whole lane, and `root_agent.model` is replaced with a deterministic stub, so the run path persists and reads session state without a network call or cost. The smoke lane fakes nothing.
 
 The lane is deterministic and runs only by explicit path (`uv run pytest tests/integration`); it never calls the live model.
 
