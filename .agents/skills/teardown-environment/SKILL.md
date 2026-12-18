@@ -18,10 +18,10 @@ Destroy one environment's `terraform/main` resources through `scripts/teardown.s
 
 ## Procedure
 
-Run from the repository root. `--workdir` (default `$TMPDIR/teardown-ENV`) holds the worktree, the var file, saved plans and destroy logs.
+Run from the repository root, since the script creates a git worktree; `scripts/teardown.sh` is relative to this skill's directory. `--workdir` (default `$TMPDIR/teardown-ENV`) holds the worktree, the var file, saved plans and destroy logs.
 
 ```bash
-S="${CLAUDE_SKILL_DIR}/scripts/teardown.sh"
+S=scripts/teardown.sh   # this skill's scripts/teardown.sh, run from the repository root
 $S prepare --env stage
 $S unprotect --env stage            # review, ask, then: $S unprotect --env stage --apply
 $S destroy --env stage              # review, ask, then: $S destroy --env stage --apply

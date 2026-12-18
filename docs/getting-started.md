@@ -82,6 +82,8 @@ Claude Code reads `AGENTS.md` only while the repo has no `CLAUDE.md`. To load bo
 }
 ```
 
+The repo's skills live in `.agents/skills/`, which [Antigravity](https://antigravity.google/docs/skills/) reads directly, and each one is linked into `.claude/skills/` for Claude Code by a committed relative symlink, so a fresh clone needs no setup. On Windows, the links check out only where Git can create symlinks (like with Developer Mode on); otherwise Git checks them out as plain files that hold the link path ([`core.symlinks`](https://git-scm.com/docs/git-config#Documentation/git-config.txt-coresymlinks)).
+
 ## Run the agent locally
 
 ```bash
