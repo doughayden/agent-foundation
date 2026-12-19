@@ -48,6 +48,7 @@ jobs:
   get-source-details:
     name: Get Source Registry Details
     runs-on: ubuntu-latest
+    timeout-minutes: 5  # Typical run: <10s (string mapping). 5 min is generous buffer
     environment: ${{ inputs.source_environment }}
     outputs:
       source_registry_uri: ${{ steps.extract.outputs.registry_uri }}
@@ -73,6 +74,7 @@ jobs:
     name: Promote to ${{ inputs.target_environment }}
     needs: get-source-details
     runs-on: ubuntu-latest
+    timeout-minutes: 10  # Typical run: <1 min (cross-registry image copy). 10 min prevents hanging
     environment: ${{ inputs.target_environment }}
     outputs:
       digest_uri: ${{ steps.output-uri.outputs.uri }}

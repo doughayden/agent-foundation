@@ -45,7 +45,7 @@ jobs:
       github.event.pull_request.user.type != 'Bot'
     runs-on: ubuntu-latest
     environment: dev
-    timeout-minutes: 30
+    timeout-minutes: 30  # Typical run: 2-6 min (one model-driven review). 30 min prevents hanging
     permissions:
       contents: write
       pull-requests: write
@@ -58,6 +58,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 1
+          persist-credentials: false
 
       - name: Report model auth path
         env:
@@ -116,7 +117,7 @@ jobs:
       (github.event_name == 'issues' && contains(github.event.issue.body, '@claude'))
     runs-on: ubuntu-latest
     environment: dev
-    timeout-minutes: 30
+    timeout-minutes: 30  # Typical run: 2-6 min (one model-driven review). 30 min prevents hanging
     permissions:
       contents: write
       pull-requests: write
@@ -129,6 +130,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 1
+          persist-credentials: false
 
       - name: Report model auth path
         env:

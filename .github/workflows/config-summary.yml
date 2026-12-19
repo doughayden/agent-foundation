@@ -22,6 +22,7 @@ jobs:
   display:
     name: Display Configuration
     runs-on: ubuntu-latest
+    timeout-minutes: 5  # Typical run: <10s (renders the config summary). 5 min is generous buffer
     outputs:
       production_mode: ${{ inputs.production_mode }}
     steps:
