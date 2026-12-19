@@ -71,11 +71,7 @@ Expected output:
 
 ### Why automated?
 
-Tag protection is environment-specific infrastructure:
-- Production mode **requires** tag protection (`prod-v*` tags trigger prod deployments)
-- Dev-only mode **doesn't need** tag protection (no tag starts a deployment)
-
-Bootstrap enforces this consistently based on deployment mode. No manual decision needed.
+Only production mode starts a deployment from a tag, so the prod bootstrap root creates the ruleset and dev-only mode has none ([0017: Promote to prod with an admin-pushed prod-v tag, dev-only by default](../decisions/0017-promote-to-prod-with-a-prod-v-tag.md)).
 
 ## Environment protection (automated)
 

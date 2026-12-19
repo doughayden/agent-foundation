@@ -89,12 +89,29 @@ A later ADR's Context opens with `Supersedes` or `Deprecates [ADR-NNNN](NNNN-slu
 
 Add an ADR's entry here in the same pull request as the ADR, and update the entry when the ADR's status changes. Keep entries in number order, as `- [NNNN: Title](NNNN-slug.md) (status): its one-line summary`.
 
+- [0001: Split Terraform into pre-bootstrap, bootstrap and main roots](0001-split-terraform-into-three-roots.md) (accepted): privileged one-time setup stays out of CI/CD, and every root but pre-bootstrap uses remote state
+- [0002: Authenticate CI with Workload Identity Federation scoped to GitHub environments](0002-authenticate-ci-with-environment-scoped-wif.md) (accepted): keyless CI credentials, and each project accepts only its own environments' jobs
+- [0003: Deploy and promote by image digest](0003-deploy-and-promote-by-image-digest.md) (accepted): build once in dev, deploy every environment by digest and copy the digest forward instead of rebuilding
+- [0004: Store sessions in Cloud SQL through DatabaseSessionService](0004-store-sessions-in-cloud-sql.md) (accepted): sessions live in Postgres, bounded on the server and open to standard tooling
+- [0005: Keep Cloud SQL on private IP behind an IAP bastion](0005-keep-cloud-sql-on-private-ip.md) (accepted): no public database endpoint, with developer access through one IAP tunnel
 - [0006: Gate merges on one status job](0006-gate-merges-on-one-status-job.md) (accepted): an always-run `status` job in `ci.yml` stands in for every CI job as the required check
+- [0007: Expire sessions with a pg_cron DELETE sweep](0007-expire-sessions-with-a-pg-cron-sweep.md) (accepted): a daily database job bounds session growth with no application code or schema change
 - [0008: Split tests into lanes by runtime need](0008-split-tests-into-lanes-by-runtime-need.md) (accepted): unit, integration, smoke and eval lanes by directory, with a bare run limited to the unit lane
 - [0009: Evaluate the agent with ADK's evaluator, in process](0009-evaluate-the-agent-with-adks-evaluator-in-process.md) (accepted): `AgentEvaluator` under pytest scores the full `App` for the pull request and merge gates
+- [0010: Gate prod promotion on the tagged commit's stage success](0010-gate-prod-promotion-on-stage-success.md) (accepted): a promotion tag fails closed unless the commit's merge run passed stage apply, stage smoke and the judge eval
+- [0011: Filter paths in two layers: a trigger denylist and a job allowlist](0011-filter-paths-in-two-layers.md) (accepted): `paths-ignore` decides whether `cd.yml` runs, and the `changes` job's allowlists decide what it builds and evaluates
+- [0012: Load settings with pydantic-settings, the shell winning over .env](0012-load-settings-with-pydantic-settings.md) (accepted): typed `ServerEnv` fields named after their variables, and one `load_dotenv` that never overrides a set variable
 - [0013: Pin each toolchain version in one source](0013-pin-each-toolchain-version-in-one-source.md) (accepted): `.python-version` and an exact uv pin are the sources, parity tests check every copy, and `required-version` is a minor-series range
+- [0014: Keep Artifact Registry tags mutable](0014-keep-registry-tags-mutable.md) (accepted): deploy only by digest and keep the registry build cache and `latest` instead of enforcing immutable tags
+- [0015: Own the OpenTelemetry providers and keep user content off Cloud Run stdout](0015-own-the-opentelemetry-providers.md) (accepted): app-built providers exporting to the Telemetry API, a sampler that records every turn, and `LoggingPlugin` only off Cloud Run
+- [0016: Split the Docker image into venv and source layers](0016-split-the-image-into-venv-and-source-layers.md) (accepted): no project install, so a source edit invalidates only the `src` layer
+- [0017: Promote to prod with an admin-pushed prod-v tag, dev-only by default](0017-promote-to-prod-with-a-prod-v-tag.md) (accepted): `vX.Y.Z` marks a release, an admin-only `prod-vX.Y.Z` tag deploys it, and stage and prod are opt-in
+- [0018: Split prod WIF roles between prod and prod-apply](0018-split-prod-wif-roles.md) (rejected): the split would not close the plan-artifact path, so prod keeps one role set
 - [0019: Cut releases with release-please through an App token](0019-cut-releases-with-release-please-through-an-app-token.md) (accepted): release-please opens release pull requests with a GitHub App token so their required checks run
 - [0020: Define the public contract as the semver API](0020-define-the-public-contract-as-the-semver-api.md) (accepted): a breaking change removes, renames or changes the meaning of a surface the contract covers
+- [0021: Build images only when source paths change](0021-build-images-only-when-source-changes.md) (rejected): every deployable merge builds, so every promotable commit has an image
+- [0022: Keep runtime config per environment in version control](0022-keep-runtime-config-per-environment-in-version-control.md) (accepted): Cloud Run variables per environment in `terraform/main/env.tf`, reviewed and planned like other infrastructure
+- [0023: Make readiness depend on the database](0023-make-readiness-depend-on-the-database.md) (rejected): `/health` stays dependency-free, since database failures usually hit every instance at once
 - [0024: Keep main protection manual, with an opt-in ruleset](0024-keep-main-protection-manual-with-an-opt-in-ruleset.md) (accepted): bootstrap manages the `main` ruleset only when a team opts in, and merges require an up-to-date branch
 
 ← [Back to Documentation](../README.md)
