@@ -4,7 +4,7 @@ Destroy one environment's deployed resources (`terraform/main`) while its bootst
 
 Stage and prod keep deletion protection in the shared configuration. A deliberate teardown turns it off with temporary local edits that are applied to Terraform state only and never committed.
 
-Claude Code runs this procedure through the `teardown-environment` skill (`.agents/skills/teardown-environment/`), which stops for approval before each step that changes state.
+Claude Code runs this procedure through the `foundation-teardown` skill (`.agents/skills/foundation-teardown/`), which stops for approval before each step that changes state.
 
 > [!CAUTION]
 > A teardown permanently deletes the environment's session database and its automated backups, Memory Bank memories, and every artifact object version. None of it can be restored afterwards.

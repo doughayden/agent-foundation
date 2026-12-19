@@ -23,7 +23,7 @@ One root per env (`dev/`, `stage/`, `prod/`) over shared modules (`gcp/`, `githu
 - **Bastion cloud-init template** (`templates/bastion-cloud-init.yaml`): any change to the rendered output, comments included, replaces every environment's bastion on its next apply (`replace_triggered_by`); write a template directive indented into its YAML block as `%{~ … ~}` (a column-0 `%` fails `check-yaml`; the strip markers remove the directive lines)
 - Null `docker_image` reuses the previous image (`docs/references/deployment.md` Runtime configuration)
 - Shared proxy args, IAM layering, naming: `docs/references/deployment.md` Main module and Resource naming; `time_sleep` propagation: `docs/references/bootstrap.md` Extending the main module
-- **Deletion protection stays on for stage/prod** (instance `deletion_protection`; no bucket `force_destroy`, no engine `FORCE`): a teardown flips them with uncommitted edits (`docs/references/environment-teardown.md`, run via the `teardown-environment` skill); `ABANDON` (SQL user owns pg_cron objects) and `REMOVE_PEERING` (Cloud SQL holds the connection after deletion) stay on: neither guards data
+- **Deletion protection stays on for stage/prod** (instance `deletion_protection`; no bucket `force_destroy`, no engine `FORCE`): a teardown flips them with uncommitted edits (`docs/references/environment-teardown.md`, run via the `foundation-teardown` skill); `ABANDON` (SQL user owns pg_cron objects) and `REMOVE_PEERING` (Cloud SQL holds the connection after deletion) stay on: neither guards data
 - `required_version` in each root stays a range; the exact pin is `.terraform-version` (root `AGENTS.md` Workflow)
 
 ## Cloud Run probes
