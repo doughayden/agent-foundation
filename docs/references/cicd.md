@@ -48,7 +48,7 @@ Builds, deploys and promotes. It runs on pull requests and pushes to `main` that
 - **Trigger `paths-ignore`:** a change only to the paths in the `paths-ignore` lists of `cd.yml`'s `on:` block starts no run at all. Each entry is a path that can't reach an image or the infrastructure, like docs and agent tooling.
 - **`changes` job filters:** `deploy` lists everything that lands in an image or the infrastructure running it, plus every reusable workflow `cd.yml` calls except `judge-eval.yml`; `build` gates on it, and every deploy job needs `build`, so a change outside `deploy` builds and deploys nothing. `eval` is `deploy` plus `tests/eval/**` and `judge-eval.yml`; `judge-eval` gates on it, so an eval-data-only merge runs the judge gate and builds nothing.
 
-Never put a path in both layers: a run that never starts cannot reach the filter. A new push to a pull request cancels its in-progress run; runs on `main` never cancel each other. Tag pushes always run, since GitHub does not apply path filters to tags.
+Never put a path in both layers: a run that never starts cannot reach the filter. Why two layers: [0011: Filter paths in two layers: a trigger denylist and a job allowlist](../decisions/0011-filter-paths-in-two-layers.md). A new push to a pull request cancels its in-progress run; runs on `main` never cancel each other. Tag pushes always run, since GitHub does not apply path filters to tags.
 
 ## Workflow flows
 
@@ -144,13 +144,11 @@ Tags name images for people and for the tag-time digest lookup. Every deploy con
 3. **Deploy:** Terraform receives a digest URI (`registry/image@sha256:...`), so every Cloud Run revision pins a digest and every new digest creates a new revision; the deployed digest is the OCI index; revisions record the platform image digest inside it ([Image digest resolution](image-digest-resolution.md))
 4. **Release (promotion tag, production mode):** nothing rebuilds; `resolve-digest` reads the digest behind stage `{sha}`, `require-stage-success` confirms the tagged commit's merge run passed `Apply Stage`, `Smoke Stage`, and `Judge Eval`, and `prod-promote` copies that digest into prod with the `{version}` tag added; prod then deploys the digest after the `prod-apply` approval
 
-Prod therefore runs a digest that stage deployed and smoked: the tag run promotes only what stage `{sha}` resolves to, `require-stage-success` ties that digest to a green stage smoke ([Require stage success](#require-stage-successyml)), and the copy and deploy steps preserve it byte for byte.
+Prod therefore runs a digest that stage deployed and smoked. Why the pipeline builds once and moves digests: [0003: Deploy and promote by image digest](../decisions/0003-deploy-and-promote-by-image-digest.md).
 
 ### Registry tags stay mutable
 
-The Artifact Registry repositories do not enable [immutable tags](https://docs.cloud.google.com/artifact-registry/docs/docker/immutable-image-tags). Deployment already consumes only immutable digests, `{sha}` is unique per commit, and `require-stage-success` proves the promoted digest is the one stage smoked, so registry-level immutability would guarantee nothing the pipeline does not already guarantee.
-
-The setting is repository-wide, so enabling it would also reject the re-push of `latest` and `buildcache` on every build. Keeping it off preserves the registry build cache and the `latest` pointer at no correctness cost. The remaining way to repoint `{sha}` is a manual push to the registry, which Artifact Registry IAM governs.
+The Artifact Registry repositories do not enable [immutable tags](https://docs.cloud.google.com/artifact-registry/docs/docker/immutable-image-tags), so `latest` and `buildcache` move on every build. Never retag a digest by hand: the only way to repoint `{sha}` outside the pipeline is a manual registry push. Why: [0014: Keep Artifact Registry tags mutable](../decisions/0014-keep-registry-tags-mutable.md).
 
 ### Re-running a merge run
 
@@ -234,7 +232,7 @@ Runs the LLM-as-judge behavioral gate (the `judge` marker in `tests/eval`) in-pr
 
 ### require-stage-success.yml
 
-The tag-time gate upstream of `prod-promote`: it fails unless the tagged commit's merge run on `main` concluded `success` for `Apply Stage`, `Smoke Stage` and `Judge Eval`. Anything else, `skipped` included, fails closed, before the `prod-apply` approval. A behavioral regression reds the merge run after stage has already deployed, so it blocks the prod tag rather than reverting stage. Its header explains why a green stage smoke is enough to prove the promoted digest.
+The tag-time gate upstream of `prod-promote`: it fails unless the tagged commit's merge run on `main` concluded `success` for `Apply Stage`, `Smoke Stage` and `Judge Eval`. Anything else, `skipped` included, fails closed, before the `prod-apply` approval. A behavioral regression reds the merge run after stage has already deployed, so it blocks the prod tag rather than reverting stage. Why job conclusions are enough to prove the promoted digest: [0010: Gate prod promotion on the tagged commit's stage success](../decisions/0010-gate-prod-promotion-on-stage-success.md).
 
 **Tagging a commit that built no image:** a merge touching only `tests/eval/**` runs the judge gate and skips `build`, so its commit fails this gate: stage `{sha}` has no image to promote. Release a commit whose merge deployed and smoked stage; if the last merge before a release changed only eval data, tag the commit before it, or land a deployable change first.
 
@@ -282,7 +280,7 @@ Runs release-please with a GitHub App token, and skips until the App is set up. 
 
 ## Authentication
 
-**Workload Identity Federation (WIF):**
+**Workload Identity Federation (WIF)** ([0002: Authenticate CI with Workload Identity Federation scoped to GitHub environments](../decisions/0002-authenticate-ci-with-environment-scoped-wif.md)):
 - Keyless authentication (no service account keys)
 - GitHub Actions requests OIDC token
 - GCP validates against WIF provider
