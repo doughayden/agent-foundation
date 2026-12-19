@@ -42,7 +42,7 @@ Chosen option: "Build on every deployable merge", because the savings don't just
 
 ## Sources
 
-- [#160: conditional Docker builds based on changed paths](https://github.com/doughayden/agent-foundation/issues/160) (closing comment)
+- [#160: conditional Docker builds based on changed paths](https://github.com/doughayden/agent-foundation/issues/160#issuecomment-6898687618) (closing comment)
 - `terraform/main/main.tf` (`coalesce` fallback to the deployed image), `.github/workflows/docker-build.yml` (image labels)
 - [0011: Filter paths in two layers: a trigger denylist and a job allowlist](0011-filter-paths-in-two-layers.md)
 
