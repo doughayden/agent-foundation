@@ -4,6 +4,8 @@ Multi-environment deployment strategy, infrastructure parity, and image promotio
 
 ## Deployment mode comparison
 
+Dev-only mode is the default, and production mode is opt-in ([0017: Promote to prod with an admin-pushed prod-v tag, dev-only by default](../decisions/0017-promote-to-prod-with-a-prod-v-tag.md)).
+
 ### Dev-only mode (default)
 
 **Infrastructure:**
@@ -124,7 +126,7 @@ For detailed job-level dependency graphs, see [CI/CD workflows: Workflow flows](
 
 ## Image promotion
 
-Production mode uses **image promotion** (pull from source, push to target) instead of rebuilding.
+Production mode uses **image promotion** (pull from source, push to target) instead of rebuilding, so stage and prod run the exact bytes the environment before them tested ([0003: Deploy and promote by image digest](../decisions/0003-deploy-and-promote-by-image-digest.md)).
 
 ### Dev → stage
 
@@ -162,21 +164,6 @@ Production mode uses **image promotion** (pull from source, push to target) inst
 **Cross-project IAM:**
 - Prod WIF principal has `roles/artifactregistry.reader` on stage registry
 - Configured via `promotion_source_*` variables in prod bootstrap
-
-### Why promote instead of rebuild?
-
-**Guarantees:**
-- Deploy the **exact bytes** that were tested in previous environment
-- No build-time differences (dependencies, base images, timestamps)
-- Immutable artifacts (can't accidentally rebuild with different code)
-
-**Performance:**
-- Faster than rebuild (just pull/tag/push)
-- No dependency resolution, no layer builds
-
-**Consistency:**
-- Same image digest across all environments
-- Easy to trace: "prod is running the same image validated in stage"
 
 ## Runtime configuration
 
