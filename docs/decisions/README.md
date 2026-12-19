@@ -97,9 +97,14 @@ Add an ADR's entry here in the same pull request as the ADR, and update the entr
 - [0007: Expire sessions with a pg_cron DELETE sweep](0007-expire-sessions-with-a-pg-cron-sweep.md) (accepted): a daily database job bounds session growth with no application code or schema change
 - [0010: Gate prod promotion on the tagged commit's stage success](0010-gate-prod-promotion-on-stage-success.md) (accepted): a promotion tag fails closed unless the commit's merge run passed stage apply, stage smoke and the judge eval
 - [0011: Filter paths in two layers: a trigger denylist and a job allowlist](0011-filter-paths-in-two-layers.md) (accepted): `paths-ignore` decides whether `cd.yml` runs, and the `changes` job's allowlists decide what it builds and evaluates
+- [0012: Load settings with pydantic-settings, the shell winning over .env](0012-load-settings-with-pydantic-settings.md) (accepted): typed `ServerEnv` fields named after their variables, and one `load_dotenv` that never overrides a set variable
 - [0014: Keep Artifact Registry tags mutable](0014-keep-registry-tags-mutable.md) (accepted): deploy only by digest and keep the registry build cache and `latest` instead of enforcing immutable tags
+- [0015: Own the OpenTelemetry providers and keep user content off Cloud Run stdout](0015-own-the-opentelemetry-providers.md) (accepted): app-built providers exporting to the Telemetry API, a sampler that records every turn, and `LoggingPlugin` only off Cloud Run
+- [0016: Split the Docker image into venv and source layers](0016-split-the-image-into-venv-and-source-layers.md) (accepted): no project install, so a source edit invalidates only the `src` layer
 - [0017: Promote to prod with an admin-pushed prod-v tag, dev-only by default](0017-promote-to-prod-with-a-prod-v-tag.md) (accepted): `vX.Y.Z` marks a release, an admin-only `prod-vX.Y.Z` tag deploys it, and stage and prod are opt-in
 - [0018: Split prod WIF roles between prod and prod-apply](0018-split-prod-wif-roles.md) (rejected): the split would not close the plan-artifact path, so prod keeps one role set
 - [0021: Build images only when source paths change](0021-build-images-only-when-source-changes.md) (rejected): every deployable merge builds, so every promotable commit has an image
+- [0022: Keep runtime config per environment in version control](0022-keep-runtime-config-per-environment-in-version-control.md) (accepted): Cloud Run variables per environment in `terraform/main/env.tf`, reviewed and planned like other infrastructure
+- [0023: Make readiness depend on the database](0023-make-readiness-depend-on-the-database.md) (rejected): `/health` stays dependency-free, since database failures usually hit every instance at once
 
 ← [Back to Documentation](../README.md)

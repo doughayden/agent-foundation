@@ -4,7 +4,7 @@ Provider ownership, the ADK telemetry patch, export to Google Cloud, the resourc
 
 ## Provider ownership
 
-The application owns all three OpenTelemetry providers. `server.py` runs, at import time:
+The application owns all three OpenTelemetry providers ([0015: Own the OpenTelemetry providers and keep user content off Cloud Run stdout](../decisions/0015-own-the-opentelemetry-providers.md)). `server.py` runs, at import time:
 
 ```python
 env = initialize_environment()  # ServerEnv
@@ -51,7 +51,7 @@ Telemetry API permissions for the runtime service account: `roles/telemetry.trac
 
 ADK's `get_fast_api_app()` runs a middleware on every request that continues the caller's trace: when the request carries a W3C `traceparent` header and `GOOGLE_CLOUD_AGENT_ENGINE_ID` is unset, ADK makes that header's span the parent of its `invoke_workflow` span (since ADK 2.14.0, [google/adk-python#7846](https://github.com/google/adk-python/pull/7846)). Without the header, `invoke_workflow` starts a new trace.
 
-Cloud Run adds a `traceparent` to every request but marks only some of them sampled: it [samples at most 0.1 requests per second per instance](https://cloud.google.com/run/docs/trace), a rate cap rather than a percentage, so each instance sends at most one sampled request every 10 seconds and the rest arrive unsampled. The SDK's default sampler, `ParentBased(ALWAYS_ON)`, follows a remote parent's sampled flag. Under it, an agent turn is recorded only when it happens to be the request Cloud Run sampled, and every other turn's spans are dropped. Which turns survive depends on arrival order, since health checks and session calls compete for the same slot, and the share kept shrinks as traffic grows (about 1% at 10 requests per second on one instance). `build_sampler()` returns `ParentBased(root=ALWAYS_ON, remote_parent_not_sampled=ALWAYS_ON)` instead:
+Cloud Run adds a `traceparent` to every request but [samples at most 0.1 requests per second per instance](https://cloud.google.com/run/docs/trace), so most requests arrive unsampled, and the SDK's default sampler, `ParentBased(ALWAYS_ON)`, would drop those turns' spans. `build_sampler()` returns `ParentBased(root=ALWAYS_ON, remote_parent_not_sampled=ALWAYS_ON)` instead ([0015: Own the OpenTelemetry providers and keep user content off Cloud Run stdout](../decisions/0015-own-the-opentelemetry-providers.md)):
 
 - Every agent request is traced, whatever Cloud Run sampled
 - ADK's spans keep the caller's trace ID, so on Cloud Run the request log entry, the application logs and the agent spans share one trace ID; Cloud Run stores its own span for the request only when it sampled it

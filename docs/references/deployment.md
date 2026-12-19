@@ -182,9 +182,7 @@ Terraform merges the deploying environment's entry over the infrastructure confi
 - `ALLOW_ORIGINS` - CORS origins for Cloud Run
 - Set in `terraform/main/main.tf`
 
-**Why separate them:**
-- Runtime config varies per environment, so it lives in one reviewed map instead of being spread through `main.tf`
-- Both go through a PR, so every deployed value is in version control
+Why runtime config lives in a reviewed per-environment map: [0022: Keep runtime config per environment in version control](../decisions/0022-keep-runtime-config-per-environment-in-version-control.md).
 
 ### Changing runtime config
 

@@ -6,7 +6,6 @@ How and why to build a multi-stage uv Dockerfile.
 
 - [Overview](#overview)
 - [Dockerfile breakdown](#dockerfile-breakdown)
-- [Why we COPY instead of using bind mounts](#why-we-copy-instead-of-using-bind-mounts)
 - [Rebuild and push cost](#rebuild-and-push-cost)
 - [Summary](#summary)
 - [Local development](#local-development)
@@ -219,21 +218,6 @@ CMD ["python", "-m", "<package>.server"]
 
 ---
 
-## Why we COPY instead of using bind mounts
-
-uv's Docker guide also shows bind-mounting `pyproject.toml` and `uv.lock` into the sync step instead of copying them:
-
-```dockerfile
-RUN --mount=type=cache,target=/root/.cache/uv \
-    --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
-    --mount=type=bind,source=uv.lock,target=uv.lock \
-    uv sync --locked --no-install-project
-```
-
-Both invalidate the same way: BuildKit tracks bind-mounted files, so changing one re-runs the step. The only difference is that `COPY` leaves the two files (about 435 kB) in a builder layer. The builder stage never ships, so that costs nothing in the runtime image. We keep `COPY` because it is the plainer pattern.
-
----
-
 ## Rebuild and push cost
 
 Once images build in CI and push to a registry, the cost of a change is the bytes it re-pushes, not local build time. Each change invalidates only its own layer and those after it:
@@ -246,14 +230,13 @@ Once images build in CI and push to a registry, the cost of a change is the byte
 
 Compressed sizes are the `size` of each layer in the image's platform manifest in the registry; `docker history` shows uncompressed sizes. Layer sizes move with the dependency tree.
 
-**Alternatives considered:**
+Why the image splits the venv and source layers, installs no project and copies the dependency files instead of bind-mounting them: [0016: Split the Docker image into venv and source layers](../decisions/0016-split-the-image-into-venv-and-source-layers.md).
+
+**Other alternatives:**
 
 | Approach | Why we don't use it |
 |----------|---------------------|
 | Single stage | Ships uv, its cache and build metadata in the runtime image |
-| One `COPY /app .` in the runtime stage | A source edit re-pushes the whole venv layer |
-| Installing the project into `.venv` | Writes source into `.venv`, so every source edit invalidates the venv layer |
-| Bind mounts for dependency files | Same caching; saves only builder-stage bytes that never ship |
 | uv distroless image as base | No shell for build commands |
 
 ---
