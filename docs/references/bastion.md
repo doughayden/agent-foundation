@@ -4,7 +4,7 @@ How developers reach the private-IP Cloud SQL instance, what the bastion host ru
 
 ## Purpose
 
-Cloud SQL has no public IP (`ipv4_enabled = false`), so nothing outside the VPC can connect to it. Cloud Run reaches it through direct VPC egress and its Auth Proxy sidecar. Developers reach it through a small bastion VM: an IAP tunnel carries `localhost:5432` on your machine to the bastion, and the Cloud SQL Auth Proxy on the bastion forwards it to the instance's private IP.
+Cloud SQL has no public IP (`ipv4_enabled = false`), so nothing outside the VPC can connect to it ([0005: Keep Cloud SQL on private IP behind an IAP bastion](../decisions/0005-keep-cloud-sql-on-private-ip.md)). Cloud Run reaches it through direct VPC egress and its Auth Proxy sidecar. Developers reach it through a small bastion VM: an IAP tunnel carries `localhost:5432` on your machine to the bastion, and the Cloud SQL Auth Proxy on the bastion forwards it to the instance's private IP.
 
 ```text
 Your machine (localhost:5432) ──► IAP ──► Bastion VM (Auth Proxy :5432) ──► Cloud SQL private IP

@@ -382,7 +382,7 @@ The `claude.yml` workflow adds an automated Claude code review on pull requests 
 > [!WARNING]
 > Bootstrap is frozen after initial setup. The services and IAM roles in `terraform/bootstrap/module/gcp/main.tf` are the minimum required to setup the CI/CD pipeline and are **NOT MANAGED** by any automation. Changes there will not be provisioned by GitHub Actions. Use `terraform/main/services.tf` and `terraform/main/iam.tf` instead.
 
-Two extension points in `terraform/main/` exist for post-bootstrap customization. Only grant roles and enable services your agent strictly requires. Prefer narrow, least-privilege, resource-scoped roles over broad project-level grants.
+Two extension points in `terraform/main/` exist for post-bootstrap customization, so any developer adds services and roles through a pull request instead of an admin re-running bootstrap ([0001: Split Terraform into pre-bootstrap, bootstrap and main roots](../decisions/0001-split-terraform-into-three-roots.md)). Only grant roles and enable services your agent strictly requires. Prefer narrow, least-privilege, resource-scoped roles over broad project-level grants.
 
 - **`services.tf`:** Enable additional GCP APIs
 - **`iam.tf`:** Grant additional IAM roles to the GitHub Actions WIF principal so CI/CD can provision your agent's custom resources
@@ -464,10 +464,6 @@ resource "google_pubsub_subscription" "example" {
 ### How the WIF principal identifier flows
 
 Bootstrap creates the WIF principal and exports it as a GitHub Environment Variable (`WORKLOAD_IDENTITY_POOL_PRINCIPAL_IDENTIFIER`). `cd.yml` passes it to Terraform as `TF_VAR_workload_identity_pool_principal_identifier`, making it available in `iam.tf` as `var.workload_identity_pool_principal_identifier`, with no hardcoding or bootstrap output look-up needed.
-
-### Why not re-run bootstrap instead?
-
-An admin re-running bootstrap to add services and IAM roles reintroduces a human dependency into the CI/CD pipeline: every future customization requires admin availability and coordination. The extension point pattern scales: any developer can add services and roles through a normal PR, and CI/CD applies them automatically on merge.
 
 ## Bootstrap outputs
 
