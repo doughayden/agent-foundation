@@ -259,7 +259,7 @@ These run on their own triggers; `cd.yml` does not call them.
 
 Runs every pre-commit hook and the unit lane with coverage (`quality`), the Postgres integration lane (`integration`) and the deterministic agent eval (`agent-eval`). `integration` and `agent-eval` run only when code paths change, and skip on release-please pull requests, whose diff is a version bump on code `main` already tested.
 
-**Branch protection:** require `status`, an always-run sentinel that fails unless every other job succeeded or was skipped. A new job gates merges once it is in the sentinel's `needs`, with no ruleset edit.
+**Branch protection:** require `status`, an always-run sentinel that fails unless every other job succeeded or was skipped. A new job gates merges once it is in the sentinel's `needs`, with no ruleset edit ([0006: Gate merges on one status job](../decisions/0006-gate-merges-on-one-status-job.md)).
 
 ### conventional-pr.yml
 
@@ -269,7 +269,7 @@ Checks the pull request title, which becomes the squash commit title and release
 
 ### release.yml
 
-Runs release-please with a GitHub App token, and skips until the App is set up. App setup: [GitHub setup](../github-setup.md#set-up-the-release-app). Release steps and the changelog mapping: [Release a version](../releasing.md).
+Runs release-please with a GitHub App token ([0019: Cut releases with release-please through an App token](../decisions/0019-cut-releases-with-release-please-through-an-app-token.md)), and skips until the App is set up. App setup: [GitHub setup](../github-setup.md#set-up-the-release-app). Release steps and the changelog mapping: [Release a version](../releasing.md).
 
 ### claude.yml and deploy-docs.yml
 

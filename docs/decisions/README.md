@@ -89,6 +89,12 @@ A later ADR's Context opens with `Supersedes` or `Deprecates [ADR-NNNN](NNNN-slu
 
 Add an ADR's entry here in the same pull request as the ADR, and update the entry when the ADR's status changes. Keep entries in number order, as `- [NNNN: Title](NNNN-slug.md) (status): its one-line summary`.
 
-None yet.
+- [0006: Gate merges on one status job](0006-gate-merges-on-one-status-job.md) (accepted): an always-run `status` job in `ci.yml` stands in for every CI job as the required check
+- [0008: Split tests into lanes by runtime need](0008-split-tests-into-lanes-by-runtime-need.md) (accepted): unit, integration, smoke and eval lanes by directory, with a bare run limited to the unit lane
+- [0009: Evaluate the agent with ADK's evaluator, in process](0009-evaluate-the-agent-with-adks-evaluator-in-process.md) (accepted): `AgentEvaluator` under pytest scores the full `App` for the pull request and merge gates
+- [0013: Pin each toolchain version in one source](0013-pin-each-toolchain-version-in-one-source.md) (accepted): `.python-version` and an exact uv pin are the sources, parity tests check every copy, and `required-version` is a minor-series range
+- [0019: Cut releases with release-please through an App token](0019-cut-releases-with-release-please-through-an-app-token.md) (accepted): release-please opens release pull requests with a GitHub App token so their required checks run
+- [0020: Define the public contract as the semver API](0020-define-the-public-contract-as-the-semver-api.md) (accepted): a breaking change removes, renames or changes the meaning of a surface the contract covers
+- [0024: Keep main protection manual, with an opt-in ruleset](0024-keep-main-protection-manual-with-an-opt-in-ruleset.md) (accepted): bootstrap manages the `main` ruleset only when a team opts in, and merges require an up-to-date branch
 
 ← [Back to Documentation](../README.md)

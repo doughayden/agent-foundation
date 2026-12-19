@@ -150,7 +150,7 @@ uv lock --upgrade-package package-name
 
 ### Python version
 
-`.python-version` names the interpreter. uv reads it locally, and every CI `uv python install` step runs without a version argument so CI reads it too. Four pins can't read the file and must match it: `requires-python`, ruff `target-version` and mypy `python_version` in `pyproject.toml`, and both `FROM python:<version>-slim` stages in the `Dockerfile`. To move versions, update those pins first (`uv python pin` rejects a version outside `requires-python`), run `uv python pin X.Y`, then `uv lock` and commit everything together. `tests/unit/test_pinned_versions.py` fails if any pin drifts, or if a workflow sets its own Python version.
+`.python-version` names the interpreter. uv reads it locally, and every CI `uv python install` step runs without a version argument so CI reads it too. Four pins can't read the file and must match it: `requires-python`, ruff `target-version` and mypy `python_version` in `pyproject.toml`, and both `FROM python:<version>-slim` stages in the `Dockerfile`. To move versions, update those pins first (`uv python pin` rejects a version outside `requires-python`), run `uv python pin X.Y`, then `uv lock` and commit everything together. `tests/unit/test_pinned_versions.py` fails if any pin drifts, or if a workflow sets its own Python version ([0013: Pin each toolchain version in one source](decisions/0013-pin-each-toolchain-version-in-one-source.md)).
 
 ### uv version
 
