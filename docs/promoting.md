@@ -5,7 +5,7 @@ Promote a release to prod in production mode, roll back a bad deploy, and delete
 ## How a release reaches prod
 
 - **The release commit deploys like any merge:** merging the release pull request ([Release a version](releasing.md)) changes `pyproject.toml` and `uv.lock`, so it runs the normal merge pipeline (dev in dev-only mode, dev and stage in production mode); that merge run makes the release promotable, and in production mode its Promotion Summary prints the promotion block once stage and the judge eval pass
-- **The `vX.Y.Z` tag deploys nothing:** prod deploys only when a repository admin pushes the promotion tag `prod-vX.Y.Z` on the commit the release tag marks
+- **The `vX.Y.Z` tag deploys nothing:** prod deploys only when a repository admin pushes the promotion tag `prod-vX.Y.Z` on the commit the release tag marks ([0017: Promote to prod with an admin-pushed prod-v tag, dev-only by default](decisions/0017-promote-to-prod-with-a-prod-v-tag.md))
 - **Releases cut by hand promote the same way:** without the release App ([Release a version: Release without the App](releasing.md#release-without-the-app)), the release pull request's merge still changes `pyproject.toml` and `uv.lock` and deploys stage, and the `vX.Y.Z` tag you push marks that commit; promote it once that merge run is green
 - **Dev-only mode has no promotion:** dev deploys on every merge to `main`, and the release ends when release-please tags it
 

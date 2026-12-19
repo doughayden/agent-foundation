@@ -89,6 +89,11 @@ A later ADR's Context opens with `Supersedes` or `Deprecates [ADR-NNNN](NNNN-slu
 
 Add an ADR's entry here in the same pull request as the ADR, and update the entry when the ADR's status changes. Keep entries in number order, as `- [NNNN: Title](NNNN-slug.md) (status): its one-line summary`.
 
-None yet.
+- [0003: Deploy and promote by image digest](0003-deploy-and-promote-by-image-digest.md) (accepted): build once in dev, deploy every environment by digest and copy the digest forward instead of rebuilding
+- [0010: Gate prod promotion on the tagged commit's stage success](0010-gate-prod-promotion-on-stage-success.md) (accepted): a promotion tag fails closed unless the commit's merge run passed stage apply, stage smoke and the judge eval
+- [0011: Filter paths in two layers: a trigger denylist and a job allowlist](0011-filter-paths-in-two-layers.md) (accepted): `paths-ignore` decides whether `cd.yml` runs, and the `changes` job's allowlists decide what it builds and evaluates
+- [0014: Keep Artifact Registry tags mutable](0014-keep-registry-tags-mutable.md) (accepted): deploy only by digest and keep the registry build cache and `latest` instead of enforcing immutable tags
+- [0017: Promote to prod with an admin-pushed prod-v tag, dev-only by default](0017-promote-to-prod-with-a-prod-v-tag.md) (accepted): `vX.Y.Z` marks a release, an admin-only `prod-vX.Y.Z` tag deploys it, and stage and prod are opt-in
+- [0021: Build images only when source paths change](0021-build-images-only-when-source-changes.md) (rejected): every deployable merge builds, so every promotable commit has an image
 
 ← [Back to Documentation](../README.md)
