@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file. This projec
 
 From v0.21.0, [release-please](https://github.com/googleapis/release-please) generates each entry from the squash-merge commit titles on `main`, grouped under [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) headings ([Release a Version](docs/releasing.md)). Earlier entries were written by hand in Keep a Changelog format.
 
+## [1.2.1](https://github.com/doughayden/agent-foundation/compare/v1.2.0...v1.2.1) (2026-12-19)
+
+
+### Changed
+
+* add job timeouts and drop checkout tokens ([#466](https://github.com/doughayden/agent-foundation/issues/466)) ([e1d13e2](https://github.com/doughayden/agent-foundation/commit/e1d13e22f1fd44e389452fe4e73e012deff53eae)), closes [#444](https://github.com/doughayden/agent-foundation/issues/444)
+* converge test files with the scaffold base ([#461](https://github.com/doughayden/agent-foundation/issues/461)) ([6c7ffbd](https://github.com/doughayden/agent-foundation/commit/6c7ffbdaedd47f309377edde4af0dfe6b04afe68)), closes [#428](https://github.com/doughayden/agent-foundation/issues/428)
+
 ## [1.2.0](https://github.com/doughayden/agent-foundation/compare/v1.1.0...v1.2.0) (2026-12-18)
 
 
