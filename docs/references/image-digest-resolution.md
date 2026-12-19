@@ -80,7 +80,7 @@ gh run view ${RUN_ID} --log | grep -E "exporting manifest|exporting manifest lis
 Look for `exporting manifest sha256:...` (platform image) followed by `exporting manifest list sha256:...` (index). A rerun whose layers all report `CACHED` reproduces both digests byte-identically.
 
 > [!TIP]
-> The repo also bundles this procedure as the `verify-image-provenance` agent skill, usable with your AI coding assistant of choice.
+> The repo also bundles this procedure as the `foundation-verify-provenance` agent skill, usable with your AI coding assistant of choice.
 
 ## Console paths
 

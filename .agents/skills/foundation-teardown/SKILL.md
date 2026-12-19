@@ -1,5 +1,5 @@
 ---
-name: teardown-environment
+name: foundation-teardown
 description: Tear down one deployed environment (dev, stage or prod) by destroying its terraform/main resources while keeping its bootstrap root, registry and state bucket. Use when the user asks to destroy, tear down, decommission or reset an environment, to recover a half-finished destroy, or when a destroy fails on deletion protection, the Cloud SQL user, the service networking connection, the artifact bucket, Memory Bank memories or a subnetwork held by Cloud Run.
 ---
 

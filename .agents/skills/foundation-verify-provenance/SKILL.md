@@ -1,5 +1,5 @@
 ---
-name: verify-image-provenance
+name: foundation-verify-provenance
 description: Trace and verify Cloud Run image provenance through the digest chain (registry tag → OCI index → platform image → revision). Use whenever the user asks whether two revisions or deploys ran the same image, which commit produced a running image, why a registry tag digest differs from a Cloud Run revision digest, what an unknown/unknown platform artifact is, or when triaging a Cloud Run startup failure to distinguish a bad build from transient infrastructure — even if they don't say "digest" or "provenance".
 ---
 

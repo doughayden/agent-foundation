@@ -1,5 +1,5 @@
 ---
-name: sync-foundation
+name: foundation-sync
 description: |
   Interactive workflow for syncing upstream agent-foundation enhancements to a downstream project.
   Guides through IDE diff review, selective file checkout, and manual adaptation with HITL checkpoints.
