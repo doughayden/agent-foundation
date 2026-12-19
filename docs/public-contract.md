@@ -6,7 +6,7 @@ The template manages an agent's lifecycle: build, test, evaluate, deploy, promot
 
 ## How versions map to the contract
 
-The template follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html), with this page as its public API:
+The template follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html), with this page as its public API ([0020: Define the public contract as the semver API](decisions/0020-define-the-public-contract-as-the-semver-api.md)):
 
 - **Major:** removes, renames or changes the meaning of a covered surface
 - **Minor:** adds to a covered surface (a new optional setting, a new Terraform variable with a default, a new reusable workflow input with a default), or changes anything not covered

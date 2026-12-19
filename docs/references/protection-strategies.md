@@ -19,7 +19,7 @@ Three protection layers ensure code quality and security:
 
 ### Opt in: Bootstrap ruleset
 
-Set `protect_main_branch = true` in `terraform/bootstrap/dev/terraform.tfvars` (the dev root, which every deployment mode applies) and apply it. The root builds the ruleset from `.github/rulesets/main.json`, so it enforces exactly what [GitHub setup](../github-setup.md#what-the-ruleset-enforces) describes. The variable defaults to `false`, so bootstrap leaves branch protection alone unless you opt in.
+Set `protect_main_branch = true` in `terraform/bootstrap/dev/terraform.tfvars` (the dev root, which every deployment mode applies) and apply it. The root builds the ruleset from `.github/rulesets/main.json`, so it enforces exactly what [GitHub setup](../github-setup.md#what-the-ruleset-enforces) describes. The variable defaults to `false`, so bootstrap leaves branch protection alone unless you opt in ([0024: Keep main protection manual, with an opt-in ruleset](../decisions/0024-keep-main-protection-manual-with-an-opt-in-ruleset.md)).
 
 To move from a classic branch protection rule to the ruleset:
 
@@ -33,10 +33,6 @@ To move from a classic branch protection rule to the ruleset:
 3. Delete the classic rule: **Settings** → **Branches** → `main` → **Delete**. Rules from both apply until you do, and the stricter one wins.
 
 Once bootstrap manages the ruleset, change the rules in `main.json` and apply the dev root: the next apply reverts edits made in the GitHub UI. A rule type in `main.json` that the Terraform resource does not map fails the plan. A new setting inside an existing rule, its conditions or bypass actors needs a matching attribute in the resource, or Terraform leaves it out.
-
-### Why opt-in?
-
-Branch protection rules are repository-wide policy that varies by team: approval counts, required checks, bypass permissions, code owner enforcement. Terraform would override manual adjustments on every apply, so bootstrap manages the ruleset only when a team opts in.
 
 ## Tag protection (automated)
 

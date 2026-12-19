@@ -431,12 +431,7 @@ This template uses ADK-native evaluation deliberately. ADK's evaluator ships in 
 
 Google's `agents-cli` 2.0 bundles its own scorer, which ports ADK's metric semantics, including the same free local scorers, and runs this template's `*.evalset.json` files with their sibling `test_config.json` unchanged, by serving the agent over HTTP ([agents-cli: ADK evalsets and `test_config.json`](https://github.com/google/agents-cli/blob/v2/skills/google-agents-cli-adk-code/references/adk-eval.md)). It reads a core subset of ADK's eval config and refuses the rest, like Python custom metrics in `test_config.json`. Your eval cases need no conversion to use it.
 
-The gates stay on ADK's evaluator for four reasons:
-
-- It is the reference implementation, shipped in `google-adk`, that `agents-cli` ports
-- It runs in process under pytest, with no HTTP server to start
-- It reads the full eval config, so every criterion and option ADK documents works in the gates
-- The gates depend only on the `google-adk` pin, not on a second tool's release line
+The gates stay on ADK's evaluator ([0009: Evaluate the agent with ADK's evaluator, in process](../decisions/0009-evaluate-the-agent-with-adks-evaluator-in-process.md)).
 
 Use `agents-cli` beside the gates for what they do not do ([agents-cli: Evaluation](https://google.github.io/agents-cli/guide/evaluation/)). `agents-cli eval compare` diffs two runs with per-metric deltas, significance tests and per-case changes, and it reads the results `adk eval` writes (see "The CLI: `adk eval`" above); `agents-cli eval analyze` clusters failures. Both are optional tools for a growing suite, not part of the gates.
 
