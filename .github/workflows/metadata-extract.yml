@@ -19,6 +19,7 @@ jobs:
   extract-metadata:
     name: Extract Build Metadata
     runs-on: ubuntu-latest
+    timeout-minutes: 5  # Typical run: <15s (full-history checkout and git reads). 5 min is generous buffer
     outputs:
       tags: ${{ steps.extract.outputs.tags }}
     steps:
@@ -26,6 +27,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Extract metadata
         id: extract

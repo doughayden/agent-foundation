@@ -18,6 +18,8 @@
 #     consumer adds under src/, like a prompt fragment
 #   - deploy lists every reusable workflow this file calls, tag-only ones included, and
 #     every scripts/ file they run; judge-eval.yml belongs only to eval
+#   - The changes checkout keeps its token: on push, paths-filter fetches the previous
+#     commit from origin, which needs auth in a private repo (this public repo never fails)
 #
 # A new push to a pull request cancels its in-progress run; runs on main never cancel.
 # Terraform applies queue per environment on their own job-level group.

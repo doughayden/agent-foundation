@@ -40,6 +40,7 @@ jobs:
   resolve:
     name: Resolve ${{ inputs.environment }}
     runs-on: ubuntu-latest
+    timeout-minutes: 5  # Typical run: <30s (registry digest lookup). 5 min is generous buffer
     environment: ${{ inputs.environment }}
     outputs:
       digest: ${{ steps.resolve.outputs.digest }}
