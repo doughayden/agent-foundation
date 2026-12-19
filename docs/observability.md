@@ -69,7 +69,7 @@ Install the [Google Cloud Code extension](https://cloud.google.com/code/docs/vsc
 
 `server.py` calls `configure_telemetry()` before `get_fast_api_app()`. It builds the resource and the tracer, logger and meter providers (the meter provider only when the resource has `cloud.region`), sets them globally, and instruments logging. `telemetry.py` replaces ADK's internal telemetry setup with a function that only attaches the web UI's span and log processors to those providers, so ADK builds no providers, exporters or instrumentation of its own.
 
-Design decisions, the ADK patch, and dependencies: [OpenTelemetry architecture](references/opentelemetry-architecture.md).
+The ADK patch, export details and dependencies: [OpenTelemetry architecture](references/opentelemetry-architecture.md). Why the template owns the providers: [0015: Own the OpenTelemetry providers and keep user content off Cloud Run stdout](decisions/0015-own-the-opentelemetry-providers.md).
 
 ### Resource attributes
 
@@ -109,7 +109,7 @@ The traffic policy fires on a spike rather than on silence: an idle environment 
 
 `LoggingCallbacks` (in `callbacks.py`) logs agent lifecycle events (start/end, model calls, tool invocations) with automatic trace context correlation.
 
-ADK's `LoggingPlugin` prints a readable trace of every callback to stdout, including user content, outside `LOG_LEVEL` and the content-capture settings. `build_plugins()` (in `plugins.py`) registers it only off Cloud Run: in `uv run server`, Docker Compose, `adk web` and the eval lane, locally and in CI. Deployed services rely on `LoggingCallbacks` for lifecycle, ADK spans and GenAI event records for structure, timing and token usage, and the capture mode for content. A consumer deploying outside Cloud Run registers the plugin there too.
+ADK's `LoggingPlugin` prints a readable trace of every callback to stdout, including user content, outside `LOG_LEVEL` and the content-capture settings. `build_plugins()` (in `plugins.py`) registers it only off Cloud Run ([0015: Own the OpenTelemetry providers and keep user content off Cloud Run stdout](decisions/0015-own-the-opentelemetry-providers.md)): in `uv run server`, Docker Compose, `adk web` and the eval lane, locally and in CI. Deployed services rely on `LoggingCallbacks` for lifecycle, ADK spans and GenAI event records for structure, timing and token usage, and the capture mode for content. A consumer deploying outside Cloud Run registers the plugin there too.
 
 ### Gen AI usage attributes
 

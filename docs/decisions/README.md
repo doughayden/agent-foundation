@@ -89,6 +89,10 @@ A later ADR's Context opens with `Supersedes` or `Deprecates [ADR-NNNN](NNNN-slu
 
 Add an ADR's entry here in the same pull request as the ADR, and update the entry when the ADR's status changes. Keep entries in number order, as `- [NNNN: Title](NNNN-slug.md) (status): its one-line summary`.
 
-None yet.
+- [0012: Load settings with pydantic-settings, the shell winning over .env](0012-load-settings-with-pydantic-settings.md) (accepted): typed `ServerEnv` fields named after their variables, and one `load_dotenv` that never overrides a set variable
+- [0015: Own the OpenTelemetry providers and keep user content off Cloud Run stdout](0015-own-the-opentelemetry-providers.md) (accepted): app-built providers exporting to the Telemetry API, a sampler that records every turn, and `LoggingPlugin` only off Cloud Run
+- [0016: Split the Docker image into venv and source layers](0016-split-the-image-into-venv-and-source-layers.md) (accepted): no project install, so a source edit invalidates only the `src` layer
+- [0022: Keep runtime config per environment in version control](0022-keep-runtime-config-per-environment-in-version-control.md) (accepted): Cloud Run variables per environment in `terraform/main/env.tf`, reviewed and planned like other infrastructure
+- [0023: Make readiness depend on the database](0023-make-readiness-depend-on-the-database.md) (rejected): `/health` stays dependency-free, since database failures usually hit every instance at once
 
 ← [Back to Documentation](../README.md)

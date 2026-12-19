@@ -367,7 +367,7 @@ Set in GitHub Actions > Secrets and variables > Actions. Both select the model a
 
 ### Precedence
 
-The environment wins over `.env`, everywhere `.env` is read:
+The environment wins over `.env`, everywhere `.env` is read ([0012: Load settings with pydantic-settings, the shell winning over .env](decisions/0012-load-settings-with-pydantic-settings.md)):
 
 1. `initialize_environment()` (`config.py`) runs first in `server.py`. It finds `.env` by searching upward from the working directory and copies it into `os.environ` with python-dotenv's `load_dotenv()`, without overriding any variable already set. `ServerEnv` then reads `os.environ`; `.env` keys it does not define are ignored.
 2. ADK's agent loader then finds `.env` by searching upward from the agent's package and loads it with `override=True`, but first snapshots every variable already in `os.environ` and restores those after loading. Everything `initialize_environment()` set is in that snapshot, so ADK only adds keys that neither the environment nor the working directory's `.env` set. `adk web`, `adk api_server` and `adk run` skip step 1, so there ADK's loader is the only one.
