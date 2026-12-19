@@ -36,7 +36,7 @@ The app connects to `localhost:5432` through the IAP tunnel, same as Docker Comp
 
 ## Select Agent Engine for sessions
 
-Cloud SQL is the default session backend in deployed environments. To use Agent Engine for sessions instead (the managed ADK session service), set `SESSION_SERVICE_URI` to an `agentengine://` URI:
+Cloud SQL is the default session backend in deployed environments ([0004: Store sessions in Cloud SQL through DatabaseSessionService](../decisions/0004-store-sessions-in-cloud-sql.md)). To use Agent Engine for sessions instead (the managed ADK session service), set `SESSION_SERVICE_URI` to an `agentengine://` URI:
 
 ```bash
 SESSION_SERVICE_URI=agentengine://projects/YOUR_PROJECT_ID/locations/YOUR_LOCATION/reasoningEngines/YOUR_ENGINE_ID

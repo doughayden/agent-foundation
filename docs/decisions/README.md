@@ -89,6 +89,11 @@ A later ADR's Context opens with `Supersedes` or `Deprecates [ADR-NNNN](NNNN-slu
 
 Add an ADR's entry here in the same pull request as the ADR, and update the entry when the ADR's status changes. Keep entries in number order, as `- [NNNN: Title](NNNN-slug.md) (status): its one-line summary`.
 
-None yet.
+- [0001: Split Terraform into pre-bootstrap, bootstrap and main roots](0001-split-terraform-into-three-roots.md) (accepted): privileged one-time setup stays out of CI/CD, and every root but pre-bootstrap uses remote state
+- [0002: Authenticate CI with Workload Identity Federation scoped to GitHub environments](0002-authenticate-ci-with-environment-scoped-wif.md) (accepted): keyless CI credentials, and each project accepts only its own environments' jobs
+- [0004: Store sessions in Cloud SQL through DatabaseSessionService](0004-store-sessions-in-cloud-sql.md) (accepted): sessions live in Postgres, bounded on the server and open to standard tooling
+- [0005: Keep Cloud SQL on private IP behind an IAP bastion](0005-keep-cloud-sql-on-private-ip.md) (accepted): no public database endpoint, with developer access through one IAP tunnel
+- [0007: Expire sessions with a pg_cron DELETE sweep](0007-expire-sessions-with-a-pg-cron-sweep.md) (accepted): a daily database job bounds session growth with no application code or schema change
+- [0018: Split prod WIF roles between prod and prod-apply](0018-split-prod-wif-roles.md) (rejected): the split would not close the plan-artifact path, so prod keeps one role set
 
 ← [Back to Documentation](../README.md)

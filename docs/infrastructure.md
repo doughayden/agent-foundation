@@ -152,6 +152,8 @@ See [Observability](observability.md) for query examples and trace analysis.
 
 ## Terraform structure
 
+Why the infrastructure splits into three roots: [0001: Split Terraform into pre-bootstrap, bootstrap and main roots](decisions/0001-split-terraform-into-three-roots.md).
+
 **Bootstrap module** (`terraform/bootstrap/{dev,stage,prod}/`):
 - One-time CI/CD infrastructure per environment (WIF, Artifact Registry, GitHub environments/variables)
 - Remote state in GCS (buckets created by pre-bootstrap, which keeps local state), runs manually by infrastructure owners

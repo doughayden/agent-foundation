@@ -282,7 +282,7 @@ Runs release-please with a GitHub App token, and skips until the App is set up. 
 
 ## Authentication
 
-**Workload Identity Federation (WIF):**
+**Workload Identity Federation (WIF)** ([0002: Authenticate CI with Workload Identity Federation scoped to GitHub environments](../decisions/0002-authenticate-ci-with-environment-scoped-wif.md)):
 - Keyless authentication (no service account keys)
 - GitHub Actions requests OIDC token
 - GCP validates against WIF provider
