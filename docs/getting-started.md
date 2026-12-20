@@ -92,7 +92,7 @@ Local options and connecting to deployed resources: [Development](development.md
 | Eval | `uv run pytest tests/eval -m "deterministic"` | The agent against the real model; needs Vertex AI credentials and costs money |
 | Smoke | `uv run pytest tests/smoke` | A deployed service, end to end; needs its URL ([Smoke tests](references/smoke-tests.md)) |
 
-`uv run pytest --cov` runs the unit lane and requires 100% coverage. Add `--log-cli-level=DEBUG` to any run for live logs. Lane details: [Testing strategy](references/testing.md).
+`uv run pytest --cov` runs the default run, the unit lane alone, and requires 100% coverage. Every other lane runs only by its path. Add `--log-cli-level=DEBUG` to any run for live logs. Lane details: [Testing strategy](references/testing.md).
 
 ## Bootstrap CI/CD
 

@@ -69,4 +69,8 @@ Integration stays outside the coverage gate, so the CI `quality` and `integratio
 - `pyproject.toml` `[tool.pytest.ini_options]`, `tests/AGENTS.md`
 - [Public contract](../public-contract.md)
 
+## Updates
+
+- 2026-12-19: Integration and smoke lose their `integration` and `smoke` markers, so folders alone select those lanes; markers now label only properties that cut across folders, like the eval lane's `deterministic` and `judge`. Sibling Python templates adopted the unit-only bare run, so the v2.0.0 switch in #465 no longer converges anything
+
 ← [Back to Decisions](README.md) | [Documentation](../README.md)

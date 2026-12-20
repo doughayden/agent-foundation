@@ -1,9 +1,16 @@
-# Runs every pre-commit file hook and the tests on each pull request and push to main.
+# Runs on each pull request and push to main. `quality` runs every pre-commit file hook
+# and the default pytest run (testpaths) with the coverage gate.
+# Each other test lane that runs on pull requests gets its own job running
+# `uv run pytest tests/<lane>`, with only the services and secrets that lane needs.
+# Add the job with the lane's first test: pytest exits 5 when it collects no tests.
+# A lane job sets `needs: changes` and
+# `if: needs.changes.outputs.code == 'true' && needs.changes.outputs.release_pr != 'true'`,
+# so it skips release PRs and changes outside the code paths; `status` reports why.
 # `status` is CI's only required check in the main ruleset.
 # Every other job goes in its `needs`, so a new job, conditional or not, gates merges
 # without a ruleset edit. A needed job that was skipped, not failed, passes.
 # The changes checkout keeps its token: on push, paths-filter fetches the previous
-# commit from origin, which needs auth in a private repo (this public repo never fails).
+# commit from origin, which needs auth in a private repo.
 # Required checks: docs/github-setup.md
 name: CI
 
@@ -81,7 +88,7 @@ jobs:
 
       - name: Install dependencies
         id: install
-        run: uv sync --all-extras --locked
+        run: uv sync --locked
 
       - name: Cache pre-commit hook environments
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
@@ -142,7 +149,7 @@ jobs:
         run: uv python install
 
       - name: Install dependencies
-        run: uv sync --all-extras --locked
+        run: uv sync --locked
 
       - name: Run integration tests
         run: uv run pytest tests/integration
@@ -183,7 +190,7 @@ jobs:
         run: uv python install
 
       - name: Install dependencies
-        run: uv sync --all-extras --locked
+        run: uv sync --locked
 
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093  # v3.0.0
@@ -221,8 +228,8 @@ jobs:
           else
             exit 0
           fi
-          echo "::notice title=Integration and agent evals skipped::${reason}"
-          echo "⏭️ Integration and agent evals skipped - ${reason}"
+          echo "::notice title=Lane jobs skipped::${reason}"
+          echo "⏭️ Lane jobs skipped - ${reason}"
 
       - name: Require every needed job to pass or skip
         env:
