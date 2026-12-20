@@ -1,5 +1,6 @@
 # Orchestrates build, deploy and promotion. A pull request that changes deployable files
-# builds an image and plans dev.
+# builds an image and plans dev. A release-please pull request skips build, and with it
+# every deploy job, dev-plan included; its merge run builds and plans.
 # A merge to main deploys and smokes dev (and stage in production mode) and runs the
 # judge gate. A prod-vX.Y.Z tag promotes stage's digest to prod behind
 # require-stage-success and the prod-apply approval. Every deploy takes an image digest,

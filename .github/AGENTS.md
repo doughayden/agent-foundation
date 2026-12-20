@@ -12,6 +12,7 @@ Rules for `.github/`: workflows, Dependabot, CODEOWNERS and the `main` ruleset.
 - `workflows/claude.yml` has no group: each run answers its own request (its header)
 - `timeout-minutes` on every job, with a trailing `# Typical run: ...` comment
 - `persist-credentials: false` on every checkout, unless a later step uses the checkout token (a docs deploy that pushes to `gh-pages`, or `dorny/paths-filter` fetching the pushed range from origin, which needs auth in a private repo), with the reason in the workflow header
+- Run each test lane that gates pull requests, other than the default run, as its own `workflows/ci.yml` job (`uv run pytest tests/<lane>`), added with the lane's first test, since pytest exits 5 on an empty lane
 - `release.yml` skips until the release App's variable exists (`docs/github-setup.md`)
 - Optional overrides resolve `inputs.X || vars.X` once in job-level `env:` and steps read `${{ env.X }}`
 - Summary steps stream and capture in one pass: `cmd | tee "$FILE"` and `${PIPESTATUS[0]}` for the command's exit code; export context to shell variables first, check for empty outputs before rendering (`workflows/judge-eval.yml`)
@@ -36,7 +37,7 @@ Rules for `.github/`: workflows, Dependabot, CODEOWNERS and the `main` ruleset.
 - Add every new CI job, conditional or not, to the `status` job's `needs` in `workflows/ci.yml`, or it never gates a merge
 - `status` runs with `if: always()`, so a failed or skipped job still reaches the gate and fails it
 - `title` runs `scripts/check-pr-title.sh` (format, then codespell) on the PR title through `uv run --locked --only-dev`, rerunning on `edited` without rerunning CI; the `commit-msg` pre-commit hook runs the same script, so change the allowed types there once
-- **Release-please PRs** (`release_pr`: bot author AND bot sender AND `release-please--` branch; never the branch alone, so a human push runs every check) skip `integration`, `agent-eval` and `cd.yml`'s `build` (so `dev-plan`); the merge run is unchanged
+- **Release-please PRs** (`release_pr`: bot author AND bot sender AND `release-please--` branch; never the branch alone, so a human push runs every check) skip every job gated on `release_pr`, like each lane job; the merge run is unchanged
 
 ## Release
 
