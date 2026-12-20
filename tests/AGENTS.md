@@ -51,9 +51,9 @@ Rules for writing and changing tests under `tests/`. Lane commands: `docs/gettin
 - Prefer clear tests over strict typing: duck-typed mocks are fine, and relax a mypy or ruff rule for tests when it costs clarity
 - Expect a Pydantic `ValidationError` at `model_validate()`
 
-## Lane selection
+## Lane references
 
-Lanes select by explicit path; `testpaths = ["tests/unit"]` keeps a bare `pytest` off Postgres. Only `unit` carries the `--cov` 100% gate. Credential posture is per lane (`docs/references/testing.md` Directory structure). Coverage exclusions: `docs/references/code-quality.md` Coverage configuration; mypy overrides: `docs/references/code-quality.md` Test suite typing strategy.
+Credential posture is per lane (`docs/references/testing.md` Directory structure). Coverage exclusions: `docs/references/code-quality.md` Coverage configuration; mypy overrides: `docs/references/code-quality.md` Test suite typing strategy.
 
 ## Eval lane
 

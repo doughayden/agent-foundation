@@ -1,6 +1,6 @@
 # AGENTS.md: Terraform
 
-Rules for editing `terraform/`. **Template Internals:** everything here except `terraform/main/services.tf`, `terraform/main/iam.tf`, `terraform/main/env.tf` and the `terraform/main/monitoring.tf` locals (the consumer extension points, see root `AGENTS.md` Consumer extension points). Cross-cutting rules live in the root `AGENTS.md`.
+Rules for editing `terraform/`.
 
 ## Conventions
 

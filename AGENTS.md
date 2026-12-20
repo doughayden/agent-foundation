@@ -25,7 +25,7 @@ Read the matching file before working in its directory. Claude Code also loads i
 
 | File | Covers | Ownership |
 |---|---|---|
-| `.github/AGENTS.md` | Workflow patterns and header rule, orchestration, path filters, stage-success gate, required checks, release automation, pins, actionlint | Template Internals |
+| `.github/AGENTS.md` | Workflow patterns and header rule, orchestration, path filters, stage-success gate, required checks, pins, actionlint | Template Internals |
 | `docs/AGENTS.md` | Doc structure, where content lives, writing style, Markdown, alerts | Template Internals |
 | `src/AGENTS.md` | Module layout, typing, comments and docstrings, lint and coverage exclusions, monkey-patching, mypy imports, asyncpg binds | Consumer-owned |
 | `scripts/AGENTS.md` | Shell scripts shared by CI, hooks and people: writing and testing rules | Template Internals |
@@ -157,7 +157,7 @@ Test-writing rules (lanes, eval gate, fixtures, mocks, organization): `tests/AGE
 ## Workflow
 
 - **Deployment modes:** dev-only (default, `production_mode: false` in `cd.yml`'s config job) deploys to dev on merge. Production mode (`production_mode: true`) deploys dev+stage on merge, prod on an admin-pushed `prod-vX.Y.Z` promotion tag (on the commit a `vX.Y.Z` release tag marks; `v*` alone deploys nothing) with approval gate: `docs/infrastructure.md`
-- **Template Internals:** orchestration, the stage-success gate, release automation, required checks and workflow patterns: `.github/AGENTS.md`. Terraform bootstrap and main module: `terraform/AGENTS.md`
+- **Template Internals:** orchestration, the stage-success gate, required checks and workflow patterns: `.github/AGENTS.md`. Terraform bootstrap and main module: `terraform/AGENTS.md`
 - **Pre-commit:** hooks live in `.pre-commit-config.yaml`; **`terraform validate` is deliberately NOT a hook** (per-root init; CI validates); version sources per hook (`autoupdate` is a no-op for `language: system`) and tenv: `docs/development.md` Pre-commit hooks
 - **Pins:** a version pinned in two places follows `CONTRIBUTING.md` Versions (parity cases in `tests/unit/test_pinned_versions.py`)
 - **Terraform version:** `.terraform-version` (exact `X.Y.Z`) is the single pin for tenv and every CI `setup-terraform` step; `TestTerraformVersionPin` fails on a hard-coded `terraform_version`; **NEVER set a Terraform version literal in a workflow**; `required_version` in each root stays a range
