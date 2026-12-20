@@ -75,11 +75,9 @@ READINESS_INTERVAL = 3.0
 # Per-request timeout for the live client once the revision is serving
 CLIENT_TIMEOUT = 30.0
 
-pytestmark = [
-    # The client fixture is session-scoped (one connection per run); its async setup
-    # and these tests must share one event loop.
-    pytest.mark.asyncio(loop_scope="session"),
-]
+# The client fixture is session-scoped (one connection per run); its async setup
+# and these tests must share one event loop.
+pytestmark = pytest.mark.asyncio(loop_scope="session")
 
 
 async def _wait_until_serving(http_client: AsyncClient) -> None:
