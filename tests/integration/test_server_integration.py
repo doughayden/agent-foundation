@@ -11,9 +11,9 @@ real ``postgresql+asyncpg://`` session service and drives it in-process with htt
 ``ASGITransport``. Only the LLM is replaced (``root_agent.model`` -> ``MockLlm``) so the
 run path persists and reads session state without a network call or cost.
 
-Every test carries two module-level marks (``pytestmark``): ``integration`` (the lane
-runs only by explicit path, ``uv run pytest tests/integration``) and
-``asyncio(loop_scope="session")``. The session loop scope is required because the
+The lane runs only by explicit path, ``uv run pytest tests/integration``. Every test
+carries the module-level mark ``asyncio(loop_scope="session")`` (``pytestmark``). The
+session loop scope is required because the
 ``integration_app`` and ``client`` fixtures are session-scoped (one connection pool per
 run): their async setup and these tests must share one event loop, or the pool's asyncpg
 connections get created on a loop that's closed before engine disposal.
@@ -204,10 +204,7 @@ async def client(integration_app: FastAPI) -> AsyncIterator[AsyncClient]:
         yield c
 
 
-pytestmark = [
-    pytest.mark.integration,
-    pytest.mark.asyncio(loop_scope="session"),
-]
+pytestmark = pytest.mark.asyncio(loop_scope="session")
 
 
 class TestSessionLifecycle:

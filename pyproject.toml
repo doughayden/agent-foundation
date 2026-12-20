@@ -141,11 +141,8 @@ addopts = "--import-mode=importlib --strict-markers"
 # Bare `pytest` runs only the fast, deterministic unit lane; other lanes run by
 # explicit path (e.g. `uv run pytest tests/integration`) — see AGENTS.md Testing
 testpaths = ["tests/unit"]
-# Registered markers (pytest-native categorization) enable `-m` selection like
-# `-m "not integration"`; lanes themselves still run by explicit path above
+# Markers label properties that cut across folders, never a lane
 markers = [
-    "integration: requires a real external resource (e.g. Postgres); no LLM or cloud",
-    "smoke: requires a live deployed service URL",
     "deterministic: eval case scored by exact/ROUGE match (the PR gate)",
     "judge: eval case scored by an LLM judge (non-deterministic; adds the Gen AI eval service)",
     "liveness: eval preflight probing a model endpoint; never a behavioral result",

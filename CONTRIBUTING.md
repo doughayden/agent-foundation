@@ -31,7 +31,7 @@ uv run pre-commit run --all-files
 uv run pytest --cov
 ```
 
-A new CI job goes in the `status` job's `needs`, since `status` is CI's only check that `main` requires. The test suite requires 100% coverage. [Getting started](docs/getting-started.md#test) explains the unit, integration and smoke lanes.
+A new CI job goes in the `status` job's `needs`, since `status` is CI's only check that `main` requires. The unit lane requires 100% coverage. [Getting started](docs/getting-started.md#test) explains the unit, integration and smoke lanes.
 
 > [!WARNING]
 > Never commit `.env` files, credentials or keys. Anything committed stays in the Git history even after you delete it.

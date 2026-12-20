@@ -4,16 +4,18 @@ Rules for writing and changing tests under `tests/`. Lane commands: `docs/gettin
 
 ## Lanes and coverage
 
-- Put each test in the lane its runtime needs: `tests/unit/` runs in-process with no network or credentials, `tests/integration/` runs against the real libraries and local services the project depends on (like a Postgres container), faking only remote calls that need the network or cost money; a test that needs a running stack, with nothing faked, belongs in `tests/smoke/`; add a lane, with its own registered marker, for a runtime need none of these cover (like real credentials for a paid API)
-- Put end-to-end tests against a running stack in `tests/smoke/`, marked per module with `pytestmark = pytest.mark.smoke`; the default run excludes them; register any new marker in `[tool.pytest.ini_options] markers`, since `--strict-markers` rejects unknown ones
+- Put each test in the lane its runtime needs: `tests/unit/` runs in-process with no network or credentials, `tests/integration/` runs against the real libraries and local services the project depends on (like a Postgres container), faking only remote calls that need the network or cost money; a test that needs a running stack, with nothing faked, belongs in `tests/smoke/`; add a lane folder for a runtime need none of these cover (like real credentials for a paid API)
+- Folders select lanes: `testpaths` holds only `tests/unit`, so a bare `pytest` runs the unit lane alone and every other lane runs by its path (`uv run pytest tests/<lane>`); a lane that needs credentials fails without them, never skips, so a missing secret can't pass
+- Markers label properties that cut across folders (like `slow`), never a lane; register each in `[tool.pytest.ini_options] markers`, since `--strict-markers` rejects unknown ones
 - Unit tests make zero real API calls: patch each client so a real call fails, and assert on `caplog` records where the code logs its calls
-- **100% coverage required:** exclude with `exclude_also` line patterns in `pyproject.toml` first; omit a whole file only when it's wiring another lane runs, named in its comment
+- **100% coverage required on the unit lane:** exclude with `exclude_also` line patterns in `pyproject.toml` first; omit a whole file only when it's wiring another lane runs, named in its comment
 - Test behaviors, error conditions and edge cases, not just statement coverage; close a coverage gap by testing real behavior or restructuring the code, never with a test that only exercises wiring
 
 ## Conftests and pytest_configure()
 
 - **No shared `tests/conftest.py`, even for a benign shared value:** a later `pytest_configure` there could silently suppress a credentialed lane's credentials; duplicate a cross-lane value per lane instead
 - Reusable fixtures live in each lane's `conftest.py`; after writing tests, check that shared setup moved into fixtures there
+- Keep a lane to one test module where reasonable, with its fixtures in that module; add the lane's `conftest.py` only for a pytest hook (like `pytest_configure`) or for fixtures that several modules share
 - **NEVER import from `conftest.py`** in a test module (mock classes, constants, helpers): use or add a fixture
 - Set up the test environment in `pytest_configure()`, which runs before collection imports source modules; `unittest.mock` is right there (like patching `google.auth.default` before collection), since pytest-mock isn't loaded yet
 - Assign test environment variables directly: `os.environ["VAR"] = "value"`, never `setdefault()`

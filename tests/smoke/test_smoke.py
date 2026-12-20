@@ -76,7 +76,6 @@ READINESS_INTERVAL = 3.0
 CLIENT_TIMEOUT = 30.0
 
 pytestmark = [
-    pytest.mark.smoke,
     # The client fixture is session-scoped (one connection per run); its async setup
     # and these tests must share one event loop.
     pytest.mark.asyncio(loop_scope="session"),
