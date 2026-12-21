@@ -50,6 +50,7 @@ Base template repo. Run `uv run init_template.py --dry-run` (preview) or `uv run
 # Local
 uv run pre-commit install                   # First setup (uv run syncs the environment)
 uv run server                               # API at 127.0.0.1:8000, local .adk/ storage
+uv run build-index                          # Rebuild the knowledge base index after a corpus edit (Vertex AI creds)
 LOG_LEVEL=DEBUG uv run server               # Debug mode
 docker compose up --build --watch           # Against deployed resources (bastion tunnel)
 
@@ -114,6 +115,7 @@ Entry-point map for "I want to add X". Each row points to the file where the cha
 | Add a callback | `callbacks.py` | ADK callbacks return `None` to observe, or a modified value to mutate/short-circuit; choose per intent |
 | Customize agent instructions | `prompt.py` | InstructionProvider (signature and test pattern: `tests/AGENTS.md` ADK mocks and patterns). **Keep per-turn-volatile values (time, request IDs) out of it**: the string is the cached prefix, so volatility busts prompt caching every turn; expose time via a tool (`get_current_time`) |
 | Change the model call timeout | `ROOT_AGENT_MODEL_TIMEOUT_MS` in `agent.py`; judge criteria's `judge_model_config.http_options.timeout` in `full_eval_config.json` and `user_sim_config.json` | Per-call cap (ms) in evals AND the deployed service, never retried. Size it per `docs/development.md` Model call timeout, not a template default; eval retries: `docs/references/agent-evals.md` Timeouts and retries |
+| Change the knowledge base | Markdown in `knowledge_base/`, then `uv run build-index` | Commit the rebuilt `index.json` and `index.meta.json` with the corpus edit (the unit lane fails on a stale index); embedding model and size are constants in `retrieval.py`. Replacing the corpus also means the tool docstring, the prompt and the knowledge base eval cases: `docs/development.md` Knowledge base |
 | Swap the LLM | `ROOT_AGENT_MODEL` in `agent.py` | A model string covers Gemini/Claude/Vertex-hosted; other connectors need the matching ADK extra and a connector instance ([ADK models](https://adk.dev/agents/models/)) |
 
 **Contract surfaces** (covered by `docs/public-contract.md`: a change that removes, renames or changes the meaning of one is breaking):

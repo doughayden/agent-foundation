@@ -1,0 +1,6 @@
+{
+  "corpus_sha256": "606cdb0db5bf0eb5f509db9c913a7fa128deea08b0deab3fb06d905e12200289",
+  "embedding_model": "gemini-embedding-001",
+  "embedding_dimensions": 256,
+  "chunk_count": 16
+}

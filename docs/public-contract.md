@@ -46,7 +46,7 @@ A change that removes, renames or changes the meaning of anything in this sectio
 - Inputs and outputs of the reusable workflows a consumer calls from its own jobs: `docker-build.yml`, `pull-and-promote.yml` and `resolve-image-digest.yml`
 
 **Eval gate:**
-- Eval sets in `tests/eval/data/*.evalset.json`, the `deterministic` and `judge` markers, and which config file gates which marker (`test_config.json`, `full_eval_config.json`, `user_sim_config.json`)
+- Eval sets in `tests/eval/data/*.evalset.json`, the `deterministic` and `judge` markers, and which config file gates which marker (`test_config.json`, `full_eval_config.json`, `knowledge_base_eval_config.json`, `user_sim_config.json`)
 - The lane's exit codes: 1 for a score below threshold, `EVAL_ERROR_EXIT_CODE` for an unscored run ([Agent evals: The CI gates](references/agent-evals.md#the-ci-gates))
 
 **Commands and prerequisites:**

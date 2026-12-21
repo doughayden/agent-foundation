@@ -21,10 +21,12 @@ Eval inference runs the full `App` with its plugins applied, so evals score the 
 
 | File | What it is |
 |---|---|
-| `template_agent.evalset.json` | The gate eval set: a single-turn case and a scripted two-turn case |
+| `template_agent.evalset.json` | The template eval set, scored by both gates: a single-turn case and a scripted two-turn case |
+| `knowledge_base.evalset.json` | Knowledge base questions with fixed reference answers, scored by the merge gate |
 | `simple_time_query.test.json` | The `.test.json` single-file format, for `adk test` |
 | `test_config.json` | Deterministic gate criteria |
-| `full_eval_config.json` | Merge-gate criteria: judge, rubric, hallucination, safety, and whole-conversation `multi_turn_*` metrics |
+| `full_eval_config.json` | Merge-gate criteria for the template set: judge, rubric, hallucination, safety, and whole-conversation `multi_turn_*` metrics |
+| `knowledge_base_eval_config.json` | Merge-gate criteria for the knowledge base set: `final_response_match_v2`, rubric, hallucination and safety metrics |
 | `conversation_scenarios.json` | User-simulation scenarios (a pre-built and a custom persona) |
 | `session_input.json` | Session seed for user-simulation cases |
 | `user_sim_config.json` | User-simulation criteria plus simulator config |
@@ -189,18 +191,18 @@ The PR gate uses only judge-free, deterministic metrics; the merge gate adds the
 |---|---|---|---|
 | `tool_trajectory_avg_score` | deterministic | `test_config` | PR |
 | `response_match_score` | deterministic (ROUGE-1) | `test_config` | PR |
-| `final_response_match_v2` | LLM judge vs reference | not shipped | none |
-| `rubric_based_final_response_quality_v1` | LLM judge vs rubrics | `full` | merge |
-| `rubric_based_tool_use_quality_v1` | LLM judge vs rubrics | `full` | merge |
-| `hallucinations_v1` | LLM judge (groundedness) | `full`, `user_sim` | merge |
-| `safety_v1` | eval service | `full`, `user_sim` | merge |
+| `final_response_match_v2` | LLM judge vs reference | `knowledge_base` | merge |
+| `rubric_based_final_response_quality_v1` | LLM judge vs rubrics | `full`, `knowledge_base` | merge |
+| `rubric_based_tool_use_quality_v1` | LLM judge vs rubrics | `full`, `knowledge_base` | merge |
+| `hallucinations_v1` | LLM judge (groundedness) | `full`, `knowledge_base`, `user_sim` | merge |
+| `safety_v1` | eval service | `full`, `knowledge_base`, `user_sim` | merge |
 | `per_turn_user_simulator_quality_v1` | LLM judge | `user_sim` | none |
 | `multi_turn_task_success_v1` | eval service | `full`, `user_sim` | merge |
 | `multi_turn_trajectory_quality_v1` | eval service | `full`, `user_sim` | merge |
 | `multi_turn_tool_use_quality_v1` | eval service | `full`, `user_sim` | merge |
 | `rubric_based_multi_turn_trajectory_quality_v1` | LLM judge vs rubrics | not shipped | none |
 
-"Merge" means the `judge-eval` job on merge to main, which scores `full_eval_config.json`. The two deterministic criteria are deliberately not in that file: the PR gate already scores them, and re-scoring them at `JUDGE_NUM_RUNS` would quietly make an exact-match threshold demand five perfect runs where the PR gate demands two, a merge-only failure the PR gate could never reproduce. It blocks only in production mode. `final_response_match_v2` is listed for reference but is deliberately absent from the shipped config, for the reason in "Limits and gotchas" below. `rubric_based_multi_turn_trajectory_quality_v1` is absent until ADK serializes tool results that are not plain JSON ([google/adk-python#7888](https://github.com/google/adk-python/issues/7888)): `load_memory` returns a pydantic model, and the metric goes unscored on every run where the agent calls it.
+"Merge" means the `judge-eval` job on merge to main, which scores the template set with `full_eval_config.json` and the knowledge base set with `knowledge_base_eval_config.json`. The two deterministic criteria are deliberately not in either file: the PR gate already scores them, and re-scoring them at `JUDGE_NUM_RUNS` would quietly make an exact-match threshold demand five perfect runs where the PR gate demands two, a merge-only failure the PR gate could never reproduce. It blocks only in production mode. `final_response_match_v2` scores only the knowledge base set, whose answers are fixed; "Limits and gotchas" below says why it stays out of `full_eval_config.json`. `rubric_based_multi_turn_trajectory_quality_v1` is absent until ADK serializes tool results that are not plain JSON ([google/adk-python#7888](https://github.com/google/adk-python/issues/7888)): `load_memory` returns a pydantic model, and the metric goes unscored on every run where the agent calls it.
 
 Reference-based metrics need an expected response, so they do not combine with user simulation.
 
@@ -279,7 +281,7 @@ The service derives its rubrics from the agent's instructions, so every rule in 
 
 LLM calls are `num_samples` per invocation per metric. One judge call carries every rubric in that metric, so rubric count does not multiply calls. `hallucinations_v1` is fixed at two calls per response (a segmenter and a validator) and ignores `num_samples` entirely.
 
-Per merge run, for the shipped config's single-turn case (1 invocation) and two-turn case (2 invocations) at `JUDGE_NUM_RUNS = 5`:
+Per merge run, for the template set's single-turn case (1 invocation) and two-turn case (2 invocations) at `JUDGE_NUM_RUNS = 5`:
 
 | Metric | Calls per run (single-turn + two-turn) | Total |
 |---|---|---|
@@ -289,10 +291,22 @@ Per merge run, for the shipped config's single-turn case (1 invocation) and two-
 | `safety_v1` | 1 + 2 eval-service calls | 15 |
 | each `multi_turn_*` metric | 1 + 1 eval-service calls | 10 |
 
+The knowledge base set adds three single-turn cases scored with `knowledge_base_eval_config.json`:
+
+| Metric | Calls per run (three cases) | Total |
+|---|---|---|
+| `final_response_match_v2` | 15 (`num_samples` 5) | 75 |
+| `rubric_based_final_response_quality_v1` | 3 | 15 |
+| `rubric_based_tool_use_quality_v1` | 3 | 15 |
+| `hallucinations_v1` | 6 | 30 |
+| `safety_v1` | 3 eval-service calls | 15 |
+
+Each knowledge base turn also makes one Vertex AI embedding call for its search query.
+
 Plus the agent's own inference, five times per case. ADK generates the runs one after another, then scores every (case, run) result together:
 
 - **Inference:** run by run, with up to `parallelism` of each run's cases in parallel (the same field caps both stages, so a consumer with more cases runs more agent sessions at once)
-- **Scoring:** up to the config's `parallelism` results at once (`full_eval_config.json` sets 10, which covers every result; ADK's default is 4)
+- **Scoring:** up to the config's `parallelism` results at once (both judge configs set 10, which covers every result in each; ADK's default is 4)
 - **Within one result:** metrics in turn, and each rubric metric's samples up to its `parallelism_limit` at once (10 here, which covers both turns' samples; ADK's default of 1 sends them one at a time); `hallucinations_v1` runs its own loop and ignores the field, as it ignores `num_samples`
 
 Scoring dominates the wall clock, so these limits matter more than the call count. A merge run's judge job takes a few minutes. Higher concurrency can draw HTTP 429 responses, which are retried with backoff (see "Timeouts and retries" below); a call that runs out of retries leaves its turn unscored and exits `EVAL_ERROR_EXIT_CODE`, which `gating` cannot absorb.
@@ -329,7 +343,7 @@ Two gates run in CI, at two different points, both authenticating to Vertex AI w
 
 The split keeps the second step's exit code readable. Exit 1 means a sub-threshold score over fully scored runs and nothing else: the preflight has ruled out a dead endpoint and malformed eval data (both configs and the eval set load at collection, so a broken one fails the preflight step), and the judge test converts every unscored run and every non-assertion failure (a missing eval extra, an empty dataset, an eval-service error) into `EVAL_ERROR_EXIT_CODE`. Every other non-zero code is a broken run and fails the job in either mode. A job timeout and a failed preflight are job failures, not exit codes, so `gating: false` cannot absorb those either. Locally the whole lane still runs as one session, where a failed probe arms `session.shouldfail` to abort before the paid tests.
 
-Collection-time loading validates the configs structurally only: ADK's `BaseCriterion` accepts unknown fields, so a misspelled metric name or a bad `judge_model_options` still surfaces from the metric registry mid-run, after the inference is paid for. The judge liveness probe is parametrized from the `judge_model` entries in `full_eval_config.json`, so a config that names no `judge_model` anywhere collects zero probe cases and skips silently.
+Collection-time loading validates the configs structurally only: ADK's `BaseCriterion` accepts unknown fields, so a misspelled metric name or a bad `judge_model_options` still surfaces from the metric registry mid-run, after the inference is paid for. The judge liveness probe is parametrized from the `judge_model` entries in both judge configs, so configs that name no `judge_model` anywhere collect zero probe cases and skip silently.
 
 Mode decides how the scored step's failure is treated:
 
@@ -416,7 +430,7 @@ See ADK's [evaluation docs](https://adk.dev/evaluate/) for the authoring workflo
 
 - **Cross-session memory is not eval-testable.** Each eval case runs in a fresh in-memory session, so behavior that depends on a separate prior session, like memory recall across sessions, cannot be exercised here. Cover that continuity with an integration test instead.
 - **The gate's tool match is exact, by design.** `tool_trajectory_avg_score` matches tool name and args exactly (`IN_ORDER` only tolerates extra calls). That is deliberate: no other judge-free, deterministic option scores at no added cost (beyond the agent's own inference), and a per-PR gate needs exactly that. For semantic tool-use scoring that tolerates reordered or alternative tool paths, use the rubric metrics in `full_eval_config.json`, which an LLM judge scores on every merge rather than on every PR. Match the metric to the gate: strict and cheap per PR, rubric and non-deterministic per merge.
-- **A reference-based judge cannot score a case whose answer is not deterministic.** `final_response_match_v2` asks an LLM whether the response matches the case's `expected_response`. That only works when the correct answer is stable enough to write down. Our gate case asks for the current time, and the guidance above says to build the reference from stable tokens with no clock values so ROUGE stays stable, so the reference names the timezone but never states a time while every actual response does. The judge has no stable basis for a verdict and splits roughly evenly: measured over four runs, exactly one of each pair passed every time, scoring 0.5 against a 0.7 threshold, with the verdict uncorrelated with any observable difference (the ISO-formatted answer failed in one run and passed in another). This is why `final_response_match_v2` is not in `full_eval_config.json`. A ROUGE gate wants a clock-free reference and a semantic judge wants a complete one; one case cannot serve both. Reference-free metrics (the rubric, hallucination, and safety ones) score this case stably, and a consumer whose agent has deterministic answers can add `final_response_match_v2` back.
+- **A reference-based judge needs a case whose answer is deterministic.** `final_response_match_v2` asks an LLM whether the response matches the case's `expected_response`, which only works when the correct answer is stable enough to write down. The template set's cases ask for the current time, and their references are clock-free so ROUGE stays stable, so the reference names the timezone but never states a time while every actual response does. Against those cases the judge had no stable basis for a verdict and split evenly: measured over four runs, exactly one of each pair passed every time, scoring 0.5 against a 0.7 threshold (#213). Criteria apply to every case in a set, so the metric can't be enabled for some cases and not others. It lives in `knowledge_base_eval_config.json` instead, which scores only the knowledge base set: each answer there is a fixed fact from the handbook, stated in one sentence as the reference. Match the metric to the answer: reference-based metrics for answers you can write down, reference-free ones (rubric, hallucination, safety) for live values like the time.
 - **Text emitted before a tool call is not judged by default.** ADK hands an LLM-judge metric only the invocation's `final_response`, so for an agent that greets before calling a tool and answers after, the greeting is invisible to the judge. If a reference or rubric covers the whole turn, set `include_intermediate_responses_in_final: true` on that criterion to concatenate the intermediate text before judging. This agent has that shape (its instructions say to greet by name).
 - **Thinking models may skip tools.** A model with thinking enabled can answer without calling a tool, which fails an exact-trajectory case. If you hit this, set `tool_config` to `mode="ANY"` on the agent, or lower the model's thinking. Some models cannot turn thinking off at all (their lowest accepted `thinking_level` is above `MINIMAL`), so check what the model behind `ROOT_AGENT_MODEL` accepts before relying on that fallback.
 - **A judge threshold is not always the number you typed.** Judge scores land on multiples of `1 / (rubrics x num_runs x invocations)` and nowhere in between, so a stated threshold is really the smallest achievable score at or above it, and a trivially satisfied rubric raises the floor under the whole metric. Both effects make a gate weaker or stricter than it reads, and both are why `JUDGE_NUM_RUNS` is 5 and the quality threshold is 0.9. Work the arithmetic before trusting a number: see "How a judge score is built" above.

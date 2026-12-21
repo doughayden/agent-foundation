@@ -20,11 +20,13 @@ DATA_DIR = Path(__file__).resolve().parents[1] / "eval" / "data"
 
 EVAL_SET_FILES = [
     "template_agent.evalset.json",
+    "knowledge_base.evalset.json",
     "simple_time_query.test.json",
 ]
 CONFIG_FILES = [
     "test_config.json",
     "full_eval_config.json",
+    "knowledge_base_eval_config.json",
     "user_sim_config.json",
 ]
 

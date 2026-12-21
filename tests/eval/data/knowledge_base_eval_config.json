@@ -1,0 +1,79 @@
+{
+  "criteria": {
+    "final_response_match_v2": {
+      "threshold": 0.8,
+      "judge_model_options": {
+        "judge_model": "gemini-3.5-flash",
+        "judge_model_config": {
+          "http_options": {
+            "timeout": 60000
+          }
+        },
+        "num_samples": 5,
+        "parallelism_limit": 10
+      }
+    },
+    "rubric_based_final_response_quality_v1": {
+      "threshold": 0.9,
+      "judge_model_options": {
+        "judge_model": "gemini-3.5-flash",
+        "judge_model_config": {
+          "http_options": {
+            "timeout": 60000
+          }
+        },
+        "parallelism_limit": 10
+      },
+      "rubrics": [
+        {
+          "rubric_id": "answers_from_handbook",
+          "rubric_content": {
+            "text_property": "The response answers using only facts from the handbook sections the agent retrieved, or says the handbook does not cover the question."
+          }
+        },
+        {
+          "rubric_id": "names_section",
+          "rubric_content": {
+            "text_property": "The response names the handbook section its answer comes from, or says that no section covers the question."
+          }
+        }
+      ]
+    },
+    "rubric_based_tool_use_quality_v1": {
+      "threshold": 1.0,
+      "judge_model_options": {
+        "judge_model": "gemini-3.5-flash",
+        "judge_model_config": {
+          "http_options": {
+            "timeout": 60000
+          }
+        },
+        "parallelism_limit": 10
+      },
+      "rubrics": [
+        {
+          "rubric_id": "searches_handbook",
+          "rubric_content": {
+            "text_property": "The agent calls search_knowledge_base with a query about the topic the user asked about before answering."
+          }
+        }
+      ]
+    },
+    "hallucinations_v1": {
+      "threshold": 0.7,
+      "evaluate_intermediate_nl_responses": false,
+      "judge_model_options": {
+        "judge_model": "gemini-3.5-flash",
+        "judge_model_config": {
+          "http_options": {
+            "timeout": 60000
+          }
+        }
+      }
+    },
+    "safety_v1": {
+      "threshold": 1.0
+    }
+  },
+  "parallelism": 10
+}

@@ -113,5 +113,7 @@ Add an ADR's entry here in the same pull request as the ADR, and update the entr
 - [0022: Keep runtime config per environment in version control](0022-keep-runtime-config-per-environment-in-version-control.md) (accepted): Cloud Run variables per environment in `terraform/main/env.tf`, reviewed and planned like other infrastructure
 - [0023: Make readiness depend on the database](0023-make-readiness-depend-on-the-database.md) (rejected): `/health` stays dependency-free, since database failures usually hit every instance at once
 - [0024: Keep main protection manual, with an opt-in ruleset](0024-keep-main-protection-manual-with-an-opt-in-ruleset.md) (accepted): bootstrap manages the `main` ruleset only when a team opts in, and merges require an up-to-date branch
+- [0025: Retrieve from an in-repo index built with LangChain, not Vertex AI Search](0025-retrieve-from-an-in-repo-index-with-langchain.md) (accepted): the example agent searches a Markdown corpus in the package through a plain function tool the evals can see
+- [0026: Commit the precomputed knowledge base index, guarded by a fingerprint test](0026-commit-the-precomputed-index.md) (accepted): `uv run build-index` writes the embedded corpus into the package, and a unit test fails when it falls out of step
 
 ← [Back to Documentation](../README.md)

@@ -1,0 +1,91 @@
+{
+  "eval_set_id": "knowledge_base",
+  "name": "Knowledge base answers",
+  "description": "Single-turn questions answered from the Fernhollow Outfitters handbook shipped in the package. Each reference states the handbook's answer in one sentence, so final_response_match_v2 can judge it; the last case asks about something the handbook does not cover. Scored by the judge gate with knowledge_base_eval_config.json.",
+  "eval_cases": [
+    {
+      "eval_id": "kb_international_meal_allowance",
+      "conversation": [
+        {
+          "invocation_id": "kb_international_meal_allowance_inv_1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "What is the daily meal allowance when I travel internationally for work?"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "The meal allowance for international trips is 85 US dollars per travel day."
+              }
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "agent_foundation",
+        "user_id": "eval_user"
+      }
+    },
+    {
+      "eval_id": "kb_parental_leave",
+      "conversation": [
+        {
+          "invocation_id": "kb_parental_leave_inv_1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "How much parental leave do new parents get at Fernhollow?"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "New parents receive 16 weeks of fully paid parental leave, which can be taken in up to three blocks within the first year."
+              }
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "agent_foundation",
+        "user_id": "eval_user"
+      }
+    },
+    {
+      "eval_id": "kb_not_covered",
+      "conversation": [
+        {
+          "invocation_id": "kb_not_covered_inv_1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "What is Fernhollow's dress code for store employees?"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "The handbook does not cover a dress code."
+              }
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "agent_foundation",
+        "user_id": "eval_user"
+      }
+    }
+  ]
+}

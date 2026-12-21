@@ -5,7 +5,7 @@ real model inference; ADK builds the eval runner from the module's ``App`` (and
 its plugins), so these runs score the same agent adk web chat and the deployed
 server run.
 
-Two gates share the eval set:
+Two gates share the template eval set:
 
 - Deterministic (``test_config.json``): exact tool-trajectory matching and
   ROUGE-1 response overlap, no LLM judge. This is the CI PR gate. The file sits
@@ -13,6 +13,11 @@ Two gates share the eval set:
 - Judge (``full_eval_config.json``): adds LLM-judge and safety metrics whose
   ``app_details`` context is populated in-process from the ``App``. This is the
   CI merge gate, run by ``judge-eval.yml``.
+
+The judge gate also scores the knowledge base eval set with
+``knowledge_base_eval_config.json``. Criteria apply to every case in a set, and its
+fixed references are what ``final_response_match_v2`` needs, which the clock-based
+template cases cannot give, so it keeps its own set and config.
 
 Both configs are loaded explicitly and both gates call
 ``AgentEvaluator.evaluate_eval_set`` the same way, through ``_gate``.
@@ -44,7 +49,7 @@ reporting; the probes fail in seconds instead, and outside the scored step, so
 ``judge-eval.yml``'s ``gating`` input never sees that failure.
 ``test_liveness_agent_model`` probes the agent's inference model (both gates run
 the agent); ``test_liveness_judge_model`` probes each autorater in the judge
-config (``judge`` gate only). Each probe reads its role's own source of truth, so
+configs (``judge`` gate only). Each probe reads its role's own source of truth, so
 changing a model re-points the matching probe automatically.
 
 A failed probe arms ``session.shouldfail`` (the knob ``-x`` sets), so the lane
@@ -107,6 +112,8 @@ AGENT_MODULE = next(SRC_DIR.glob("*/__init__.py")).parent.name
 EVAL_SET_FILE = DATA_DIR / "template_agent.evalset.json"
 DETERMINISTIC_CONFIG_FILE = DATA_DIR / "test_config.json"
 JUDGE_CONFIG_FILE = DATA_DIR / "full_eval_config.json"
+KNOWLEDGE_BASE_EVAL_SET_FILE = DATA_DIR / "knowledge_base.evalset.json"
+KNOWLEDGE_BASE_CONFIG_FILE = DATA_DIR / "knowledge_base_eval_config.json"
 
 # Times each case is run and averaged, per gate. ADK means the per-invocation scores of
 # every run together, so judge scores land on multiples of 1/(rubrics x num_runs x
@@ -178,7 +185,11 @@ def _judge_models(config_data: dict[str, Any]) -> list[str]:
 
 
 JUDGE_CONFIG_DATA = json.loads(JUDGE_CONFIG_FILE.read_text())
-JUDGE_MODELS = _judge_models(JUDGE_CONFIG_DATA)
+KNOWLEDGE_BASE_CONFIG_DATA = json.loads(KNOWLEDGE_BASE_CONFIG_FILE.read_text())
+JUDGE_MODELS = sorted(
+    set(_judge_models(JUDGE_CONFIG_DATA))
+    | set(_judge_models(KNOWLEDGE_BASE_CONFIG_DATA))
+)
 # Configs and the eval set are validated at import, so malformed eval data fails at
 # collection (in CI, the always-blocking preflight step) instead of reading as a score
 # verdict part-way through a paid run. Structural only: ADK validates dict criteria to
@@ -188,7 +199,11 @@ JUDGE_EVAL_CONFIG = EvalConfig.model_validate(JUDGE_CONFIG_DATA)
 DETERMINISTIC_EVAL_CONFIG = EvalConfig.model_validate(
     json.loads(DETERMINISTIC_CONFIG_FILE.read_text())
 )
+KNOWLEDGE_BASE_EVAL_CONFIG = EvalConfig.model_validate(KNOWLEDGE_BASE_CONFIG_DATA)
 EVAL_SET = EvalSet.model_validate_json(EVAL_SET_FILE.read_text())
+KNOWLEDGE_BASE_EVAL_SET = EvalSet.model_validate_json(
+    KNOWLEDGE_BASE_EVAL_SET_FILE.read_text()
+)
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -283,9 +298,10 @@ async def test_liveness_agent_model(request: pytest.FixtureRequest) -> None:
 @pytest.mark.judge
 @pytest.mark.parametrize("model", JUDGE_MODELS)
 async def test_liveness_judge_model(request: pytest.FixtureRequest, model: str) -> None:
-    """Preflight: each autorater in the judge config answers (``judge`` gate only).
+    """Preflight: each autorater in the judge configs answers (``judge`` gate only).
 
-    Parametrized from ``full_eval_config.json`` at collection, so changing a
+    Parametrized from ``full_eval_config.json`` and
+    ``knowledge_base_eval_config.json`` at collection, so changing a
     ``judge_model`` re-points this probe automatically. The deterministic gate's
     ``test_config.json`` declares no judge model, so nothing extra runs there.
     """
@@ -421,6 +437,7 @@ def _unscored_runs(eval_case_results: list[EvalCaseResult]) -> list[str]:
 
 
 async def _gate(
+    eval_set: EvalSet,
     eval_config: EvalConfig,
     num_runs: int,
     set_exit_status: Callable[[int], None],
@@ -442,7 +459,7 @@ async def _gate(
     try:
         await AgentEvaluator.evaluate_eval_set(
             agent_module=AGENT_MODULE,
-            eval_set=EVAL_SET,
+            eval_set=eval_set,
             eval_config=eval_config,
             num_runs=num_runs,
             app_name=AGENT_MODULE,
@@ -469,7 +486,9 @@ async def test_template_agent_deterministic_eval(
     set_exit_status: Callable[[int], None],
 ) -> None:
     """PR-gate deterministic eval criteria from ``test_config.json``."""
-    await _gate(DETERMINISTIC_EVAL_CONFIG, DETERMINISTIC_NUM_RUNS, set_exit_status)
+    await _gate(
+        EVAL_SET, DETERMINISTIC_EVAL_CONFIG, DETERMINISTIC_NUM_RUNS, set_exit_status
+    )
 
 
 @pytest.mark.judge
@@ -477,4 +496,17 @@ async def test_template_agent_judge_eval(
     set_exit_status: Callable[[int], None],
 ) -> None:
     """LLM-judged eval criteria, run by ``judge-eval.yml`` as the merge gate."""
-    await _gate(JUDGE_EVAL_CONFIG, JUDGE_NUM_RUNS, set_exit_status)
+    await _gate(EVAL_SET, JUDGE_EVAL_CONFIG, JUDGE_NUM_RUNS, set_exit_status)
+
+
+@pytest.mark.judge
+async def test_knowledge_base_judge_eval(
+    set_exit_status: Callable[[int], None],
+) -> None:
+    """Judge-scored knowledge base answers against fixed references."""
+    await _gate(
+        KNOWLEDGE_BASE_EVAL_SET,
+        KNOWLEDGE_BASE_EVAL_CONFIG,
+        JUDGE_NUM_RUNS,
+        set_exit_status,
+    )

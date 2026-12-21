@@ -11,6 +11,9 @@ dependencies = [
     # Pin ADK to test releases before locking upgrades
     "google-adk[gcp,otel-gcp]==2.15.1",
     "google-auth>=2.40.3,<3.0.0",
+    "langchain-core>=1.9.5,<2.0.0",
+    "langchain-google-genai>=4.4.3,<5.0.0",
+    "langchain-text-splitters>=1.2.0,<2.0.0",
     "opentelemetry-exporter-otlp-proto-grpc>=1.45.2,<2.0.0",
     "opentelemetry-instrumentation-logging>=0.66b2,<0.67",
     "opentelemetry-resourcedetector-gcp>=1.14.0,<2.0.0",
@@ -22,6 +25,7 @@ dependencies = [
 
 [project.scripts]
 server = "agent_foundation.server:main"
+build-index = "agent_foundation.retrieval:build_index"
 
 [dependency-groups]
 dev = [
