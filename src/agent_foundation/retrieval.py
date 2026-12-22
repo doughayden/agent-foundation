@@ -50,14 +50,29 @@ def load_chunks(corpus_dir: Path = KNOWLEDGE_BASE_DIR) -> list[Document]:
     Text before a document's first ``##`` heading is dropped. Each chunk's id
     combines its file stem and heading, so rebuilding an unchanged corpus keeps
     the same ids.
+
+    Raises:
+        ValueError: If a section has no ``#`` document title above it, or a
+            ``##`` heading repeats within one document, since either would
+            break result titles or let one section overwrite another.
     """
     chunks: list[Document] = []
+    seen_ids: set[str] = set()
     for path in corpus_files(corpus_dir):
         for chunk in _SPLITTER.split_text(path.read_text()):
             if SECTION_KEY not in chunk.metadata:
                 continue
+            section = chunk.metadata[SECTION_KEY]
+            if TITLE_KEY not in chunk.metadata:
+                msg = f"{path.name}: section '{section}' has no '#' title above it"
+                raise ValueError(msg)
+            chunk_id = f"{path.stem}#{section}"
+            if chunk_id in seen_ids:
+                msg = f"{path.name}: section heading '{section}' appears twice"
+                raise ValueError(msg)
+            seen_ids.add(chunk_id)
             chunk.metadata[SOURCE_KEY] = path.name
-            chunk.id = f"{path.stem}#{chunk.metadata[SECTION_KEY]}"
+            chunk.id = chunk_id
             chunks.append(chunk)
     return chunks
 

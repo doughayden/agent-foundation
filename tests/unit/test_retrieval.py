@@ -47,6 +47,25 @@ class TestLoadChunks:
 
         assert first == second
 
+    def test_load_chunks_rejects_section_without_title(self, create_corpus) -> None:
+        corpus_dir = create_corpus({"faq.md": "## Returns\n\nThirty days.\n"})
+
+        with pytest.raises(ValueError, match="faq.md: section 'Returns' has no '#'"):
+            retrieval.load_chunks(corpus_dir)
+
+    def test_load_chunks_rejects_repeated_heading(self, create_corpus) -> None:
+        corpus_dir = create_corpus(
+            {
+                "time-off.md": (
+                    "# Full-time\n\n## Eligibility\n\nAll.\n\n"
+                    "# Part-time\n\n## Eligibility\n\nSome.\n"
+                )
+            }
+        )
+
+        with pytest.raises(ValueError, match="'Eligibility' appears twice"):
+            retrieval.load_chunks(corpus_dir)
+
 
 class TestSectionUrl:
     """Section URLs combine the file name and a heading slug."""

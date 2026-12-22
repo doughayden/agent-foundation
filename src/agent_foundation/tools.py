@@ -24,6 +24,9 @@ SEARCH_SUCCESS_CODE = "search_completed"
 EMPTY_QUERY_CODE = "empty_query"
 INDEX_UNAVAILABLE_CODE = "index_unavailable"
 SEARCH_FAILED_CODE = "search_failed"
+# Fixed messages: exception text can name projects and accounts, so it stays in logs
+SEARCH_FAILED_MESSAGE = "The knowledge base search failed. Try again."
+INDEX_UNAVAILABLE_MESSAGE = "The knowledge base index is unavailable."
 
 
 def _search_error(code: str, message: str) -> dict[str, Any]:
@@ -50,26 +53,23 @@ async def search_knowledge_base(query: str) -> dict[str, Any]:
         )
 
     try:
-        embeddings = retrieval.default_embeddings()
-    except Exception as error:
+        vector = await retrieval.default_embeddings().aembed_query(query)
+    except Exception:
         logger.exception("Knowledge base search failed")
-        return _search_error(SEARCH_FAILED_CODE, f"Search failed: {error}")
+        return _search_error(SEARCH_FAILED_CODE, SEARCH_FAILED_MESSAGE)
 
     try:
         store = retrieval.load_index()
-    except Exception as error:
+    except Exception:
         logger.exception("Knowledge base index unavailable")
-        return _search_error(
-            INDEX_UNAVAILABLE_CODE, f"The knowledge base index is unavailable: {error}"
-        )
+        return _search_error(INDEX_UNAVAILABLE_CODE, INDEX_UNAVAILABLE_MESSAGE)
 
     try:
-        vector = await embeddings.aembed_query(query)
-    except Exception as error:
+        documents = store.similarity_search_by_vector(vector, k=retrieval.MAX_RESULTS)
+    except Exception:
         logger.exception("Knowledge base search failed")
-        return _search_error(SEARCH_FAILED_CODE, f"Search failed: {error}")
+        return _search_error(SEARCH_FAILED_CODE, SEARCH_FAILED_MESSAGE)
 
-    documents = store.similarity_search_by_vector(vector, k=retrieval.MAX_RESULTS)
     results = [
         {
             "title": (
