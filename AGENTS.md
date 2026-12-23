@@ -78,6 +78,7 @@ terraform -chdir=terraform/main init/plan/apply           # Deploy (TF_VAR_envir
 - **`uv run server`:** local dev path, first run in `docs/getting-started.md` (before bootstrap); URIs unset → ADK `.adk/` storage (persistent sessions/artifacts, in-process memory)
 - **Compose:** uses deployed resources (app + IAP tunnel → Cloud SQL at `localhost:5432`): `docs/development.md` Connect to deployed resources
 - **Test deployed service:** `gcloud run services proxy <agent_name>-<environment> --project <project> --region <region> --port 8000`
+- After `uv add <pkg>`, check that `uv export --no-dev --locked` lists every package the new code path imports, and `uv add` any it lacks: a library can import a package it doesn't declare, and the dev group can hide the gap from every test
 
 ## Architecture
 
