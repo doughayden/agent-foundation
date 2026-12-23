@@ -17,31 +17,18 @@ All configured in `pyproject.toml`.
 
 ## Running quality checks
 
-**Each tool, in suite order:**
-```bash
-# Lint with ruff auto-fix first (security, bugs, style violations)
-uv run ruff check --fix
-
-# Then format, so the formatter sees the auto-fixed code
-uv run ruff format
-
-# Type check
-uv run mypy
-
-# Tests with coverage
-uv run pytest --cov
-```
-
-**On every commit:** once installed (`uv run pre-commit install`), the hooks in `.pre-commit-config.yaml` run the lint, format, and type-check tools above in this order on the staged files, plus any other checks the config defines. The same install adds a `commit-msg` hook that checks each commit message with `scripts/check-pr-title.sh`. CI runs the same hooks over the whole tree, which you can reproduce on demand:
-```bash
-uv run pre-commit run --all-files
-```
+**On every commit:** once installed (`uv run pre-commit install`), the hooks in `.pre-commit-config.yaml` run ruff's linter with auto-fix, ruff's formatter, and mypy in that order, plus any other checks the config defines. The same install adds a `commit-msg` hook that checks each commit message with `scripts/check-pr-title.sh`. CI runs the same file hooks over the whole tree.
 
 **Before pushing:** run the tests, which the hooks do not:
 ```bash
 uv run pytest --cov
 ```
 Plus any other test lanes the project defines, like integration tests.
+
+**On demand:** run every file hook over the whole tree, as CI does:
+```bash
+uv run pre-commit run --all-files
+```
 
 Order matters: everything that rewrites files finishes before anything that only reads them. `ruff check --fix` can change layout the formatter must then normalize, and mypy should check the final source. `pyproject.toml` does not set ruff's `fix = true`, so a bare `ruff check` (no `--fix`) only reports.
 
@@ -154,10 +141,7 @@ uv run ruff check --diff
 - Naming violations (rule N)
 - Code simplification requiring logic changes (rule SIM)
 
-**Best practice:**
-1. Run `uv run ruff check --fix` first (auto-fixes linting issues)
-2. Run `uv run ruff format` second (formats the fixed code)
-3. Review remaining issues and fix manually
+The hooks apply these fixes on each commit, then format the result. Fix whatever they still report by hand.
 
 ## Mypy configuration
 
@@ -397,8 +381,6 @@ if not isinstance(result, list):  # pragma: no cover
 **Before pushing:** `uv run pytest --cov`, plus any other test lanes the project defines.
 
 **During development:**
-- Run `ruff check --fix` and `ruff format` frequently as you code
-- Run mypy after adding new functions or changing signatures
 - Run tests after behavior changes
 
 **IDE Integration:**

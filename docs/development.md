@@ -58,7 +58,7 @@ The pre-commit hooks lint, format, and type-check every commit. Run the unit tes
 
 ### Pre-commit hooks
 
-Pre-commit runs lint, format, type, and spelling checks as a fix-in-place git hook on every `git commit`. It does not run pytest. To run the Python tools by hand, the equivalent chain is `uv run ruff check --fix && uv run ruff format && uv run mypy`, in that order.
+Pre-commit runs lint, format, type, and spelling checks as a fix-in-place git hook on every `git commit`.
 
 CI runs the same hooks with `uv run pre-commit run --all-files --show-diff-on-failure`. Run `uv run pre-commit run --all-files` to check the whole tree the way CI does, like after changing a hook or pulling in upstream changes. In CI, any hook that would modify a file fails the job and prints the diff it would have applied.
 
