@@ -53,12 +53,14 @@ uv run server                               # API at 127.0.0.1:8000, local .adk/
 LOG_LEVEL=DEBUG uv run server               # Debug mode
 docker compose up --build --watch           # Against deployed resources (bastion tunnel)
 
-# Quality and tests (hooks run on commit; run these before pushing)
-uv run pre-commit run --all-files           # Every hook over the whole tree, as CI runs them
+# Tests
 uv run pytest --cov --cov-report=term-missing  # Unit lane + 100% coverage required
 uv run pytest tests/unit/test_x.py::TestY::test_z  # One test
 uv run pytest tests/integration             # Postgres lane (needs Docker)
 uv run pytest tests/eval -m "deterministic" # Deterministic agent eval gate (real LLM, Vertex AI creds)
+
+# Checks on demand (the hooks run on commit)
+uv run pre-commit run --all-files           # Every file hook, as CI runs them
 
 # Dependencies
 uv add pkg                                  # Runtime
@@ -73,7 +75,8 @@ terraform -chdir=terraform/bootstrap/dev apply
 terraform -chdir=terraform/main init/plan/apply           # Deploy (TF_VAR_environment=dev)
 ```
 
-- **Hook order:** mutators before readers: `ruff-check --fix` → `ruff-format` → mypy (`docs/development.md` Pre-commit hooks); run the eval lane too when agent behavior changes; smoke needs a deployed URL
+- The hooks run the file checks on each commit in the order `.pre-commit-config.yaml` sets; no hook runs the tests, so run `uv run pytest --cov` and the integration lane before pushing
+- Run the eval lane too when agent behavior changes; smoke needs a deployed URL
 - **`uv run server`:** local dev path, first run in `docs/getting-started.md` (before bootstrap); URIs unset → ADK `.adk/` storage (persistent sessions/artifacts, in-process memory)
 - **Compose:** uses deployed resources (app + IAP tunnel → Cloud SQL at `localhost:5432`): `docs/development.md` Connect to deployed resources
 - **Test deployed service:** `gcloud run services proxy <agent_name>-<environment> --project <project> --region <region> --port 8000`

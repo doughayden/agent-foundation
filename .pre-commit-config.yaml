@@ -31,6 +31,7 @@ repos:
         language: system
         files: ^(uv\.(lock|toml)|pyproject\.toml)$
         pass_filenames: false
+      # Mutators before readers: ruff check --fix can leave unformatted output, so ruff format runs after it, and mypy reads the fixed files
       - id: ruff-check
         name: ruff check
         entry: uv run ruff check --fix --force-exclude
