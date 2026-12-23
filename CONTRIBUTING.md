@@ -24,7 +24,7 @@ Set up the project and run the tests with [Getting started](docs/getting-started
 
 ## Checks
 
-The pre-commit hooks run linting, formatting, type checks and spelling on every commit, and CI runs the same hooks plus the tests. No hook runs the tests, so run them before you push:
+The pre-commit hooks run linting, formatting, type checks and spelling on every commit, and CI runs the same hooks plus the tests. Run the tests yourself before you push:
 
 ```bash
 uv run pytest --cov
