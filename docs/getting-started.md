@@ -94,6 +94,16 @@ Local options and connecting to deployed resources: [Development](development.md
 
 `uv run pytest --cov` runs the default run, the unit lane alone, and requires 100% coverage. Every other lane runs only by its path. Add `--log-cli-level=DEBUG` to any run for live logs. Lane details: [Testing strategy](references/testing.md).
 
+## Run the checks
+
+The pre-commit hooks check the files and the commit message on every commit, and CI runs the same file hooks plus the tests. To run the file hooks on demand:
+
+```bash
+uv run pre-commit run --all-files
+```
+
+What the hooks cover and how to update them: [Development: Pre-commit hooks](development.md#pre-commit-hooks).
+
 ## Bootstrap CI/CD
 
 Bootstrap creates the one-time CI/CD infrastructure for the dev environment: keyless GitHub Actions authentication, the image registry, and the GitHub Environment and its variables. [Bootstrap reference](references/bootstrap.md) lists every resource and covers production mode.
