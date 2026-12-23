@@ -60,7 +60,7 @@ Credential posture is per lane (`docs/references/testing.md` Directory structure
 Full surface: `docs/references/agent-evals.md`.
 
 - **Runner:** pytest calling `AgentEvaluator.evaluate_eval_set` is the only gate runner; **NEVER gate CI on `adk eval`** (exits 0 on failed cases, authoring only)
-- **Gates:** `deterministic` = PR gate (`test_config.json`, `ci.yml` `agent-eval`); `judge` = merge gate (`full_eval_config.json`, `judge-eval.yml`, blocking only in production mode); both run live inference with real Vertex creds; never put deterministic criteria in `full_eval_config.json`
+- **Gates:** `deterministic` = PR gate (`ci.yml` `agent-eval`); `judge` = merge gate (`judge-eval.yml`, blocking only in production mode); each gate test in `test_agent_eval.py` names its eval set and config; both run live inference with real Vertex creds; never put deterministic criteria in a judge config
 - **NO run knobs:** eval set, configs and run counts are module constants in `tests/eval/test_agent_eval.py`; never add workflow inputs or env overrides
 - **A judge threshold is not the number you typed** (resolution = `rubrics x num_runs x invocations`; rubric subsidy floors at `(R-1)/R`): recompute effective thresholds when adding a rubric, a run or a multi-turn case, using "How a judge score is built" (do not re-derive)
 - **Judge config:** `judge_model` and `http_options.timeout` explicit on every criterion; ADK sampling defaults, never `temperature: 0` plus a vote; `JUDGE_MODEL` in `tests/unit/test_pinned_versions.py` pins every judge and simulator model (bump together); never couple it to `ROOT_AGENT_MODEL`

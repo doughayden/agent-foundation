@@ -54,7 +54,7 @@ uv run pytest tests/eval -m "deterministic"
 Cases in the eval lane carry one of two pytest markers:
 
 - `deterministic`: exact tool-trajectory plus ROUGE match against `test_config.json`; this is the PR gate
-- `judge`: LLM-judged, non-deterministic; `test_template_agent_judge_eval` scores against `full_eval_config.json` via `AgentEvaluator.evaluate_eval_set`
+- `judge`: LLM-judged, non-deterministic; each `judge` test scores one eval set against its merge-gate config (see What ships) via `AgentEvaluator.evaluate_eval_set`
 
 Both markers run the agent with live model inference, so both need real credentials (the same `.env` and ADC as local development). The split is about scoring: `judge` additionally calls the paid Gen AI evaluation service, `deterministic` scores locally with exact-match and ROUGE.
 
@@ -324,7 +324,7 @@ The coherent low-cost posture is the other one: `judge_model_config: {"temperatu
 
 ### Timeouts and retries
 
-Each judge criterion in `full_eval_config.json` and `user_sim_config.json` sets `judge_model_config: {"http_options": {"timeout": <ms>}}`. ADK copies `judge_model_config` into every judge request and sets no temperature or thinking of its own, so a timeout-only config leaves sampling unchanged. A judge call that exceeds it raises `TimeoutError`, ADK logs the traceback and leaves the metric unscored, and the gate exits `EVAL_ERROR_EXIT_CODE`. A criterion without the setting has no per-call limit, so add it to any judge criterion you add. The agent's own model calls carry the timeout in `agent.py` (see [Development](../development.md)).
+Each judge criterion in the shipped configs sets `judge_model_config: {"http_options": {"timeout": <ms>}}`. ADK copies `judge_model_config` into every judge request and sets no temperature or thinking of its own, so a timeout-only config leaves sampling unchanged. A judge call that exceeds it raises `TimeoutError`, ADK logs the traceback and leaves the metric unscored, and the gate exits `EVAL_ERROR_EXIT_CODE`. A criterion without the setting has no per-call limit, so add it to any judge criterion you add. The agent's own model calls carry the timeout in `agent.py` (see [Development](../development.md)).
 
 ADK adds retries to eval-lane model calls, for both the judge and the agent's inference, when a request does not set its own retry options: on HTTP 408, 429 and 5xx responses, with exponential backoff. A slow 5xx is retried, so one call can hold a run for several minutes. A request that times out is not retried. The Gen AI evaluation service metrics retry on their own, five attempts with exponential backoff (about 15 to 19 seconds in all), then record the metric with an error and no score, so a sustained 429 there exits `EVAL_ERROR_EXIT_CODE`. Retry settings live in `google-genai`'s [`HttpRetryOptions`](https://googleapis.github.io/python-genai/genai.html#genai.types.HttpRetryOptions); the defaults are in ADK's `google/adk/evaluation/_retry_options_utils.py`.
 
@@ -406,7 +406,7 @@ The orchestration reads only a job's conclusion, never how the job scored, so yo
 
 The judge workflow also owes the pipeline its failure semantics: with `gating: false` only a sub-threshold score may pass, and a run that could not score (dead endpoint, broken data, unscored runs) fails in both modes. Keep that contract, or dev-only mode reports a broken run as green.
 
-**Change the cases and metrics (same harness).** Edit `tests/eval/data/`: the eval sets, `test_config.json` for the PR gate, and `full_eval_config.json` for the merge gate. Any ADK criterion works; the gate code and workflows stay untouched. Follow [Authoring and maintaining cases](#authoring-and-maintaining-cases).
+**Change the cases and metrics (same harness).** Edit `tests/eval/data/`: the eval sets, and the PR-gate and merge-gate configs listed in What ships. Any ADK criterion works; the gate code and workflows stay untouched. Follow [Authoring and maintaining cases](#authoring-and-maintaining-cases).
 
 **Change the framework (your own workflow).** To score with deepeval, ragas, or another harness:
 
