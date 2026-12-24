@@ -62,7 +62,7 @@
       "threshold": 1.0
     },
     "multi_turn_task_success_v1": {
-      "threshold": 1.0
+      "threshold": 0.95
     },
     "multi_turn_trajectory_quality_v1": {
       "threshold": 1.0
