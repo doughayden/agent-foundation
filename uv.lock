@@ -60,7 +60,7 @@ docs = [
 
 [package.metadata]
 requires-dist = [
-    { name = "google-adk", extras = ["gcp", "otel-gcp"], specifier = "==2.15.1" },
+    { name = "google-adk", extras = ["gcp", "otel-gcp"], specifier = "==2.17.1" },
     { name = "google-auth", specifier = ">=2.40.3,<3.0.0" },
     { name = "langchain-core", specifier = ">=1.9.5,<2.0.0" },
     { name = "langchain-google-genai", specifier = ">=4.4.3,<5.0.0" },
@@ -78,7 +78,7 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "codespell", specifier = ">=2.4.3,<3.0.0" },
-    { name = "google-adk", extras = ["eval"], specifier = "==2.15.1" },
+    { name = "google-adk", extras = ["eval"], specifier = "==2.17.1" },
     { name = "httpx", specifier = ">=0.28.1,<1.0.0" },
     { name = "mypy", specifier = ">=2.4.1,<3.0.0" },
     { name = "pre-commit", specifier = ">=4.6.0,<5.0.0" },
@@ -766,7 +766,7 @@ wheels = [
 
 [[package]]
 name = "google-adk"
-version = "2.15.1"
+version = "2.17.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiosqlite" },
@@ -794,9 +794,9 @@ dependencies = [
     { name = "watchdog" },
     { name = "websockets" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/89/c5/df9b8deab8dfbe9b81d7916e21b0b595baaac38ea203a7a42263794787e2/google_adk-2.15.1.tar.gz", hash = "sha256:526574826e3b0e569f707f0c4f0ace64f5da00952b044f380a12b7f3210ff13d", size = 4572209, upload-time = "2026-11-25T01:45:21.621Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/0f/ff/43e4ab0b740f507d76b48b87959cd7c12d9648b11229323d10ee1339a594/google_adk-2.17.1.tar.gz", hash = "sha256:1876df5b9d355cf6368dddd11ae2f1e39876e256cf276483b5aa10a6d1cae8b1", size = 4691690, upload-time = "2026-12-17T23:28:19.015Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a8/3b/a148a02cfa740664fe66fd06b2829b12dd2f1af18e99ce6793cae1bdcfc8/google_adk-2.15.1-py3-none-any.whl", hash = "sha256:566ed7ed606bda63302b05b070eda1a195add902abe57956265ca11450feaaf3", size = 5303768, upload-time = "2026-11-25T01:45:19.649Z" },
+    { url = "https://files.pythonhosted.org/packages/20/a2/968b797fb82321c098bac5d86ff6eff419dbef9f046530bf126ace0b95c1/google_adk-2.17.1-py3-none-any.whl", hash = "sha256:5c020ff3af8ae0a387794014e6e4683b022c0bfbfd813081dd09ef8c0a802f9f", size = 5435615, upload-time = "2026-12-17T23:28:16.387Z" },
 ]
 
 [package.optional-dependencies]
