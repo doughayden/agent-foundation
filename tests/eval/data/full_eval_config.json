@@ -85,7 +85,7 @@
         {
           "rubric_id": "looks_up_every_time",
           "rubric_content": {
-            "text_property": "Every time the agent states comes from a get_current_time call for that timezone made in the same turn, including when a follow-up question names only a new timezone."
+            "text_property": "Whenever the agent reports a current time, it called get_current_time for that timezone in the same turn, including when a follow-up question names only a new timezone."
           }
         }
       ]
