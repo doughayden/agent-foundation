@@ -33,6 +33,9 @@ updates:
   # The trailing * matches the extras in its dependency names (google-adk[gcp,otel-gcp], google-adk[eval]).
   - package-ecosystem: uv
     directory: /
+    # Moves with [tool.uv] required-version, by hand
+    ignore:
+      - dependency-name: uv-build
     groups:
       python-minor-patch:
         update-types: [minor, patch]

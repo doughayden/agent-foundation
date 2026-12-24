@@ -6,7 +6,7 @@
 FROM python:3.14-slim AS builder
 
 # Exact uv: equal to every setup-uv version, inside [tool.uv] required-version
-COPY --from=ghcr.io/astral-sh/uv:0.13.6 /uv /uvx /bin/
+COPY --from=ghcr.io/astral-sh/uv:0.13.12 /uv /uvx /bin/
 
 WORKDIR /app
 

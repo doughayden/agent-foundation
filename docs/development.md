@@ -159,13 +159,13 @@ uv is pinned in two tiers:
 - **Your uv:** `[tool.uv] required-version` in `pyproject.toml` is a range covering one minor series (`>=X.Y,<X.(Y+1)`); uv refuses every project command, `uv run` included, when the running uv falls outside it, so any patch of that minor works locally; the `uv-lock` pre-commit hook runs this uv
 - **CI and the image:** the `Dockerfile` uv image tag and the `version:` input on every `setup-uv` step hold one exact version inside that range
 
-`tests/unit/test_pinned_versions.py` fails if the exact pins disagree, if a `setup-uv` step has no `version:`, or if `required-version` stops being the exact pin's minor series.
+`tests/unit/test_pinned_versions.py` fails if the exact pins disagree, if a `setup-uv` step has no `version:` or `require-checksums: true`, or if `required-version` or the `uv_build` range in `[build-system]` stops being the exact pin's minor series.
 
 To move uv:
 
-1. Check the `setup-uv` release pinned in the workflows: its checksum table (`src/download/checksum/known-checksums.json` in the action's repo, at that tag) must list the new uv; if it doesn't, move `setup-uv` to a release that does; don't pass the action's `checksum:` input instead: it replaces the per-platform table with one string
+1. Check the `setup-uv` release pinned in the workflows: its checksum table (`src/download/checksum/known-checksums.json` in the action's repo, at that tag) must list the new uv, or `require-checksums` fails every CI job that installs it; if it doesn't, move `setup-uv` to a release that does; don't pass the action's `checksum:` input instead: it replaces the per-platform table with one string
 2. Set the new version in the `Dockerfile` and every `setup-uv` `version:` input
-3. On a minor bump, move `required-version` to the new minor series
+3. On a minor bump, move `required-version` and the `uv_build` range to the new minor series; Dependabot ignores `uv-build`, so nothing else moves it
 4. Run `uv run pytest tests/unit/test_pinned_versions.py`, then the full suite
 
 When your installed uv is outside the range and you don't want to change it, run a pinned uv ad hoc: `uvx uv@X.Y.Z <command>` uses the pin without touching your install.
