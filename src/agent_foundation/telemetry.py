@@ -280,13 +280,12 @@ def configure_telemetry(service_name: str, project_id: str, log_level: str) -> N
 
 
 # --- Monkey-patch: ADK's telemetry setup attaches web UI processors only ---
-# get_fast_api_app() calls api_server._setup_telemetry(), which builds its own
-# providers and OTLP/HTTP exporters when an OTEL_EXPORTER_OTLP_* endpoint is set
-# and instruments the GenAI SDK. With our providers already set, its set_*_provider
-# calls do nothing and the web UI processors riding in the same call are dropped,
-# and log processors never attach to a provider set elsewhere on any path.
-# Upstream: ADK 2.14.0 google/adk/cli/api_server.py _setup_telemetry; tracer reuse
-# on the default path only: https://github.com/google/adk-python/pull/3548
+# get_fast_api_app() calls api_server._setup_telemetry() with the web UI's span and
+# log processors. With our providers already set, ADK drops the log processors on
+# every path, and the span processors too when an OTEL_EXPORTER_OTLP_* endpoint is
+# set, where it also builds unused OTLP/HTTP exporters and instruments the GenAI SDK.
+# Upstream: https://github.com/google/adk-python/pull/3548 (ADK 2.10.0) reuses the
+# tracer provider on the default path only; no upstream issue covers the rest.
 # TODO: Remove when an ADK release attaches internal_processors to already-set
 # providers on every path and skips its own providers and exporters.
 def _attach_web_ui_processors(

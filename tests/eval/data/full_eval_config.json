@@ -69,6 +69,26 @@
     },
     "multi_turn_tool_use_quality_v1": {
       "threshold": 1.0
+    },
+    "rubric_based_multi_turn_trajectory_quality_v1": {
+      "threshold": 0.8,
+      "judge_model_options": {
+        "judge_model": "gemini-3.5-flash",
+        "judge_model_config": {
+          "http_options": {
+            "timeout": 60000
+          }
+        },
+        "parallelism_limit": 10
+      },
+      "rubrics": [
+        {
+          "rubric_id": "looks_up_every_time",
+          "rubric_content": {
+            "text_property": "Every time the agent states comes from a get_current_time call for that timezone made in the same turn, including when a follow-up question names only a new timezone."
+          }
+        }
+      ]
     }
   },
   "parallelism": 10

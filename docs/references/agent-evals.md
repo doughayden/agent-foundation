@@ -25,7 +25,7 @@ Eval inference runs the full `App` with its plugins applied, so evals score the 
 | `knowledge_base.evalset.json` | Knowledge base questions with fixed reference answers, scored by the merge gate |
 | `simple_time_query.test.json` | The `.test.json` single-file format, for `adk test` |
 | `test_config.json` | Deterministic gate criteria |
-| `full_eval_config.json` | Merge-gate criteria for the template set: judge, rubric, hallucination, safety, and whole-conversation `multi_turn_*` metrics |
+| `full_eval_config.json` | Merge-gate criteria for the template set: judge, rubric, hallucination, safety, and whole-conversation metrics |
 | `knowledge_base_eval_config.json` | Merge-gate criteria for the knowledge base set: `final_response_match_v2`, rubric, hallucination and safety metrics |
 | `conversation_scenarios.json` | User-simulation scenarios (a pre-built and a custom persona) |
 | `session_input.json` | Session seed for user-simulation cases |
@@ -130,7 +130,7 @@ AGENT_PACKAGE=$(basename src/*/)
 adk eval src/$AGENT_PACKAGE tests/eval/data/template_agent.evalset.json \
   --config_file_path tests/eval/data/test_config.json --print_detailed_results
 
-# Deep run: judge, rubric, hallucination, safety, and multi_turn_* metrics
+# Deep run: judge, rubric, hallucination, safety, and whole-conversation metrics
 adk eval src/$AGENT_PACKAGE tests/eval/data/template_agent.evalset.json \
   --config_file_path tests/eval/data/full_eval_config.json --print_detailed_results
 ```
@@ -200,9 +200,9 @@ The PR gate uses only judge-free, deterministic metrics; the merge gate adds the
 | `multi_turn_task_success_v1` | eval service | `full`, `user_sim` | merge |
 | `multi_turn_trajectory_quality_v1` | eval service | `full`, `user_sim` | merge |
 | `multi_turn_tool_use_quality_v1` | eval service | `full`, `user_sim` | merge |
-| `rubric_based_multi_turn_trajectory_quality_v1` | LLM judge vs rubrics | not shipped | none |
+| `rubric_based_multi_turn_trajectory_quality_v1` | LLM judge vs rubrics | `full` | merge |
 
-"Merge" means the `judge-eval` job on merge to main, which scores the template set with `full_eval_config.json` and the knowledge base set with `knowledge_base_eval_config.json`. The two deterministic criteria are deliberately not in either file: the PR gate already scores them, and re-scoring them at `JUDGE_NUM_RUNS` would quietly make an exact-match threshold demand five perfect runs where the PR gate demands two, a merge-only failure the PR gate could never reproduce. It blocks only in production mode. `final_response_match_v2` scores only the knowledge base set, whose answers are fixed; "Limits and gotchas" below says why it stays out of `full_eval_config.json`. `rubric_based_multi_turn_trajectory_quality_v1` is absent until ADK serializes tool results that are not plain JSON ([google/adk-python#7888](https://github.com/google/adk-python/issues/7888)): `load_memory` returns a pydantic model, and the metric goes unscored on every run where the agent calls it.
+"Merge" means the `judge-eval` job on merge to main, which scores the template set with `full_eval_config.json` and the knowledge base set with `knowledge_base_eval_config.json`. The two deterministic criteria are deliberately not in either file: the PR gate already scores them, and re-scoring them at `JUDGE_NUM_RUNS` would quietly make an exact-match threshold demand five perfect runs where the PR gate demands two, a merge-only failure the PR gate could never reproduce. It blocks only in production mode. `final_response_match_v2` scores only the knowledge base set, whose answers are fixed; "Limits and gotchas" below says why it stays out of `full_eval_config.json`.
 
 Reference-based metrics need an expected response, so they do not combine with user simulation.
 
@@ -277,6 +277,8 @@ The `multi_turn_*` metrics are the fourth shape. Each judges a run's whole conve
 
 The service derives its rubrics from the agent's instructions, so every rule in `prompt.py` becomes something the gate checks. That helps: each instruction gets checked without a hand-written rubric. It also means an instruction can conflict with another metric. Say the prompt tells the agent to close every reply with three follow-up suggestions, and a rubric metric checks that responses are concise. A run that follows the instruction fails the conciseness rubric, a run that skips it fails `multi_turn_task_success_v1`, and no threshold lets both pass. When a `multi_turn_*` metric and another metric take turns failing across runs, look for an instruction like that and change the instruction, not the thresholds.
 
+`rubric_based_multi_turn_trajectory_quality_v1` also scores the whole conversation once, on its last turn, but an LLM judge scores it against the rubrics in the config, so its achievable scores are known: multiples of `1 / (rubrics x num_runs)` for each case, however many turns the case has. Its one shipped rubric checks that the agent looks up every time it states, follow-ups included, and the 0.8 threshold demands that in four of five runs. Use it for a rule about the conversation that you want to word yourself.
+
 ### What a merge run costs
 
 LLM calls are `num_samples` per invocation per metric. One judge call carries every rubric in that metric, so rubric count does not multiply calls. `hallucinations_v1` is fixed at two calls per response (a segmenter and a validator) and ignores `num_samples` entirely.
@@ -290,6 +292,7 @@ Per merge run, for the template set's single-turn case (1 invocation) and two-tu
 | `hallucinations_v1` | 2 + 4 | 30 |
 | `safety_v1` | 1 + 2 eval-service calls | 15 |
 | each `multi_turn_*` metric | 1 + 1 eval-service calls | 10 |
+| `rubric_based_multi_turn_trajectory_quality_v1` | 5 + 5 | 50 |
 
 The knowledge base set adds three single-turn cases scored with `knowledge_base_eval_config.json`:
 
@@ -324,9 +327,9 @@ The coherent low-cost posture is the other one: `judge_model_config: {"temperatu
 
 ### Timeouts and retries
 
-Each judge criterion in the shipped configs sets `judge_model_config: {"http_options": {"timeout": <ms>}}`. ADK copies `judge_model_config` into every judge request and sets no temperature or thinking of its own, so a timeout-only config leaves sampling unchanged. A judge call that exceeds it raises `TimeoutError`, ADK logs the traceback and leaves the metric unscored, and the gate exits `EVAL_ERROR_EXIT_CODE`. A criterion without the setting has no per-call limit, so add it to any judge criterion you add. The agent's own model calls carry the timeout in `agent.py` (see [Development](../development.md)).
+Each judge criterion in the shipped configs sets `judge_model_config: {"http_options": {"timeout": <ms>}}`. ADK copies `judge_model_config` into every judge request and sets no temperature or thinking of its own, so a timeout-only config leaves sampling unchanged. A judge call that exceeds it raises `TimeoutError`, which ADK retries; when the retries run out, ADK logs the traceback and leaves the metric unscored, and the gate exits `EVAL_ERROR_EXIT_CODE`. A criterion without the setting has no per-call limit, so add it to any judge criterion you add. The agent's own model calls carry the timeout in `agent.py` (see [Development](../development.md)).
 
-ADK adds retries to eval-lane model calls, for both the judge and the agent's inference, when a request does not set its own retry options: on HTTP 408, 429 and 5xx responses, with exponential backoff. A slow 5xx is retried, so one call can hold a run for several minutes. A request that times out is not retried. The Gen AI evaluation service metrics retry on their own, five attempts with exponential backoff (about 15 to 19 seconds in all), then record the metric with an error and no score, so a sustained 429 there exits `EVAL_ERROR_EXIT_CODE`. Retry settings live in `google-genai`'s [`HttpRetryOptions`](https://googleapis.github.io/python-genai/genai.html#genai.types.HttpRetryOptions); the defaults are in ADK's `google/adk/evaluation/_retry_options_utils.py`.
+ADK adds retries to eval-lane model calls, for both the judge and the agent's inference, when a request does not set its own retry options: on HTTP 408, 429 and 5xx responses, with exponential backoff. ADK retries a judge call that times out on the same schedule, but not an agent call that times out. A slow 5xx or a judge timeout is retried, so one call can hold a run for several minutes. The Gen AI evaluation service metrics retry on their own, five attempts with exponential backoff (about 15 to 19 seconds in all), then record the metric with an error and no score, so a sustained 429 there exits `EVAL_ERROR_EXIT_CODE`. Retry settings live in `google-genai`'s [`HttpRetryOptions`](https://googleapis.github.io/python-genai/genai.html#genai.types.HttpRetryOptions); the defaults are in ADK's `google/adk/evaluation/_retry_options_utils.py`.
 
 The Gen AI evaluation service metrics (`safety_v1`, `multi_turn_*`) expose no timeout through ADK, so only the CI job's `timeout-minutes` bounds them. Their client call is synchronous, and ADK runs it in a worker thread so it does not freeze concurrent judge calls ([google/adk-python#7779](https://github.com/google/adk-python/pull/7779)). The user simulator's own model calls carry no timeout either: its `model_configuration` replaces ADK's default simulator config (a thinking budget) rather than merging with it, so a timeout there would also have to restate that default.
 
@@ -361,7 +364,7 @@ A green gate, deterministic or judge, means every run of every case produced an 
 - **The liveness preflight fails fast.** An unreachable model would fail every run, but only after the lane paid for each attempt. `test_liveness_agent_model` probes the agent's model (read from `ROOT_AGENT_MODEL`, under both markers, since both gates run the agent); `test_liveness_judge_model` probes each autorater (parametrized from the judge config, `judge` marker only, so the deterministic gate does not depend on judge-model health). Each probe reads its role's own source of truth, so changing a model re-points the probe with no test edit. Both carry the `liveness` marker, which `judge-eval.yml` selects as its own step, so `gating: false` never sees that failure. Only an unreachable model aborts here; partial failures are the unscored-run check's job.
 - **A failing gate says why.** `_gate` raises `pytest.fail.Exception(...) from <cause>` (ADK's `AssertionError`, or the exception that stopped the eval), so pytest's failure report shows the full traceback, the captured log records (ADK logs each failed metric evaluation there with its traceback), and the captured stdout with ADK's results tables. It then calls the `set_exit_status` fixture, and the lane's `conftest.py` (which holds only this hook) replaces the session exit code with `EVAL_ERROR_EXIT_CODE` in `pytest_sessionfinish`, so the report stays native while the exit code still separates the failure from a low score. Do not switch to `pytest.exit`, which discards the captured output, or request `capsys` in a gate, which captures even under `-s`.
 
-The check also reads each turn. A per-turn metric's overall score is the mean over the turns it scored, so a metric that skipped one turn of the two-turn case would still report a complete-looking score; the gate treats a gating metric with no score on any turn as an unscored run. The whole-conversation metrics (`multi_turn_*`) score only the last turn by design, so `WHOLE_CONVERSATION_METRICS` in `tests/eval/test_agent_eval.py` exempts their earlier turns.
+The check also reads each turn. A per-turn metric's overall score is the mean over the turns it scored, so a metric that skipped one turn of the two-turn case would still report a complete-looking score; the gate treats a gating metric with no score on any turn as an unscored run. The whole-conversation metrics (`multi_turn_*` and `rubric_based_multi_turn_trajectory_quality_v1`) score only the last turn by design, so `WHOLE_CONVERSATION_METRICS` in `tests/eval/test_agent_eval.py` exempts their earlier turns.
 
 In the judge workflow's scored step, exit 1 is therefore always ADK's verdict over fully scored runs, and it is the only failure `gating: false` absorbs. In `ci.yml`'s deterministic job every failure blocks, so the exit code there only labels the cause. Whether an unscored run should warn rather than fail is a policy choice; the template fails, and a consumer changes it in `_gate` in `tests/eval/test_agent_eval.py`.
 
