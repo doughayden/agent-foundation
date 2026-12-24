@@ -41,8 +41,9 @@ jobs:
     name: Judge Eval
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
-    # Measured ~3.5 min locally for the shipped two-case config at JUDGE_NUM_RUNS 5 with
-    # concurrent scoring (`parallelism` and `parallelism_limit` in full_eval_config.json);
+    # Measured 4-5 min locally for the shipped template and knowledge base sets at
+    # JUDGE_NUM_RUNS 5 with concurrent scoring (`parallelism` and `parallelism_limit` in
+    # both judge configs);
     # ADK's default concurrency takes tens of minutes. The margin covers deps, a slow
     # Vertex day, and added eval cases. A timeout is a job failure `gating` cannot
     # absorb, so leave room rather than trimming this.

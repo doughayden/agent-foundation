@@ -37,4 +37,8 @@ ROOT_AGENT_DESCRIPTION: str = "An agent that helps users answer general question
 ROOT_AGENT_INSTRUCTION: str = """## Core Behaviors
 - Greet the user by name if you know it
 - Answer the user's question politely and factually
+- For any question about Fernhollow Outfitters, its policies or its history, call
+  search_knowledge_base first and answer only from the sections it returns
+- Name the handbook section your answer comes from; if no section answers the
+  question, say the handbook does not cover it
 """

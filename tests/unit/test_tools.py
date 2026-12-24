@@ -1,14 +1,26 @@
 """Unit tests for custom tools."""
 
+import logging
 import re
 
+import pytest
+from langchain_core.vectorstores import InMemoryVectorStore
+
+from agent_foundation import retrieval
 from agent_foundation.tools import (
     DEFAULT_TIMEZONE_NAME,
+    EMPTY_QUERY_CODE,
     ERROR_STATUS,
+    INDEX_UNAVAILABLE_CODE,
+    INDEX_UNAVAILABLE_MESSAGE,
     INVALID_TIMEZONE_CODE,
+    SEARCH_FAILED_CODE,
+    SEARCH_FAILED_MESSAGE,
+    SEARCH_SUCCESS_CODE,
     SUCCESS_CODE,
     SUCCESS_STATUS,
     get_current_time,
+    search_knowledge_base,
 )
 
 
@@ -92,3 +104,140 @@ class TestGetCurrentTime:
             ),
             "requested_timezone": "Mars/Olympus_Mons",
         }
+
+
+class TestSearchKnowledgeBase:
+    """Tests for the search_knowledge_base tool."""
+
+    async def test_search_returns_ranked_sections(
+        self, isolated_knowledge_base
+    ) -> None:
+        result = await search_knowledge_base("meal allowance per day")
+
+        assert result["status"] == SUCCESS_STATUS
+        assert result["code"] == SEARCH_SUCCESS_CODE
+        assert len(result["results"]) == retrieval.MAX_RESULTS
+        for item in result["results"]:
+            assert item["title"]
+            assert item["url"]
+            assert item["content"]
+
+    async def test_search_result_names_document_and_section(
+        self, isolated_knowledge_base
+    ) -> None:
+        result = await search_knowledge_base("founding")
+
+        titles = {item["title"] for item in result["results"]}
+        urls = {item["url"] for item in result["results"]}
+        assert {
+            "Sample handbook: Meal allowance",
+            "Sample handbook: Lodging limits",
+            "Sample history: Founding",
+            "Sample history: Growth",
+        } >= titles
+        assert urls <= {
+            "handbook.md#meal-allowance",
+            "handbook.md#lodging-limits",
+            "history.md#founding",
+            "history.md#growth",
+        }
+
+    async def test_search_caps_result_count(
+        self, mocker, isolated_knowledge_base
+    ) -> None:
+        mocker.patch.object(retrieval, "MAX_RESULTS", 2)
+
+        result = await search_knowledge_base("company")
+
+        assert len(result["results"]) == 2
+
+    async def test_search_embeds_only_the_query(
+        self, mocker, isolated_knowledge_base, fake_embeddings
+    ) -> None:
+        embed_query = mocker.spy(type(fake_embeddings), "aembed_query")
+        embed_documents = mocker.spy(type(fake_embeddings), "embed_documents")
+
+        await search_knowledge_base("hotel limit")
+
+        embed_query.assert_called_once_with(fake_embeddings, "hotel limit")
+        embed_documents.assert_not_called()
+
+    @pytest.mark.parametrize("query", ["", "   "])
+    async def test_search_empty_query_returns_error_without_embedding(
+        self, mocker, isolated_knowledge_base, fake_embeddings, query
+    ) -> None:
+        embed_query = mocker.spy(type(fake_embeddings), "aembed_query")
+
+        result = await search_knowledge_base(query)
+
+        assert result["status"] == ERROR_STATUS
+        assert result["code"] == EMPTY_QUERY_CODE
+        embed_query.assert_not_called()
+
+    async def test_search_embedding_failure_returns_error(
+        self, mocker, isolated_knowledge_base, failing_embeddings, caplog
+    ) -> None:
+        mocker.patch.object(
+            retrieval, "default_embeddings", return_value=failing_embeddings
+        )
+
+        with caplog.at_level(logging.ERROR):
+            result = await search_knowledge_base("hotel limit")
+
+        assert result["status"] == ERROR_STATUS
+        assert result["code"] == SEARCH_FAILED_CODE
+        assert result["message"] == SEARCH_FAILED_MESSAGE
+        assert "Knowledge base search failed" in caplog.text
+        assert "credentials" in caplog.text
+
+    async def test_search_client_construction_failure_returns_error(
+        self, mocker, isolated_knowledge_base, caplog
+    ) -> None:
+        mocker.patch.object(
+            retrieval,
+            "default_embeddings",
+            side_effect=RuntimeError("Could not find default credentials"),
+        )
+
+        with caplog.at_level(logging.ERROR):
+            result = await search_knowledge_base("hotel limit")
+
+        assert result["code"] == SEARCH_FAILED_CODE
+        assert "Knowledge base search failed" in caplog.text
+
+    async def test_search_missing_index_returns_error(
+        self, isolated_knowledge_base, caplog
+    ) -> None:
+        (isolated_knowledge_base / "index.json").unlink()
+
+        with caplog.at_level(logging.ERROR):
+            result = await search_knowledge_base("hotel limit")
+
+        assert result["status"] == ERROR_STATUS
+        assert result["code"] == INDEX_UNAVAILABLE_CODE
+        assert result["message"] == INDEX_UNAVAILABLE_MESSAGE
+        assert "Knowledge base index unavailable" in caplog.text
+
+    async def test_search_unreadable_index_returns_error(
+        self, isolated_knowledge_base
+    ) -> None:
+        (isolated_knowledge_base / "index.json").write_text("not json")
+
+        result = await search_knowledge_base("hotel limit")
+
+        assert result["code"] == INDEX_UNAVAILABLE_CODE
+
+    async def test_search_similarity_failure_returns_error(
+        self, mocker, isolated_knowledge_base, caplog
+    ) -> None:
+        mocker.patch.object(
+            InMemoryVectorStore,
+            "similarity_search_by_vector",
+            side_effect=ImportError("cosine_similarity requires numpy"),
+        )
+
+        with caplog.at_level(logging.ERROR):
+            result = await search_knowledge_base("hotel limit")
+
+        assert result["code"] == SEARCH_FAILED_CODE
+        assert "numpy" in caplog.text

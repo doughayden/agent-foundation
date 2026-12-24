@@ -50,6 +50,7 @@ Base template repo. Run `uv run init_template.py --dry-run` (preview) or `uv run
 # Local
 uv run pre-commit install                   # First setup (uv run syncs the environment)
 uv run server                               # API at 127.0.0.1:8000, local .adk/ storage
+uv run build-index                          # Rebuild the knowledge base index after a corpus edit (Vertex AI creds)
 LOG_LEVEL=DEBUG uv run server               # Debug mode
 docker compose up --build --watch           # Against deployed resources (bastion tunnel)
 
@@ -80,6 +81,7 @@ terraform -chdir=terraform/main init/plan/apply           # Deploy (TF_VAR_envir
 - **`uv run server`:** local dev path, first run in `docs/getting-started.md` (before bootstrap); URIs unset → ADK `.adk/` storage (persistent sessions/artifacts, in-process memory)
 - **Compose:** uses deployed resources (app + IAP tunnel → Cloud SQL at `localhost:5432`): `docs/development.md` Connect to deployed resources
 - **Test deployed service:** `gcloud run services proxy <agent_name>-<environment> --project <project> --region <region> --port 8000`
+- After `uv add <pkg>`, check that `uv export --no-dev --locked` lists every package the new code path imports, and `uv add` any it lacks: a library can import a package it doesn't declare, and the dev group can hide the gap from every test
 
 ## Architecture
 
@@ -116,14 +118,15 @@ Entry-point map for "I want to add X". Each row points to the file where the cha
 | Add a plugin | `build_plugins()` in `plugins.py` | Returns the App's full plugin list; `agent.py` passes it as `App.plugins`. **Order matters**: ADK runs plugins in list order and a non-`None` return skips later plugins and the agent's callbacks. Cloud Run detection reads `K_CONFIGURATION` directly, never `ServerEnv` (`agent.py` stays settings-free for ADK's loader). The function is illustrative; the content strategy it implements (no user content on Cloud Run stdout) is contract |
 | Add a callback | `callbacks.py` | ADK callbacks return `None` to observe, or a modified value to mutate/short-circuit; choose per intent |
 | Customize agent instructions | `prompt.py` | InstructionProvider (signature and test pattern: `tests/AGENTS.md` ADK mocks and patterns). **Keep per-turn-volatile values (time, request IDs) out of it**: the string is the cached prefix, so volatility busts prompt caching every turn; expose time via a tool (`get_current_time`) |
-| Change the model call timeout | `ROOT_AGENT_MODEL_TIMEOUT_MS` in `agent.py`; judge criteria's `judge_model_config.http_options.timeout` in `full_eval_config.json` and `user_sim_config.json` | Per-call cap (ms) in evals AND the deployed service, never retried. Size it per `docs/development.md` Model call timeout, not a template default; eval retries: `docs/references/agent-evals.md` Timeouts and retries |
+| Change the model call timeout | `ROOT_AGENT_MODEL_TIMEOUT_MS` in `agent.py`; judge criteria's `judge_model_config.http_options.timeout` in every judge config in `tests/eval/data/` | Per-call cap (ms) in evals AND the deployed service, never retried. Size it per `docs/development.md` Model call timeout, not a template default; eval retries: `docs/references/agent-evals.md` Timeouts and retries |
+| Change the knowledge base | Markdown in `knowledge_base/`, then `uv run build-index` | Commit the rebuilt `index.json` and `index.meta.json` with the corpus edit (the unit lane fails on a stale index); embedding model and size are constants in `retrieval.py`. Replacing the corpus also means the tool docstring, the prompt and the knowledge base eval cases: `docs/development.md` Knowledge base |
 | Swap the LLM | `ROOT_AGENT_MODEL` in `agent.py` | A model string covers Gemini/Claude/Vertex-hosted; other connectors need the matching ADK extra and a connector instance ([ADK models](https://adk.dev/agents/models/)) |
 
 **Contract surfaces** (covered by `docs/public-contract.md`: a change that removes, renames or changes the meaning of one is breaking):
 
 | To... | Edit | Notes |
 |---|---|---|
-| Add an agent eval case | `tests/eval/data/*.evalset.json` | Mark the test `deterministic` (PR gate, `test_config.json`) or `judge` (merge gate, `full_eval_config.json`); user-sim files have no gate. Validate non-flaky: run `uv run pytest tests/eval -m "deterministic"` ≥3 times. Authoring and commands: `docs/references/agent-evals.md` |
+| Add an agent eval case | `tests/eval/data/*.evalset.json` | Mark the test `deterministic` (PR gate) or `judge` (merge gate); each gate test in `tests/eval/test_agent_eval.py` names its eval set and config. Criteria apply to a whole set, so a case needing different criteria gets its own set and config; user-sim files have no gate. Validate non-flaky: run `uv run pytest tests/eval -m "deterministic"` ≥3 times. Authoring and commands: `docs/references/agent-evals.md` |
 | Add an env var | field on `ServerEnv` in `config.py` (name = env var lowercased) + `docs/environment-variables.md` | Documentation is mandatory: see Environment below |
 | Enable a GCP API | `terraform/main/services.tf` | `google_project_service`; downstream resources `depends_on = [time_sleep.service_enablement_propagation["api.googleapis.com"]]` |
 | Grant a WIF role | `terraform/main/iam.tf` | `google_project_iam_member`; downstream resources `depends_on = [time_sleep.wif_iam_propagation["roles/example"]]` |

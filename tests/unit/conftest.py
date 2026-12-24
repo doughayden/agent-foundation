@@ -9,7 +9,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from itertools import count
 from pathlib import Path
 from types import ModuleType
@@ -20,6 +20,7 @@ from pytest_mock import MockerFixture, MockType
 
 if TYPE_CHECKING:
     from google.adk.evaluation.eval_result import EvalCaseResult
+    from langchain_core.embeddings import DeterministicFakeEmbedding
 
 # Source root holding the single agent package (src/<package>/). The package name is
 # derived from it so a consumer that renames the package reuses these fixtures
@@ -926,3 +927,100 @@ def create_commit_message_file(tmp_path: Path) -> Callable[[str], Path]:
         return path
 
     return _factory
+
+
+# Knowledge base fixtures: a temporary corpus and index, embedded offline
+SAMPLE_CORPUS = {
+    "handbook.md": (
+        "# Sample handbook\n\n"
+        "Text before the first section is dropped.\n\n"
+        "## Meal allowance\n\nThe meal allowance is 68 US dollars per day.\n\n"
+        "## Lodging limits\n\nHotel stays are capped at 210 US dollars per night.\n"
+    ),
+    "history.md": (
+        "# Sample history\n\n"
+        "## Founding\n\nThe company was founded in 2009 in Duluth.\n\n"
+        "## Growth\n\nThe company runs 37 stores.\n"
+    ),
+}
+
+
+class MockFailingEmbeddings:
+    """Embeddings double whose every call raises, like a client without credentials."""
+
+    def __init__(self, error: Exception | None = None) -> None:
+        self.error = error or RuntimeError("Could not find default credentials")
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        raise self.error
+
+    def embed_query(self, text: str) -> list[float]:
+        raise self.error
+
+    async def aembed_documents(self, texts: list[str]) -> list[list[float]]:
+        raise self.error
+
+    async def aembed_query(self, text: str) -> list[float]:
+        raise self.error
+
+
+@pytest.fixture
+def fake_embeddings() -> DeterministicFakeEmbedding:
+    """Deterministic offline embeddings at the configured vector size."""
+    from langchain_core.embeddings import DeterministicFakeEmbedding
+
+    retrieval = importlib.import_module(f"{PACKAGE_NAME}.retrieval")
+    return DeterministicFakeEmbedding(size=retrieval.EMBEDDING_DIMENSIONS)
+
+
+@pytest.fixture
+def failing_embeddings() -> MockFailingEmbeddings:
+    """Embeddings double that raises on every call."""
+    return MockFailingEmbeddings()
+
+
+@pytest.fixture
+def create_corpus(tmp_path: Path) -> Callable[..., Path]:
+    """Factory that writes Markdown documents into a temporary corpus folder.
+
+    Returns:
+        Function taking ``{file name: text}`` (default ``SAMPLE_CORPUS``) and
+        returning the folder.
+    """
+
+    def _factory(documents: dict[str, str] | None = None) -> Path:
+        corpus_dir = tmp_path / "knowledge_base"
+        corpus_dir.mkdir(exist_ok=True)
+        for name, text in (documents or SAMPLE_CORPUS).items():
+            (corpus_dir / name).write_text(text)
+        return corpus_dir
+
+    return _factory
+
+
+@pytest.fixture
+def isolated_knowledge_base(
+    mocker: MockerFixture,
+    create_corpus: Callable[..., Path],
+    fake_embeddings: DeterministicFakeEmbedding,
+) -> Iterator[Path]:
+    """Build an index of ``SAMPLE_CORPUS`` and point the retrieval module at it.
+
+    Replaces the embeddings client with ``fake_embeddings`` and clears the module's
+    cached client and index before and after the test.
+
+    Returns:
+        The temporary corpus folder holding the index and fingerprint.
+    """
+    retrieval = importlib.import_module(f"{PACKAGE_NAME}.retrieval")
+    corpus_dir = create_corpus()
+    index_file = corpus_dir / "index.json"
+    fingerprint_file = corpus_dir / "index.meta.json"
+    retrieval.write_index(fake_embeddings, corpus_dir, index_file, fingerprint_file)
+    mocker.patch.object(retrieval, "KNOWLEDGE_BASE_DIR", corpus_dir)
+    mocker.patch.object(retrieval, "INDEX_FILE", index_file)
+    mocker.patch.object(retrieval, "FINGERPRINT_FILE", fingerprint_file)
+    retrieval.load_index.cache_clear()
+    mocker.patch.object(retrieval, "default_embeddings", return_value=fake_embeddings)
+    yield corpus_dir
+    retrieval.load_index.cache_clear()

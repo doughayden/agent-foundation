@@ -228,7 +228,7 @@ Looks up the digest behind an environment's `{sha}` tag. [Public contract](../pu
 
 Runs the LLM-as-judge behavioral gate (the `judge` marker in `tests/eval`) in-process against the checked-out agent, so it needs Vertex AI credentials but no deployed revision. `cd.yml` passes `environment: dev` in both modes, and `gating: true` only in production mode. Scoring and exit codes: [Agent evals](agent-evals.md).
 
-**Swapping the eval body:** change what is scored by editing `tests/eval/data/` (the eval set and `full_eval_config.json`) and, for the file paths or run counts, the constants in `tests/eval/test_agent_eval.py`. The workflow takes no eval inputs, so there is nothing to override from the caller. To replace the eval framework entirely (deepeval, ragas or another), point the `judge-eval` job at a different reusable workflow; the gate interface is the job's name and conclusion, so `require-stage-success` needs no change as long as the job is still named `Judge Eval`.
+**Swapping the eval body:** change what is scored by editing `tests/eval/data/` (the eval sets and their judge configs) and, for the file paths or run counts, the constants in `tests/eval/test_agent_eval.py`. The workflow takes no eval inputs, so there is nothing to override from the caller. To replace the eval framework entirely (deepeval, ragas or another), point the `judge-eval` job at a different reusable workflow; the gate interface is the job's name and conclusion, so `require-stage-success` needs no change as long as the job is still named `Judge Eval`.
 
 ### require-stage-success.yml
 

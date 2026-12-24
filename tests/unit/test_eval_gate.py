@@ -26,7 +26,12 @@ class TestGatingRule:
     """``_is_gating`` agrees with ADK about which metrics decide the verdict."""
 
     @pytest.mark.parametrize(
-        "config_name", ["DETERMINISTIC_EVAL_CONFIG", "JUDGE_EVAL_CONFIG"]
+        "config_name",
+        [
+            "DETERMINISTIC_EVAL_CONFIG",
+            "JUDGE_EVAL_CONFIG",
+            "KNOWLEDGE_BASE_EVAL_CONFIG",
+        ],
     )
     def test_only_configured_criteria_gate_among_metrics_adk_builds(
         self, eval_gate, config_name
@@ -255,7 +260,9 @@ class TestGate:
         )
         set_exit_status = mock_set_exit_status
 
-        await eval_gate._gate(eval_gate.JUDGE_EVAL_CONFIG, 5, set_exit_status)
+        await eval_gate._gate(
+            eval_gate.EVAL_SET, eval_gate.JUDGE_EVAL_CONFIG, 5, set_exit_status
+        )
 
         set_exit_status.assert_not_called()
         kwargs = evaluate.await_args.kwargs
@@ -278,7 +285,9 @@ class TestGate:
         set_exit_status = mock_set_exit_status
 
         with pytest.raises(AssertionError, match="below threshold"):
-            await eval_gate._gate(eval_gate.JUDGE_EVAL_CONFIG, 5, set_exit_status)
+            await eval_gate._gate(
+                eval_gate.EVAL_SET, eval_gate.JUDGE_EVAL_CONFIG, 5, set_exit_status
+            )
 
         set_exit_status.assert_not_called()
 
@@ -298,7 +307,9 @@ class TestGate:
         set_exit_status = mock_set_exit_status
 
         with pytest.raises(pytest.fail.Exception, match="safety_v1 was not scored"):
-            await eval_gate._gate(eval_gate.JUDGE_EVAL_CONFIG, 5, set_exit_status)
+            await eval_gate._gate(
+                eval_gate.EVAL_SET, eval_gate.JUDGE_EVAL_CONFIG, 5, set_exit_status
+            )
 
         set_exit_status.assert_called_once_with(eval_gate.EVAL_ERROR_EXIT_CODE)
 
@@ -316,7 +327,9 @@ class TestGate:
         set_exit_status = mock_set_exit_status
 
         with pytest.raises(pytest.fail.Exception) as failure:
-            await eval_gate._gate(eval_gate.JUDGE_EVAL_CONFIG, 5, set_exit_status)
+            await eval_gate._gate(
+                eval_gate.EVAL_SET, eval_gate.JUDGE_EVAL_CONFIG, 5, set_exit_status
+            )
 
         assert failure.value.__cause__ is verdict
         set_exit_status.assert_called_once_with(eval_gate.EVAL_ERROR_EXIT_CODE)
@@ -334,7 +347,9 @@ class TestGate:
         with pytest.raises(
             pytest.fail.Exception, match="Eval could not run"
         ) as failure:
-            await eval_gate._gate(eval_gate.JUDGE_EVAL_CONFIG, 5, set_exit_status)
+            await eval_gate._gate(
+                eval_gate.EVAL_SET, eval_gate.JUDGE_EVAL_CONFIG, 5, set_exit_status
+            )
 
         assert failure.value.__cause__ is error
         set_exit_status.assert_called_once_with(eval_gate.EVAL_ERROR_EXIT_CODE)

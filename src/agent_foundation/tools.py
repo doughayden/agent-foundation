@@ -1,16 +1,82 @@
-"""Custom tools for the LLM agent."""
+"""Custom tools for the LLM agent.
 
+Tools return a ``status`` of ``success`` or ``error`` instead of raising, so the
+model sees a failure and can retry or answer without the tool.
+"""
+
+import logging
 from datetime import UTC, datetime
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from google.adk.tools.tool_context import ToolContext
 
+from . import retrieval
+
+logger = logging.getLogger(__name__)
+
 DEFAULT_TIMEZONE_NAME = "UTC"
 SUCCESS_STATUS = "success"
 ERROR_STATUS = "error"
 SUCCESS_CODE = "current_time_retrieved"
 INVALID_TIMEZONE_CODE = "invalid_timezone"
+SEARCH_SUCCESS_CODE = "search_completed"
+EMPTY_QUERY_CODE = "empty_query"
+INDEX_UNAVAILABLE_CODE = "index_unavailable"
+SEARCH_FAILED_CODE = "search_failed"
+# Fixed messages: exception text can name projects and accounts, so it stays in logs
+SEARCH_FAILED_MESSAGE = "The knowledge base search failed. Try again."
+INDEX_UNAVAILABLE_MESSAGE = "The knowledge base index is unavailable."
+
+
+def _search_error(code: str, message: str) -> dict[str, Any]:
+    return {"status": ERROR_STATUS, "code": code, "message": message}
+
+
+async def search_knowledge_base(query: str) -> dict[str, Any]:
+    """Search the Fernhollow Outfitters employee handbook.
+
+    The handbook covers travel and expenses, time off, gear and equipment, and
+    company history. Search before answering any question about the company.
+
+    Args:
+        query: What to look for, written as a short question or phrase.
+
+    Returns:
+        A dictionary with ``status``. On success, ``results`` lists the most
+        relevant handbook sections, most relevant first, each with ``title``,
+        ``url`` and ``content``. On error, ``code`` and ``message`` say why.
+    """
+    if not query.strip():
+        return _search_error(
+            EMPTY_QUERY_CODE, "The search query is empty. Provide a question."
+        )
+
+    try:
+        vector = await retrieval.default_embeddings().aembed_query(query)
+    except Exception:
+        logger.exception("Knowledge base search failed")
+        return _search_error(SEARCH_FAILED_CODE, SEARCH_FAILED_MESSAGE)
+
+    try:
+        store = retrieval.load_index()
+    except Exception:
+        logger.exception("Knowledge base index unavailable")
+        return _search_error(INDEX_UNAVAILABLE_CODE, INDEX_UNAVAILABLE_MESSAGE)
+
+    try:
+        documents = store.similarity_search_by_vector(vector, k=retrieval.MAX_RESULTS)
+    except Exception:
+        logger.exception("Knowledge base search failed")
+        return _search_error(SEARCH_FAILED_CODE, SEARCH_FAILED_MESSAGE)
+
+    results = [retrieval.result_of(document) for document in documents]
+    return {
+        "status": SUCCESS_STATUS,
+        "code": SEARCH_SUCCESS_CODE,
+        "message": f"Found {len(results)} handbook sections.",
+        "results": results,
+    }
 
 
 def get_current_time(

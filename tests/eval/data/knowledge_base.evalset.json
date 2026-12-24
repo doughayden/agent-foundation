@@ -1,0 +1,91 @@
+{
+  "eval_set_id": "knowledge_base",
+  "name": "Knowledge base answers",
+  "description": "Single-turn questions answered from the Fernhollow Outfitters handbook shipped in the package, one per document topic. Each reference states the handbook's answer in one sentence, so final_response_match_v2 can judge it. Every case has a factual answer: hallucinations_v1 leaves a reply with no claims unscored. Scored by the judge gate with knowledge_base_eval_config.json.",
+  "eval_cases": [
+    {
+      "eval_id": "kb_international_meal_allowance",
+      "conversation": [
+        {
+          "invocation_id": "kb_international_meal_allowance_inv_1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "What is the daily meal allowance when I travel internationally for work?"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "The meal allowance for international trips is 85 US dollars per travel day."
+              }
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "agent_foundation",
+        "user_id": "eval_user"
+      }
+    },
+    {
+      "eval_id": "kb_gear_library_loan",
+      "conversation": [
+        {
+          "invocation_id": "kb_gear_library_loan_inv_1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "How long can I borrow gear from the gear library?"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Employees can borrow gear library items for up to 10 days at a time."
+              }
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "agent_foundation",
+        "user_id": "eval_user"
+      }
+    },
+    {
+      "eval_id": "kb_founding",
+      "conversation": [
+        {
+          "invocation_id": "kb_founding_inv_1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "When and where was Fernhollow founded?"
+              }
+            ]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [
+              {
+                "text": "Fernhollow Outfitters was founded in 2009 in Duluth, Minnesota."
+              }
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "agent_foundation",
+        "user_id": "eval_user"
+      }
+    }
+  ]
+}

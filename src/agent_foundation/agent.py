@@ -9,7 +9,7 @@ from google.genai import types
 from .callbacks import LoggingCallbacks, add_session_to_memory
 from .plugins import build_plugins
 from .prompt import ROOT_AGENT_DESCRIPTION, ROOT_AGENT_INSTRUCTION
-from .tools import get_current_time
+from .tools import get_current_time, search_knowledge_base
 
 APP_NAME = "agent_foundation"
 ROOT_AGENT_NAME = "agent_foundation"
@@ -28,7 +28,11 @@ root_agent = LlmAgent(
         http_options=types.HttpOptions(timeout=ROOT_AGENT_MODEL_TIMEOUT_MS)
     ),
     instruction=ROOT_AGENT_INSTRUCTION,
-    tools=[FunctionTool(get_current_time), load_memory_tool],
+    tools=[
+        FunctionTool(get_current_time),
+        FunctionTool(search_knowledge_base),
+        load_memory_tool,
+    ],
     before_model_callback=logging_callbacks.before_model,
     after_model_callback=logging_callbacks.after_model,
     before_tool_callback=logging_callbacks.before_tool,

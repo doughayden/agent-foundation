@@ -185,6 +185,22 @@ See [Extending the main module](references/bootstrap.md#extending-the-main-modul
 
 `ROOT_AGENT_MODEL_TIMEOUT_MS` in `agent.py` caps each model call the agent makes, in evals and in the deployed service. A call that exceeds it raises `TimeoutError` and is not retried. The limit covers the whole call, including a streamed reply, not just the time to the first token. Size it to your agent's longest legitimate model response, not its whole turn: a long-running workload may also need a longer Cloud Run [request timeout](https://docs.cloud.google.com/run/docs/configuring/request-timeout), or a background task or queue instead of a synchronous request. The value travels in the agent's `generate_content_config` (ADK [LLM agent configuration](https://adk.dev/agents/llm-agents/#fine-tune-ai-model-operation)) as `google-genai`'s [`HttpOptions.timeout`](https://googleapis.github.io/python-genai/genai.html#genai.types.HttpOptions.timeout), in milliseconds; retries are [`HttpRetryOptions`](https://googleapis.github.io/python-genai/genai.html#genai.types.HttpRetryOptions) on the same object.
 
+### Knowledge base
+
+The agent's `search_knowledge_base` tool searches the Markdown handbook in `src/<package>/knowledge_base/`. Each `##` section becomes one searchable chunk, so put every fact under a `##` heading; text before a document's first `##` is dropped. The corpus vectors live in the committed `index.json`, with its fingerprint in `index.meta.json`, so searching embeds only the query.
+
+After you edit the corpus, rebuild the index and commit both files with the change:
+
+```bash
+uv run build-index
+```
+
+The command embeds every section with Vertex AI, so it needs the same `.env` and Application Default Credentials as `uv run server`. A failed build leaves the committed files untouched. The unit lane fails while the index is out of step with the corpus, the embedding model or the vector size, and the failure names this command.
+
+- **Replace the corpus:** delete the shipped documents, add your own, update the tool's docstring in `tools.py` and the search instruction in `prompt.py`, rebuild, and rewrite the knowledge base eval cases in `tests/eval/data/`
+- **Change the embedding model or size:** edit `EMBEDDING_MODEL` or `EMBEDDING_DIMENSIONS` in `retrieval.py`, then rebuild; a larger vector size grows the committed index toward the `check-added-large-files` hook's limit
+- **Move to a managed search service:** the tool returns the same result shape as ADK's `DiscoveryEngineSearchTool` (`status`, then `results` with `title`, `url` and `content`), so a corpus too large to commit can move to Vertex AI Search without changing the prompt or the eval cases. Why the template ships its own index: [ADR 0025](decisions/0025-retrieve-from-an-in-repo-index-with-langchain.md)
+
 ### Test deployed service
 
 Proxy Cloud Run service to test locally:
@@ -228,6 +244,8 @@ your-agent-name/
     agent.py              # ADK App and LlmAgent configuration
     callbacks.py          # Agent lifecycle callbacks (logging, safety, tool augmentation)
     prompt.py             # Agent instructions (InstructionProvider pattern)
+    retrieval.py          # Knowledge base index: build, fingerprint, load
+    knowledge_base/       # Handbook corpus plus its committed search index
     config.py             # Typed env-var validation (Pydantic ServerEnv)
     telemetry.py          # OpenTelemetry initialization
     server.py             # FastAPI composition root (services, DI, routing)
