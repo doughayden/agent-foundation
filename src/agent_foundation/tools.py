@@ -70,20 +70,7 @@ async def search_knowledge_base(query: str) -> dict[str, Any]:
         logger.exception("Knowledge base search failed")
         return _search_error(SEARCH_FAILED_CODE, SEARCH_FAILED_MESSAGE)
 
-    results = [
-        {
-            "title": (
-                f"{document.metadata[retrieval.TITLE_KEY]}: "
-                f"{document.metadata[retrieval.SECTION_KEY]}"
-            ),
-            "url": retrieval.section_url(
-                document.metadata[retrieval.SOURCE_KEY],
-                document.metadata[retrieval.SECTION_KEY],
-            ),
-            "content": document.page_content,
-        }
-        for document in documents
-    ]
+    results = [retrieval.result_of(document) for document in documents]
     return {
         "status": SUCCESS_STATUS,
         "code": SEARCH_SUCCESS_CODE,

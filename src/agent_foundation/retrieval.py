@@ -83,6 +83,17 @@ def section_url(source: str, section: str) -> str:
     return f"{source}#{slug}"
 
 
+def result_of(document: Document) -> dict[str, str]:
+    """Project an indexed chunk onto a search result: title, url and content."""
+    title = document.metadata[TITLE_KEY]
+    section = document.metadata[SECTION_KEY]
+    return {
+        "title": f"{title}: {section}",
+        "url": section_url(document.metadata[SOURCE_KEY], section),
+        "content": document.page_content,
+    }
+
+
 def fingerprint(
     corpus_dir: Path = KNOWLEDGE_BASE_DIR,
     model: str = EMBEDDING_MODEL,

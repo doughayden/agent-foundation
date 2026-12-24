@@ -77,6 +77,21 @@ class TestSectionUrl:
         )
 
 
+class TestResultOf:
+    """Search results carry a chunk's title, URL and text."""
+
+    def test_result_of_loaded_chunk_returns_title_url_and_content(
+        self, create_corpus
+    ) -> None:
+        chunk = retrieval.load_chunks(create_corpus())[0]
+
+        assert retrieval.result_of(chunk) == {
+            "title": "Sample handbook: Meal allowance",
+            "url": "handbook.md#meal-allowance",
+            "content": "The meal allowance is 68 US dollars per day.",
+        }
+
+
 class TestFingerprint:
     """The fingerprint changes with any input the index depends on."""
 
