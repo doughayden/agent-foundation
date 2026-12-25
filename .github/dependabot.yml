@@ -1,7 +1,7 @@
 version: 2
 # Security updates ignore schedule.interval and cooldown, but uv still resolves them under exclude-newer
 # Cooldown is exclude-newer plus one day: Dependabot counts whole days, so the same number can admit a release up to a day younger
-# Titles need no edits: a Python security fix is fix(deps): and triggers a release; every other bump is chore(deps): and ships with the next one
+# chore(deps): titles pass the PR title check and get no changelog entry
 updates:
   # Bumps SHA pins and their version comments; setup-uv's uv input stays put, held to [tool.uv] required-version
   - package-ecosystem: github-actions
@@ -28,14 +28,12 @@ updates:
     commit-message:
       prefix: chore
       include: scope
-  # Python version updates: minor and patch share one pull request; each major gets its own
-  # target-branch keeps these settings, the chore prefix included, off security updates
+  # Minor and patch updates share one pull request; each major update gets its own; open security fixes share one
   # google-adk stays out of every group, so each ADK version or security bump arrives as its own pull request.
   # The trailing * matches the extras in its dependency names (google-adk[gcp,otel-gcp], google-adk[eval]).
   # OpenTelemetry version updates get their own group: the packages move as a set, held back by ADK's cap on the SDK
   - package-ecosystem: uv
     directory: /
-    target-branch: main
     # Moves with [tool.uv] required-version, by hand
     ignore:
       - dependency-name: uv-build
@@ -45,26 +43,16 @@ updates:
         exclude-patterns: ["google-adk*", "opentelemetry-*"]
       opentelemetry:
         patterns: ["opentelemetry-*"]
-    schedule:
-      interval: monthly
-    cooldown:
-      default-days: 6
-    commit-message:
-      prefix: chore
-      include: scope
-  # Python security fixes: open ones share one pull request; the limit of 0 turns off version updates only
-  - package-ecosystem: uv
-    directory: /
-    open-pull-requests-limit: 0
-    groups:
       python-security:
         applies-to: security-updates
         patterns: ["*"]
         exclude-patterns: ["google-adk*"]
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 6
     commit-message:
-      prefix: fix
+      prefix: chore
       include: scope
   # terraform/main: CI plans the grouped provider bumps on the pull request and applies them to dev on merge
   - package-ecosystem: terraform
