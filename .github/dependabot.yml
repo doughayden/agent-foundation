@@ -29,8 +29,9 @@ updates:
       prefix: chore
       include: scope
   # Minor and patch updates share one pull request; each major update gets its own; open security fixes share one
-  # google-adk stays out of both groups, so each ADK version or security bump arrives as its own pull request.
+  # google-adk stays out of every group, so each ADK version or security bump arrives as its own pull request.
   # The trailing * matches the extras in its dependency names (google-adk[gcp,otel-gcp], google-adk[eval]).
+  # OpenTelemetry version updates get their own group: the packages move as a set, held back by ADK's cap on the SDK
   - package-ecosystem: uv
     directory: /
     # Moves with [tool.uv] required-version, by hand
@@ -39,7 +40,9 @@ updates:
     groups:
       python-minor-patch:
         update-types: [minor, patch]
-        exclude-patterns: ["google-adk*"]
+        exclude-patterns: ["google-adk*", "opentelemetry-*"]
+      opentelemetry:
+        patterns: ["opentelemetry-*"]
       python-security:
         applies-to: security-updates
         patterns: ["*"]
