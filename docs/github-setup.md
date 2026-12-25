@@ -11,7 +11,7 @@ One-time setup that makes `main` require a reviewed pull request and passing CI,
 - Every commit on a pull request branch must be [signed and verified](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#require-signed-commits), or the pull request can't merge; GitHub signs the squash commit for you, and commits from GitHub App bots like Dependabot are signed automatically ([About commit signature verification](https://docs.github.com/en/authentication/managing-commit-signature-verification/about-commit-signature-verification))
 - Pull requests merge only by squash, and `main` rejects merge commits, so its history stays linear: one commit per pull request ([Require linear history](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets#require-linear-history))
 - Nobody can force-push to `main` or delete it
-- Repository admins can bypass these rules, so a solo maintainer can still merge their own pull requests
+- Repository admins can bypass these rules only when merging a pull request, so a solo maintainer can still merge their own (`gh pr merge --squash --admin`), but nobody can push straight to `main`
 
 ## Apply the ruleset
 
@@ -36,7 +36,7 @@ One-time setup that makes `main` require a reviewed pull request and passing CI,
    gh api 'repos/{owner}/{repo}/rules/branches/main?per_page=100' --paginate --jq '.[] | .type + " (" + .ruleset_source_type + ") " + (.parameters // {} | tojson)'
    ```
 
-   No output means no ruleset applies yet. Rules from every level stack, and the strictest applies ([About rule layering](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets#about-rule-layering)), so this ruleset never loosens an organization's rules. Compare the parameters, not just the rule names: a `pull_request` rule with no code owner review doesn't cover that rule here. A `required_status_checks` rule naming a check that no job in a pull request workflow here reports blocks every pull request, because that check never runs on one. A job reports its `name:`, or its job ID when it has none. If you aren't an admin of the repo, ask whoever manages its rulesets to add the rules from [What the ruleset enforces](#what-the-ruleset-enforces) that the list lacks.
+   No output means no ruleset applies yet. If the list already shows every rule in `main.json` with the source `Repository`, the ruleset is in place: skip step 4. Rules from every level stack, and the strictest applies ([About rule layering](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets#about-rule-layering)), so this ruleset never loosens an organization's rules. Compare the parameters, not just the rule names: a `pull_request` rule with no code owner review doesn't cover that rule here. A `required_status_checks` rule naming a check that no job in a pull request workflow here reports blocks every pull request, because that check never runs on one. A job reports its `name:`, or its job ID when it has none. If you aren't an admin of the repo, ask whoever manages its rulesets to add the rules from [What the ruleset enforces](#what-the-ruleset-enforces) that the list lacks.
 
 4. Create the ruleset:
 

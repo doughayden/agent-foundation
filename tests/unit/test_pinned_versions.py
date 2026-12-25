@@ -171,20 +171,25 @@ class TestPythonVersionParity:
 
 
 class TestUvVersionPins:
-    """Exact uv pins agree, and ``required-version`` is their minor-series range."""
+    """Exact uv pins agree, and the uv ranges are their minor series."""
 
-    def _workflow_pins(self) -> dict[str, str]:
-        workflow_pins = {
-            f"{workflow.name} {job_id} step {index}": str(
-                (step.get("with") or {}).get("version", "<unpinned>")
-            )
+    def _setup_uv_inputs(self) -> dict[str, dict[str, Any]]:
+        """Return the ``with:`` inputs of every setup-uv step by location."""
+        inputs = {
+            f"{workflow.name} {job_id} step {index}": step.get("with") or {}
             for workflow in _workflows()
             for job_id, job in yaml.safe_load(workflow.read_text())["jobs"].items()
             for index, step in enumerate(job.get("steps", []), 1)
             if step.get("uses", "").startswith("astral-sh/setup-uv@")
         }
-        assert workflow_pins, f"no astral-sh/setup-uv step under {WORKFLOWS_DIR}"
-        return workflow_pins
+        assert inputs, f"no astral-sh/setup-uv step under {WORKFLOWS_DIR}"
+        return inputs
+
+    def _workflow_pins(self) -> dict[str, str]:
+        return {
+            location: str(inputs.get("version", "<unpinned>"))
+            for location, inputs in self._setup_uv_inputs().items()
+        }
 
     def _dockerfile_pins(self) -> dict[str, str]:
         dockerfile_pins = {
@@ -215,6 +220,18 @@ class TestUvVersionPins:
             f"uv pins must be exact versions (X.Y.Z): {pins}"
         )
 
+    def test_setup_uv_requires_bundled_checksums(self):
+        unchecked = [
+            location
+            for location, inputs in self._setup_uv_inputs().items()
+            if str(inputs.get("require-checksums")).lower() != "true"
+        ]
+        assert not unchecked, (
+            f"setup-uv without require-checksums at {unchecked}: set it to true, or "
+            "a uv newer than setup-uv's checksum table installs on a checksum "
+            "fetched at run time"
+        )
+
     def test_required_version_is_the_pinned_minor_series(self):
         pinned = next(iter(self._exact_pins().values()))
         match = UV_VERSION_FORMAT.fullmatch(pinned)
@@ -229,6 +246,23 @@ class TestUvVersionPins:
             f"[tool.uv] required-version is {required!r}, expected {expected!r}: "
             f"the range must be the minor series of the exact pin {pinned}. An "
             "exact == pin blocks every uv command for anyone whose uv moved"
+        )
+
+    def test_uv_build_is_the_pinned_minor_series(self):
+        pinned = next(iter(self._exact_pins().values()))
+        match = UV_VERSION_FORMAT.fullmatch(pinned)
+        assert match, f"uv pin {pinned!r} is not an exact version (X.Y.Z)"
+        major, minor = match.group("major"), int(match.group("minor"))
+        expected = re.compile(
+            rf"uv_build>={major}\.{minor}\.\d+,<{major}\.{minor + 1}(\.0)?"
+        )
+
+        requires = tomllib.loads(PYPROJECT.read_text())["build-system"]["requires"]
+        assert any(expected.fullmatch(requirement) for requirement in requires), (
+            f"[build-system] requires is {requires!r}, expected "
+            f"uv_build>={major}.{minor}.Z,<{major}.{minor + 1}: uv builds with its "
+            f"bundled backend only while uv_build stays in the minor series of the "
+            f"exact pin {pinned}"
         )
 
 
