@@ -79,7 +79,7 @@ class TestAddSessionToMemory:
         assert ctx.add_session_to_memory_called
         [record] = caplog.records
         assert record.levelno == logging.ERROR
-        assert record.exc_info is not None
+        assert record.exc_info
         assert record.exc_info[0] is error
         assert record.getMessage() == (
             f"Failed to add session to memory: {error.__name__}: {message}"
