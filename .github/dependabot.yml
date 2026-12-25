@@ -1,7 +1,7 @@
 version: 2
 # Security updates ignore schedule.interval and cooldown, but uv still resolves them under exclude-newer
 # Cooldown is exclude-newer plus one day: Dependabot counts whole days, so the same number can admit a release up to a day younger
-# chore(deps): titles pass the PR title check and get no changelog entry; retitle fix(deps): when a bump changes what ships
+# chore(deps): titles pass the PR title check and get no changelog entry
 updates:
   # Bumps SHA pins and their version comments; setup-uv's uv input stays put, held to [tool.uv] required-version
   - package-ecosystem: github-actions
