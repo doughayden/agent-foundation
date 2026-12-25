@@ -15,7 +15,9 @@ the broken subsystem:
 - L2 thin agent turn: the run path streams a model response (``/run_sse``). The real
   model is invoked, but the assertion is presence-only — at least one event carries a
   text part — never content, so there is no LLM-judge dependency.
-- L3 cleanup: the smoke session is deleted and a follow-up GET returns 404, proving the
+- L3 knowledge base search: the image carries a working index and can embed a query. The
+  prompt asks for a search; the assertion reads the tool's response, never the answer.
+- L4 cleanup: the smoke session is deleted and a follow-up GET returns 404, proving the
   delete path and leaving no residue.
 
 The service is private (``--no-allow-unauthenticated``), so Cloud Run requires a
@@ -35,6 +37,7 @@ import os
 import time
 from collections.abc import AsyncIterator
 from pathlib import Path
+from typing import Any
 
 import google.auth
 import pytest
@@ -64,6 +67,13 @@ if not SMOKE_INVOKER_SA:
 
 # Smoke test session user
 USER_ID = "smoke-user"
+
+# The L3 turn: the tool that must answer, and a prompt that asks for it by purpose
+SEARCH_TOOL = "search_knowledge_base"
+SEARCH_PROMPT = (
+    "Search the employee handbook: what is the daily meal allowance for "
+    "international trips?"
+)
 
 # Scope for the impersonation exchange; Cloud Run authorizes on IAM, not the scope
 CLOUD_PLATFORM_SCOPE = "https://www.googleapis.com/auth/cloud-platform"
@@ -101,6 +111,57 @@ async def _wait_until_serving(http_client: AsyncClient) -> None:
                 f"service did not serve /health within {READINESS_DEADLINE:.0f}s"
             )
         await asyncio.sleep(READINESS_INTERVAL)
+
+
+def _parts(event: dict[str, Any]) -> list[dict[str, Any]]:
+    """Content parts of a streamed event, empty when it carries none."""
+    parts: list[dict[str, Any]] = event.get("content", {}).get("parts", [])
+    return parts
+
+
+async def _run_turn(
+    http_client: AsyncClient, session_id: str, prompt: str
+) -> list[dict[str, Any]]:
+    """Run one agent turn over ``/run_sse`` and return its events.
+
+    Drains the whole stream: closing it early makes Cloud Run log a spurious client
+    disconnect on every run, eroding the post-deploy log signal.
+
+    ``/run_sse`` returns 200 even when the run fails: ADK streams the exception as a
+    final ``{"error": ...}`` event, and a blocked or empty model turn carries
+    ``errorCode``/``errorMessage`` instead of text. Either fails the check with that
+    text, so the CI log names the cause.
+    """
+    body = {
+        "app_name": APP_NAME,
+        "user_id": USER_ID,
+        "session_id": session_id,
+        "new_message": {"role": "user", "parts": [{"text": prompt}]},
+        "streaming": True,
+    }
+
+    events: list[dict[str, Any]] = []
+    errors: list[str] = []
+    async with http_client.stream("POST", "/run_sse", json=body) as resp:
+        if resp.status_code != 200:
+            detail = (await resp.aread()).decode(errors="replace")
+            pytest.fail(f"/run_sse returned {resp.status_code}: {detail}")
+        async for line in resp.aiter_lines():
+            if not line.startswith("data:"):
+                continue
+            payload = line.removeprefix("data:").strip()
+            if not payload:
+                continue
+            event = json.loads(payload)
+            events.append(event)
+            if "error" in event:
+                errors.append(str(event["error"]))
+            elif event.get("errorCode") or event.get("errorMessage"):
+                errors.append(f"{event.get('errorCode')}: {event.get('errorMessage')}")
+
+    if errors:
+        pytest.fail(f"/run_sse streamed an error: {'; '.join(errors)}")
+    return events
 
 
 @pytest_asyncio.fixture(scope="session", loop_scope="session")
@@ -186,55 +247,42 @@ class TestSmoke:
         """L2: the run path streams at least one text-bearing event.
 
         Invokes the real model but asserts presence of a text part only, never its
-        content, so the check is robust to stochastic output. Drains the whole stream
-        instead of breaking on first text: closing mid-flight makes Cloud Run log a
-        spurious client disconnect on every run, eroding the post-deploy log signal,
-        and the trivial prompt's response is small enough that draining is cheap.
-
-        ``/run_sse`` returns 200 even when the run fails: ADK streams the exception as
-        a final ``{"error": ...}`` event, and a blocked or empty model turn carries
-        ``errorCode``/``errorMessage`` instead of text. Either fails the check with
-        that text, so the CI log names the cause.
+        content, so the check is robust to stochastic output.
         """
-        body = {
-            "app_name": APP_NAME,
-            "user_id": USER_ID,
-            "session_id": smoke_session_id,
-            "new_message": {"role": "user", "parts": [{"text": "Hi!"}]},
-            "streaming": True,
-        }
+        events = await _run_turn(client, smoke_session_id, "Hi!")
 
-        saw_text = False
-        errors: list[str] = []
-        async with client.stream("POST", "/run_sse", json=body) as resp:
-            if resp.status_code != 200:
-                detail = (await resp.aread()).decode(errors="replace")
-                pytest.fail(f"/run_sse returned {resp.status_code}: {detail}")
-            async for line in resp.aiter_lines():
-                if not line.startswith("data:"):
-                    continue
-                payload = line.removeprefix("data:").strip()
-                if not payload:
-                    continue
-                event = json.loads(payload)
-                if "error" in event:
-                    errors.append(str(event["error"]))
-                elif event.get("errorCode") or event.get("errorMessage"):
-                    errors.append(
-                        f"{event.get('errorCode')}: {event.get('errorMessage')}"
-                    )
-                parts = event.get("content", {}).get("parts", [])
-                if any(isinstance(p.get("text"), str) and p["text"] for p in parts):
-                    saw_text = True
+        parts = [part for event in events for part in _parts(event)]
+        assert any(part.get("text") for part in parts), (
+            "no text-bearing event in the /run_sse stream"
+        )
 
-        if errors:
-            pytest.fail(f"/run_sse streamed an error: {'; '.join(errors)}")
-        assert saw_text, "no text-bearing event in the /run_sse stream"
-
-    async def test_l3_session_delete_returns_404(
+    async def test_l3_knowledge_base_search_succeeds(
         self, client: AsyncClient, smoke_session_id: str
     ) -> None:
-        """L3 cleanup: deleting the smoke session makes a follow-up GET return 404.
+        """L3: the deployed image can search its knowledge base.
+
+        Reads the tool's own response, never the model's answer. The tool reports a
+        missing package, a missing index or a rejected embedding call as an error
+        status the model can talk around, so the turn itself still looks healthy.
+        """
+        events = await _run_turn(client, smoke_session_id, SEARCH_PROMPT)
+
+        responses = [
+            part["functionResponse"]["response"]
+            for event in events
+            for part in _parts(event)
+            if part.get("functionResponse", {}).get("name") == SEARCH_TOOL
+        ]
+        assert responses, f"the agent never called {SEARCH_TOOL}"
+        assert any(
+            response.get("status") == "success" and response.get("results")
+            for response in responses
+        ), f"{SEARCH_TOOL} returned no results: {responses}"
+
+    async def test_l4_session_delete_returns_404(
+        self, client: AsyncClient, smoke_session_id: str
+    ) -> None:
+        """L4 cleanup: deleting the smoke session makes a follow-up GET return 404.
 
         Deletes here (proving the delete path) and the fixture teardown's idempotent
         delete tolerates the already-removed row.

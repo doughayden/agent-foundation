@@ -13,7 +13,7 @@ A test's lane is decided by its runtime requirements and determinism, not by how
 | smoke | a live deployed URL | yes | needs a deploy | `uv run pytest tests/smoke` |
 | eval | the real LLM | deterministic gate yes; judge gate no | costs money | `uv run pytest tests/eval` |
 
-The unit, integration, and smoke lanes never call the live model; the eval lane does. The eval lane lives under `tests/` with the others: pytest uses importlib import mode (location-agnostic), and `adk eval` takes explicit evalset and config filepaths, so nothing depends on where the lane sits. A bare `uv run pytest` runs only the unit lane (`testpaths = ["tests/unit"]` in `pyproject.toml`); run the other lanes by explicit path, both locally and in CI. An explicit path argument overrides `testpaths`.
+The unit and integration lanes never call the live model; the smoke and eval lanes do. The eval lane lives under `tests/` with the others: pytest uses importlib import mode (location-agnostic), and `adk eval` takes explicit evalset and config filepaths, so nothing depends on where the lane sits. A bare `uv run pytest` runs only the unit lane (`testpaths = ["tests/unit"]` in `pyproject.toml`); run the other lanes by explicit path, both locally and in CI. An explicit path argument overrides `testpaths`.
 
 Only the unit lane runs `--cov` with the 100% gate. Why the lanes split this way: [0008: Split tests into lanes by runtime need](../decisions/0008-split-tests-into-lanes-by-runtime-need.md).
 

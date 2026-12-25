@@ -4,7 +4,7 @@ The smoke lane: post-deploy checks against a live Cloud Run revision.
 
 ## What it is
 
-The smoke lane (`tests/smoke/`) hits the live deployed Cloud Run service URL after `terraform apply` to confirm a freshly deployed revision actually serves end to end. Unlike the integration lane, which builds the app in-process via httpx `ASGITransport`, nothing here is substituted: the request crosses the real network, the Auth Proxy sidecar, and Cloud SQL. The L2 turn invokes the real model, but the lane is still a deterministic gate. Behavioral correctness stays owned by the eval lane, pre-deploy wiring by the integration lane.
+The smoke lane (`tests/smoke/`) hits the live deployed Cloud Run service URL after `terraform apply` to confirm a freshly deployed revision actually serves end to end. Unlike the integration lane, which builds the app in-process via httpx `ASGITransport`, nothing here is substituted: the request crosses the real network, the Auth Proxy sidecar, and Cloud SQL. The L2 and L3 turns invoke the real model, but the lane is still a deterministic gate. Behavioral correctness stays owned by the eval lane, pre-deploy wiring by the integration lane.
 
 The lane runs only by explicit path (`uv run pytest tests/smoke`).
 
@@ -17,7 +17,8 @@ Checks run cheapest-first, each a distinct failure class so a failure localizes 
 - **L0 liveness**: `GET /health` -> 200. The revision serves HTTP at all.
 - **L1 session create**: create a session, read it back -> 200. Cloud SQL is reachable through the Auth Proxy sidecar over VPC egress, and a session row persists. Deterministic, no model. A module-scoped fixture owns the create so teardown deletes the row unconditionally even when a later check fails.
 - **L2 thin agent turn**: `POST /run_sse` with a trivial prompt, parse the SSE event stream, and assert at least one event carries a text part. The real model is invoked, but the assertion checks only that a text part returned, never what it says, so the check is robust to the model's stochastic output and carries no LLM-judge dependency.
-- **L3 cleanup**: delete the smoke session, then a follow-up GET returns 404. Proves the delete path and leaves no residue.
+- **L3 knowledge base search**: ask a handbook question on `/run_sse` and require a `search_knowledge_base` response with `status: success` and at least one result. It catches an image that lacks the index or a package the search needs, or a runtime identity that can't embed the query. The tool returns such failures as an error status, so the agent still replies and L2 passes. The assertion never reads the model's answer.
+- **L4 cleanup**: delete the smoke session, then a follow-up GET returns 404. Proves the delete path and leaves no residue.
 
 ## How authentication works
 

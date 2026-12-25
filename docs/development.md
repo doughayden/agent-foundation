@@ -197,7 +197,7 @@ uv run build-index
 
 The command embeds every section with Vertex AI, so it needs the same `.env` and Application Default Credentials as `uv run server`. A failed build leaves the committed files untouched. The unit lane fails while the index is out of step with the corpus, the embedding model or the vector size, and the failure names this command.
 
-- **Replace the corpus:** delete the shipped documents, add your own, update the tool's docstring in `tools.py` and the search instruction in `prompt.py`, rebuild, and rewrite the knowledge base eval cases in `tests/eval/data/`
+- **Replace the corpus:** delete the shipped documents, add your own, update the tool's docstring in `tools.py` and the search instruction in `prompt.py`, rebuild, rewrite the knowledge base eval cases in `tests/eval/data/`, and change `SEARCH_PROMPT` in `tests/smoke/test_smoke.py` to a question your corpus answers
 - **Change the embedding model or size:** edit `EMBEDDING_MODEL` or `EMBEDDING_DIMENSIONS` in `retrieval.py`, then rebuild; a larger vector size grows the committed index toward the `check-added-large-files` hook's limit
 - **Move to a managed search service:** the tool returns the same result shape as ADK's `DiscoveryEngineSearchTool` (`status`, then `results` with `title`, `url` and `content`), so a corpus too large to commit can move to Vertex AI Search without changing the prompt or the eval cases. Why the template ships its own index: [ADR 0025](decisions/0025-retrieve-from-an-in-repo-index-with-langchain.md)
 
