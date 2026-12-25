@@ -4,6 +4,28 @@ All notable changes to this project will be documented in this file. This projec
 
 From v0.21.0, [release-please](https://github.com/googleapis/release-please) generates each entry from the squash-merge commit titles on `main`, grouped under [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) headings ([Release a Version](docs/releasing.md)). Earlier entries were written by hand in Keep a Changelog format.
 
+## [1.3.0](https://github.com/doughayden/agent-foundation/compare/v1.2.0...v1.3.0) (2026-12-25)
+
+
+### Added
+
+* add a knowledge base retrieval tool ([#473](https://github.com/doughayden/agent-foundation/issues/473)) ([78cef01](https://github.com/doughayden/agent-foundation/commit/78cef018fe718150b54a77cd976825649a98af03)), refs [#239](https://github.com/doughayden/agent-foundation/issues/239)
+
+
+### Changed
+
+* add job timeouts and drop checkout tokens ([#466](https://github.com/doughayden/agent-foundation/issues/466)) ([e1d13e2](https://github.com/doughayden/agent-foundation/commit/e1d13e22f1fd44e389452fe4e73e012deff53eae)), refs [#444](https://github.com/doughayden/agent-foundation/issues/444)
+* converge test files with the scaffold base ([#461](https://github.com/doughayden/agent-foundation/issues/461)) ([6c7ffbd](https://github.com/doughayden/agent-foundation/commit/6c7ffbdaedd47f309377edde4af0dfe6b04afe68)), refs [#428](https://github.com/doughayden/agent-foundation/issues/428)
+* narrow exc_info for mypy 2.5 ([#480](https://github.com/doughayden/agent-foundation/issues/480)) ([f2ee0e8](https://github.com/doughayden/agent-foundation/commit/f2ee0e8990ef222f0bee67f0399dfc0bfa4c550a))
+* select test lanes by folder, not marker ([#471](https://github.com/doughayden/agent-foundation/issues/471)) ([b9df387](https://github.com/doughayden/agent-foundation/commit/b9df38785bea3bcd0afe08a9c82116a19d96bf87))
+* smoke test the knowledge base search ([#482](https://github.com/doughayden/agent-foundation/issues/482)) ([e856ec2](https://github.com/doughayden/agent-foundation/commit/e856ec2ee9bf16893af6a7ff867489c6fc89db5d))
+
+
+### Fixed
+
+* **ci:** guard the uv pins ([#475](https://github.com/doughayden/agent-foundation/issues/475)) ([08a3cd3](https://github.com/doughayden/agent-foundation/commit/08a3cd3259b12951c4614f609b5d673a0100ccdf))
+* **deps:** bump google-adk to 2.17.1 ([#474](https://github.com/doughayden/agent-foundation/issues/474)) ([5402e38](https://github.com/doughayden/agent-foundation/commit/5402e387a89c78d67f3bc270357b852019c08ab7))
+
 ## [1.2.0](https://github.com/doughayden/agent-foundation/compare/v1.1.0...v1.2.0) (2026-12-18)
 
 
