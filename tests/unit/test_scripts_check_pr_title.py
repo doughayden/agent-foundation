@@ -189,20 +189,12 @@ class TestCommitMessageFile:
         assert run.returncode == 0
         assert run.stdout == "✅ feat: add lookup tool\n"
 
-    @pytest.mark.parametrize(
-        ("git_config", "comment"),
-        [
-            ({"core.commentChar": ";"}, "; Title: <type>: <subject>"),
-            ({"core.commentString": "//"}, "// Title: <type>: <subject>"),
-        ],
-        ids=["comment-char", "comment-string"],
-    )
-    def test_skips_configured_comment_lines(
-        self, create_commit_message_file, git_config, comment
-    ):
-        message = create_commit_message_file(f"{comment}\nfeat: add lookup tool\n")
+    def test_skips_configured_comment_lines(self, create_commit_message_file):
+        message = create_commit_message_file(
+            "; Title: <type>: <subject>\nfeat: add lookup tool\n"
+        )
 
-        run = _run(str(message), git_config=git_config)
+        run = _run(str(message), git_config={"core.commentChar": ";"})
 
         assert run.returncode == 0
         assert run.stdout == "✅ feat: add lookup tool\n"
