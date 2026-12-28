@@ -28,6 +28,16 @@ An accepted ADR keeps its text as written, so it shows what was known when the d
 - YYYY-MM-DD: a finding that leaves the decision standing, and what it means
 ```
 
+## What an ADR states
+
+An ADR explains one decision to a future developer who wasn't there. It says only as much as that takes, one or two pages at most ([Documenting Architecture Decisions](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions)):
+
+- Each fact that isn't common knowledge comes from something the reader can check: a linked source, the project's own code, issues, requirements or constraints, or behavior the team observed, with its date
+- Options are only the alternatives the team actually weighed
+- Consequences list everything the decision changes for the team or the project, whether good, bad or neutral
+- A fact likely to go stale, like a price, stays out unless the decision rests on it, and then it carries its date
+- The decision is clear without opening its links ([Maintain an architecture decision record](https://learn.microsoft.com/en-us/azure/well-architected/architect-role/architecture-decision-record)), and it never rests on files or results the reader can't see
+
 ## Format
 
 The format follows [Michael Nygard's template](https://github.com/architecture-decision-record/architecture-decision-record/tree/main/locales/en-001/templates/decision-record-template-by-michael-nygard) (Context, Decision, Consequences), with front matter for status and date and an Options section for the alternatives weighed, both from [MADR](https://adr.github.io/madr/). [Architecture Decision Record](https://github.com/architecture-decision-record/architecture-decision-record) collects these and other templates.
@@ -46,7 +56,7 @@ One line on what this decision covers.
 
 ## Context
 
-The forces at play: requirements, constraints, and facts observed in the system.
+The forces at play, stated neutrally and with any conflict between them: requirements, constraints, and facts observed in the system.
 
 ## Options
 
@@ -63,6 +73,7 @@ Chosen option: "Option title", because the justification, stated plainly with th
 ## Consequences
 
 - Good, because what the decision improves
+- Neutral, because what the decision changes without helping or hurting
 - Bad, because what the decision costs
 - Unverified: an open question, with what would settle it
 
@@ -80,10 +91,9 @@ Set `date` to the day the ADR is accepted or rejected; it never changes.
 - `proposed`: written down, but not yet agreed to; use it only when the decision waits on someone outside the pull request
 - `accepted`: agreed to; write a new ADR as `accepted`, since merging its pull request is the agreement
 - `rejected`: turned down, with the reason, so the option doesn't come back without new facts
-- `deprecated by ADR-NNNN`: a later ADR reverses it and puts nothing in its place
-- `superseded by ADR-NNNN`: a later ADR replaces it
+- `superseded by ADR-NNNN`: a later ADR replaces or reverses it
 
-A later ADR's Context opens with `Supersedes` or `Deprecates [ADR-NNNN](NNNN-slug.md).`, restating any part of the old decision that still holds.
+A later ADR's Context opens with `Supersedes [ADR-NNNN](NNNN-slug.md).`, restating any part of the old decision that still holds.
 
 ## Records
 

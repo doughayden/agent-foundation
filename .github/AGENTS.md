@@ -32,7 +32,7 @@ Rules for `.github/`: workflows, Dependabot, CODEOWNERS and the `main` ruleset.
 
 - `main` requires two checks: `status` (`workflows/ci.yml`) and `title` (`workflows/conventional-pr.yml`); a required check's job name must stay unique across workflows
 - Add every new CI job, conditional or not, to the `status` job's `needs` in `workflows/ci.yml`, or it never gates a merge
-- `status` runs with `if: always()`, so a failed or skipped job still reaches the gate and fails it
+- `status` runs with `if: always()`, so it still runs when a needed job fails or is skipped; a failed job fails it, and a skipped one passes
 - `title` runs `scripts/check-pr-title.sh` (format, then codespell) on the PR title through `uv run --locked --only-dev`, rerunning on `edited` without rerunning CI; the `commit-msg` pre-commit hook runs the same script, so change the allowed types there once
 - **Release-please PRs** (`release_pr`: bot author AND bot sender AND `release-please--` branch; never the branch alone, so a human push runs every check) skip every job gated on `release_pr`, like each lane job; the merge run is unchanged
 
