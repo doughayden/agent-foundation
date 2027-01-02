@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file. This projec
 
 From v0.21.0, [release-please](https://github.com/googleapis/release-please) generates each entry from the squash-merge commit titles on `main`, grouped under [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) headings ([Release a Version](docs/releasing.md)). Earlier entries were written by hand in Keep a Changelog format.
 
+## [1.3.1](https://github.com/doughayden/agent-foundation/compare/v1.3.0...v1.3.1) (2027-01-02)
+
+
+### Changed
+
+* drop the commentString title check case ([#483](https://github.com/doughayden/agent-foundation/issues/483)) ([370cbe9](https://github.com/doughayden/agent-foundation/commit/370cbe92d08cb5964ea47ab28f74e7304d52d716))
+
 ## [1.3.0](https://github.com/doughayden/agent-foundation/compare/v1.2.0...v1.3.0) (2026-12-25)
 
 
