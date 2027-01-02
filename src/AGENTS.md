@@ -6,7 +6,7 @@ Rules for code under `src/`. Ruff and mypy enforce type hints on every function,
 
 - Order every module: imports → module constants → helpers → classes and functions; **NEVER define a module constant mid-module**
 - Keep `__init__.py` a thin package marker: a docstring, re-exports and optionally a PEP 562 `__getattr__` lazy loader; no configuration or logging setup, since it runs on every import of the package
-- Put startup and configuration in one entry-point module (like `main.py`), exposed in `[project.scripts]` (`name = "pkg.main:main"`); add `__main__.py` for `python -m pkg`
+- Keep startup and configuration in the entry points, so importing the rest of the package has no side effects; expose each command in `[project.scripts]`
 
 ## Typing
 
