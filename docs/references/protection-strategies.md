@@ -26,9 +26,9 @@ To move from a classic branch protection rule to the ruleset:
 1. Set `protect_main_branch = true` and apply the dev bootstrap root
 2. Confirm the ruleset is active:
 
-   ```bash
-   gh api 'repos/{owner}/{repo}/rules/branches/main?per_page=100' --paginate --jq '.[] | .type + " (" + .ruleset_source_type + ")"'
-   ```
+    ```bash
+    gh api 'repos/{owner}/{repo}/rules/branches/main?per_page=100' --paginate --jq '.[] | .type + " (" + .ruleset_source_type + ")"'
+    ```
 
 3. Delete the classic rule: **Settings** → **Branches** → `main` → **Delete**. Rules from both apply until you do, and the stricter one wins.
 
@@ -51,9 +51,9 @@ A release is two tags on one commit: `vX.Y.Z` marks the release and deploys noth
 1. Settings → Rules → Rulesets
 2. Confirm the ruleset exists: **Production Promotion Tag Protection**
 3. Check details:
-   - Enforcement: **Active**
-   - Target: **Tags**
-   - Patterns: `refs/tags/prod-v*`
+    - Enforcement: **Active**
+    - Target: **Tags**
+    - Patterns: `refs/tags/prod-v*`
 
 **CLI:**
 ```bash
@@ -149,15 +149,15 @@ To keep a human approval on a private repository, use GitHub Enterprise or make 
 2. After that commit's merge run passes its stage jobs, a repository admin pushes the promotion tag (`prod-vX.Y.Z`) on the same commit. Commands: [Promote to production: Promote a release](../promoting.md#promote-a-release).
 3. GitHub Actions workflow starts. Metadata extraction fails unless the promotion tag has the form `prod-vX.Y.Z` and `vX.Y.Z` marks the same commit, and the tag must match the `prod-v*.*.*` tag rule to reach `prod` and `prod-apply`.
 4. Jobs run sequentially:
-   - Resolve image digest from stage
-   - Promote image to prod registry
-   - Run Terraform plan for prod
+    - Resolve image digest from stage
+    - Promote image to prod registry
+    - Run Terraform plan for prod
 5. **prod-apply job waits for approval** (requires `prod-apply` Environment configured reviewer from approved list)
 6. Configured reviewer sees notification: "Review deployments waiting"
 7. Reviewer checks:
-   - Deployment logs and outputs
-   - Plan changes
-   - Staging environment validation
+    - Deployment logs and outputs
+    - Plan changes
+    - Staging environment validation
 8. Reviewer approves or rejects
 9. If approved: Terraform apply runs, deploys to production
 10. If rejected: Workflow fails, no deployment

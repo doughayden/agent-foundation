@@ -341,11 +341,11 @@ The `claude.yml` workflow adds an automated Claude code review on pull requests 
 **Migrating Existing Local Bootstrap State:**
 - If you bootstrapped before remote state was introduced, your existing state is local (`terraform/bootstrap/{env}/terraform.tfstate`)
 - Pass `-migrate-state` to copy it to GCS during init (example shown for the `dev` environment):
-  ```bash
-  terraform -chdir=terraform/bootstrap/dev init \
-    -backend-config="bucket=$(terraform -chdir=terraform/bootstrap/pre output -json terraform_state_buckets | jq -r '.dev')" \
-    -migrate-state
-  ```
+    ```bash
+    terraform -chdir=terraform/bootstrap/dev init \
+      -backend-config="bucket=$(terraform -chdir=terraform/bootstrap/pre output -json terraform_state_buckets | jq -r '.dev')" \
+      -migrate-state
+    ```
 - Delete the local state file after successful migration
 
 **Terraform State Bucket Names:**

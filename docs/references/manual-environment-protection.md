@@ -23,10 +23,10 @@ Apply the same tag rule to the `prod` environment, which `prod-promote`, `prod-p
 
 1. Go to **Settings** → **Environments** → **prod-apply**
 2. Under **Deployment protection rules**:
-   - Check **Required reviewers** and add users or teams
-   - Set **Prevent self-review** per the table above
-   - Optionally set **Wait timer**
-   - Set **Allow administrators to bypass** per the table above
+    - Check **Required reviewers** and add users or teams
+    - Set **Prevent self-review** per the table above
+    - Optionally set **Wait timer**
+    - Set **Allow administrators to bypass** per the table above
 3. Click **Save protection rules**
 4. Under **Deployment branches and tags**, select **Selected branches and tags** and add a tag rule `prod-v*.*.*`
 5. Click **Save protection rules**

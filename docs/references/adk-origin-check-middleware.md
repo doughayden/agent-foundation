@@ -13,10 +13,10 @@ Safe methods (`GET`, `HEAD`, `OPTIONS`) always pass through regardless of origin
 1. The middleware inspects the `Origin` header on every incoming request
 2. For safe methods (`GET`, `HEAD`, `OPTIONS`), the request proceeds unconditionally
 3. For state-changing methods (`POST`, `PUT`, `DELETE`):
-   - If no `Origin` header is present, the request proceeds (same-origin requests from non-browser clients)
-   - If the `Origin` header matches one of the configured allowed origins (exact string match), the request proceeds
-   - If the `Origin` header matches the request's own `Host` header, the request proceeds (same-origin)
-   - Otherwise, the middleware returns `403 Forbidden` with body `"Forbidden: origin not allowed"`
+    - If no `Origin` header is present, the request proceeds (same-origin requests from non-browser clients)
+    - If the `Origin` header matches one of the configured allowed origins (exact string match), the request proceeds
+    - If the `Origin` header matches the request's own `Host` header, the request proceeds (same-origin)
+    - Otherwise, the middleware returns `403 Forbidden` with body `"Forbidden: origin not allowed"`
 
 ## Exact string matching
 

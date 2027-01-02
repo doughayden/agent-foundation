@@ -206,9 +206,9 @@ References: [Cloud Run: CPU allocation](https://docs.cloud.google.com/run/docs/c
 
 1. **CPU unthrottle ramp:** small (~100 ms), real but usually not dominant
 2. **Stale connection pools** (the bigger penalty):
-   - Cloud SQL Auth Proxy ↔ Cloud SQL backend keepalive expires → first query re-handshakes TLS + auth
-   - httpx async clients to upstream APIs (LLM provider, external REST services) drop idle connections → new TLS handshake on first call
-   - SQLAlchemy pool recycles stale connections via `pool_pre_ping` or `pool_recycle`
+    - Cloud SQL Auth Proxy ↔ Cloud SQL backend keepalive expires → first query re-handshakes TLS + auth
+    - httpx async clients to upstream APIs (LLM provider, external REST services) drop idle connections → new TLS handshake on first call
+    - SQLAlchemy pool recycles stale connections via `pool_pre_ping` or `pool_recycle`
 3. **ADC / IAM token refresh:** identity tokens refresh on a cadence; first request after idle may trigger one
 4. **Python GC and OS page cache:** long idle periods invite full GC cycles and page eviction; next request pays for reload
 5. **In-process caches:** any session-service or in-memory caches may have been GC'd

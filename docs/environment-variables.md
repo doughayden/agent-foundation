@@ -77,10 +77,10 @@ These must be set for the agent to function.
 
 **OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT**
 - **Options** (exact, uppercase; `ServerEnv` rejects anything else, including `TRUE` and `FALSE`):
-  - `NO_CONTENT` - No message content (pair with `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=false` to keep live streaming content out too)
-  - `EVENT_ONLY` - Put prompts and responses on `gen_ai.client.inference.operation.details` log records (GenAI events), shown in Cloud Trace's Input/Output view
-  - `SPAN_ONLY` - Put them on span attributes: `gen_ai.input.messages` and `gen_ai.output.messages` on model calls, `gen_ai.tool.call.arguments` and `gen_ai.tool.call.result` on tool calls
-  - `SPAN_AND_EVENT` - Both
+    - `NO_CONTENT` - No message content (pair with `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=false` to keep live streaming content out too)
+    - `EVENT_ONLY` - Put prompts and responses on `gen_ai.client.inference.operation.details` log records (GenAI events), shown in Cloud Trace's Input/Output view
+    - `SPAN_ONLY` - Put them on span attributes: `gen_ai.input.messages` and `gen_ai.output.messages` on model calls, `gen_ai.tool.call.arguments` and `gen_ai.tool.call.result` on tool calls
+    - `SPAN_AND_EVENT` - Both
 - **Purpose:** Controls whether and where ADK records GenAI message content, including tool arguments and results; live streaming content follows `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS` instead
 - **Where:** Set locally in `.env`; per environment in `terraform/main/env.tf` for Cloud Run ([Deployed values](#deployed-values-cloud-run)); required in every environment there, and the plan rejects any other value
 - **Reference:** [Message content capture](observability.md#message-content-capture) (recommended values and why) and OpenTelemetry's [GenAI utilities](https://github.com/open-telemetry/opentelemetry-python-genai/tree/main/util/opentelemetry-util-genai)
@@ -147,9 +147,9 @@ Deployed persistence for sessions, memory, and artifacts. Set locally to run aga
 - **Purpose:** Controls logging verbosity
 - **Where:** Set locally via `.env` or command line; per environment in `terraform/main/env.tf` for Cloud Run
 - **Usage:**
-  ```bash
-  LOG_LEVEL=DEBUG uv run server
-  ```
+    ```bash
+    LOG_LEVEL=DEBUG uv run server
+    ```
 
 ### OpenTelemetry export
 
@@ -181,8 +181,8 @@ The SDK reads its other standard variables too; the template sets none of them o
 - **Purpose:** Enables ADK web UI at http://127.0.0.1:8000
 - **Where:** Set locally via `.env`; per environment in `terraform/main/env.tf` for Cloud Run
 - **Options:**
-  - `FALSE` - API-only mode
-  - `TRUE` - Enable web interface
+    - `FALSE` - API-only mode
+    - `TRUE` - Enable web interface
 
 **RELOAD_AGENTS**
 - **Default:** `FALSE`
@@ -229,8 +229,8 @@ The SDK reads its other standard variables too; the template sets none of them o
 - **Purpose:** Suppress ADK experimental feature warnings
 - **Where:** `.env` locally; per environment in `terraform/main/env.tf` for Cloud Run
 - **Options:**
-  - `FALSE` - Show warnings
-  - `TRUE` - Suppress warnings
+    - `FALSE` - Show warnings
+    - `TRUE` - Suppress warnings
 
 ### Cloud Run auto-set (read-only)
 
