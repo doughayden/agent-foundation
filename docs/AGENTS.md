@@ -12,9 +12,9 @@ Rules for guides under `docs/`.
 - Each fact lives in one place; link to it instead of repeating it
 - Link inline only where the reader needs it; no "See also" sections
 - End each page with its footer as the last line, with no `---` above; footer text is literal, exempt from sentence case
-  - Each guide uses `← [Back to Documentation](README.md)`
-  - `docs/README.md` uses `← [Back to Project](../README.md)`
-  - Each reference uses `← [Back to References](README.md) | [Documentation](../README.md)`
+    - Each guide uses `← [Back to Documentation](README.md)`
+    - `docs/README.md` uses `← [Back to Project](../README.md)`
+    - Each reference uses `← [Back to References](README.md) | [Documentation](../README.md)`
 - ADR format and index: `docs/decisions/README.md`
 
 ## Where content lives
@@ -36,8 +36,8 @@ Rules for guides under `docs/`.
 - Active voice, imperative mood: "Run X", not "X should be run"
 - Answer a likely question at the step where it comes up, not in a FAQ
 - Punctuate each list, nested lists separately, by one test, whether any item runs to more than one sentence
-  - If none does, every item is a fragment with no closing punctuation, even with a colon or semicolon inside
-  - If one does, every item ends with punctuation, and a colon before a code block counts
+    - If none does, every item is a fragment with no closing punctuation, even with a colon or semicolon inside
+    - If one does, every item ends with punctuation, and a colon before a code block counts
 - Rewrite a mixed list toward one shape where you can by splitting into fragments or combining into multi-sentence items, and otherwise punctuate it all
 - Capitalize every list item's first letter unless it starts with code
 - Describe a tunable value by its behavior and name the setting that holds it; never copy the number, which drifts
@@ -49,7 +49,7 @@ Rules for guides under `docs/`.
 ## Markdown
 
 - Headings in sentence case (`## Cut a release`), capitalizing only the first word, the first word after a colon and proper nouns, product names included (Cloud Run, GitHub App); identifiers keep their case (`ci.yml`, `uv`), words after a hyphen are lowercase (`Dev-only`), and a numbered heading's label takes a colon
-- `-` for unordered lists, never `*` or `+`; indent nested lists and continuation lines 2 spaces
+- `-` for unordered lists, never `*` or `+`; indent nested lists and continuation lines 4 spaces
 - A language identifier on every fenced code block; wrap a Markdown example in four backticks
 - No hard line wrapping: one line per paragraph
 - Reference links (`[text][id]`) when the same URL appears 3 or more times in a file; inline links otherwise

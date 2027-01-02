@@ -113,9 +113,9 @@ Deletion protection keeps stage and prod from being destroyed by accident, and s
 **GitHub Actions UI:**
 1. Actions tab → CD
 2. Click run to view:
-   - Job summaries (deployment outputs, Cloud Run URL, resources)
-   - Individual job logs
-   - PR plan comments
+    - Job summaries (deployment outputs, Cloud Run URL, resources)
+    - Individual job logs
+    - PR plan comments
 
 **GitHub CLI:**
 ```bash

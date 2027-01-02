@@ -77,65 +77,65 @@ The steps below use a change named `add-dark-mode`. Use a short, kebab-case name
 
 1. **Start a branch** named after the change, following your repo's branch convention:
 
-   ```bash
-   git checkout main && git pull
-   git checkout -b feat/add-dark-mode
-   ```
+    ```bash
+    git checkout main && git pull
+    git checkout -b feat/add-dark-mode
+    ```
 
 2. **Explore, if the idea isn't settled yet.** In chat:
 
-   ```text
-   /openspec-explore how should we add a dark mode that follows the OS setting?
-   ```
+    ```text
+    /openspec-explore how should we add a dark mode that follows the OS setting?
+    ```
 
-   The assistant reads the code and specs, asks questions and weighs options, but won't write code. Skip this step when you already know what you want. See [openspec-explore](https://openspec.dev/docs/skills#openspec-explore).
+    The assistant reads the code and specs, asks questions and weighs options, but won't write code. Skip this step when you already know what you want. See [openspec-explore](https://openspec.dev/docs/skills#openspec-explore).
 
 3. **Capture a seed, for bigger changes.** A seed is a short doc that collects what's known, what's still pending and what to check before proposing: requirements from stakeholders, constraints, open questions, links. It gives the assistant everything at once instead of across a long chat, and lets you see when a change is ready to propose. Keep seeds with the repo's planning docs.
 
-   The easiest way to write one is to end an explore session with it. In chat, ask the assistant to write what you settled into a seed doc; explore mode asks you to confirm before it writes the file. Then start a fresh session to propose from the seed. The new session reads one focused doc instead of carrying the whole exploration in its context, which leaves more room for the plan itself.
+    The easiest way to write one is to end an explore session with it. In chat, ask the assistant to write what you settled into a seed doc; explore mode asks you to confirm before it writes the file. Then start a fresh session to propose from the seed. The new session reads one focused doc instead of carrying the whole exploration in its context, which leaves more room for the plan itself.
 
-   Seeds change as answers arrive. Stakeholders answer some questions, leave others open, and sometimes give answers that change the plan. When that happens, explore again starting from the seed instead of from a blank idea:
+    Seeds change as answers arrive. Stakeholders answer some questions, leave others open, and sometimes give answers that change the plan. When that happens, explore again starting from the seed instead of from a blank idea:
 
-   ```text
-   /openspec-explore update the add-dark-mode seed with what we've learned since we wrote it
-   ```
+    ```text
+    /openspec-explore update the add-dark-mode seed with what we've learned since we wrote it
+    ```
 
-   Go through what changed, and turn each question still unanswered into an open decision that lists its options. Then have the assistant update the seed, save a pointer to it, clear the session, and propose in a new one. A seed can go through this loop more than once. Missing answers don't have to block the proposal: the seed lists them as open, and the proposal makes getting each answer one of its first tasks.
+    Go through what changed, and turn each question still unanswered into an open decision that lists its options. Then have the assistant update the seed, save a pointer to it, clear the session, and propose in a new one. A seed can go through this loop more than once. Missing answers don't have to block the proposal: the seed lists them as open, and the proposal makes getting each answer one of its first tasks.
 
 4. **Propose the change.** In chat:
 
-   ```text
-   /openspec-propose add-dark-mode
-   ```
+    ```text
+    /openspec-propose add-dark-mode
+    ```
 
-   Add a sentence of intent, or point the assistant at your seed doc, ideally in a new session. It creates `openspec/changes/add-dark-mode/` with the proposal, delta specs, design and tasks, then stops. It doesn't start building until you ask.
+    Add a sentence of intent, or point the assistant at your seed doc, ideally in a new session. It creates `openspec/changes/add-dark-mode/` with the proposal, delta specs, design and tasks, then stops. It doesn't start building until you ask.
 
 5. **Review the plan** (next section). This is the step that matters most. Fix anything that's off by telling the assistant in chat ("drop the caching idea", "the toggle must persist across sessions") or by editing the files yourself.
 
 6. **Commit the plan** on its own, so the build commits that follow show only the work:
 
-   ```bash
-   git add openspec/changes/add-dark-mode
-   git commit -m "docs(openspec): propose add-dark-mode"
-   ```
+    ```bash
+    git add openspec/changes/add-dark-mode
+    git commit -m "docs(openspec): propose add-dark-mode"
+    ```
 
 7. **Build it.** In chat:
 
-   ```text
-   /openspec-apply-change
-   ```
+    ```text
+    /openspec-apply-change
+    ```
 
-   The assistant works through `tasks.md`, ticking off each task as it goes. Commit each task group (a `## N` heading in `tasks.md`) as one commit. If you stop partway, run `/openspec-apply-change` again in a new session and the assistant picks up from the unticked tasks, even if you've switched assistants.
+    The assistant works through `tasks.md`, ticking off each task as it goes. Commit each task group (a `## N` heading in `tasks.md`) as one commit. If you stop partway, run `/openspec-apply-change` again in a new session and the assistant picks up from the unticked tasks, even if you've switched assistants.
 
 8. **Open a pull request** once the tasks are done, and point reviewers at the change folder in its description. Reviewers read the change folder before the code: `proposal.md`, then the delta specs, then the code. A reviewer who disagrees with the approach says so against the proposal, before reading the whole diff.
 
 9. **Archive it** after review. In chat:
 
-   ```text
-   /openspec-archive-change
-   ```
+    ```text
+    /openspec-archive-change
+    ```
 
-   The assistant checks the tasks are complete, merges the delta specs into `openspec/specs/` and moves the folder to `openspec/changes/archive/<date>-add-dark-mode/`. Commit that as `chore(openspec): archive add-dark-mode`. Archiving after the PR merges keeps `openspec/specs/` describing only shipped work; archiving as the last commit of the PR is fine for small changes. Pick one with the team and stay consistent.
+    The assistant checks the tasks are complete, merges the delta specs into `openspec/specs/` and moves the folder to `openspec/changes/archive/<date>-add-dark-mode/`. Commit that as `chore(openspec): archive add-dark-mode`. Archiving after the PR merges keeps `openspec/specs/` describing only shipped work; archiving as the last commit of the PR is fine for small changes. Pick one with the team and stay consistent.
 
 ## Review the plan
 

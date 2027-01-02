@@ -57,14 +57,14 @@ select = [
 **Key enforcements:**
 - **E501**: Line too long (88 characters)
 - **PTH (pathlib rules)**: Use `pathlib.Path` instead of `os.path`
-  - **PTH123**: Use `Path.open()` instead of `open()`
-  - **PTH118**: Use `Path.joinpath()` instead of `os.path.join()`
-  - Why: Modern API, cross-platform, chainable (`path / "subdir"`), type-safe
-  - Ruff auto-fixes many os.path calls to Path
+    - **PTH123**: Use `Path.open()` instead of `open()`
+    - **PTH118**: Use `Path.joinpath()` instead of `os.path.join()`
+    - Why: Modern API, cross-platform, chainable (`path / "subdir"`), type-safe
+    - Ruff auto-fixes many os.path calls to Path
 - **S (security rules)**: Catch common security issues
-  - **S101**: Use of `assert` (banned in production, allowed in tests via per-file ignore)
-  - **S104**: Binding to 0.0.0.0 (flagged for security, intentional in containers)
-  - **S105**: Possible hardcoded password (detects patterns like "password = 'secret'")
+    - **S101**: Use of `assert` (banned in production, allowed in tests via per-file ignore)
+    - **S104**: Binding to 0.0.0.0 (flagged for security, intentional in containers)
+    - **S105**: Possible hardcoded password (detects patterns like "password = 'secret'")
 
 ### Per-file exclusions
 

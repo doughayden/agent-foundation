@@ -7,18 +7,18 @@ This template includes a MkDocs documentation site that automatically deploys to
 After your first push to `main`:
 
 1. **Wait for workflow to complete:**
-   ```bash
-   gh run list --workflow=deploy-docs.yml --limit 1
-   ```
+    ```bash
+    gh run list --workflow=deploy-docs.yml --limit 1
+    ```
 
 2. **Configure Pages:**
-   - Go to Settings → Pages
-   - Source: "Deploy from a branch"
-   - Branch: `gh-pages`, Folder: `/ (root)`
-   - Save
+    - Go to Settings → Pages
+    - Source: "Deploy from a branch"
+    - Branch: `gh-pages`, Folder: `/ (root)`
+    - Save
 
 3. **Access your site:**
-   - `https://<username>.github.io/<repo-name>/`
+    - `https://<username>.github.io/<repo-name>/`
 
 > [!NOTE]
 > GitHub Pages is free for public repos. Private repos require GitHub Pro, Team, or Enterprise.
@@ -55,17 +55,17 @@ theme:
 
 1. Create markdown files in `docs/`
 2. Add to navigation in `mkdocs.yml`:
-   ```yaml
-   nav:
-     - Your Section:
-       - Your Doc: your-doc.md
-   ```
+    ```yaml
+    nav:
+      - Your Section:
+        - Your Doc: your-doc.md
+    ```
 
 3. Preview locally:
-   ```bash
-   uv sync --group docs
-   uv run mkdocs serve  # http://127.0.0.1:8000
-   ```
+    ```bash
+    uv sync --group docs
+    uv run mkdocs serve  # http://127.0.0.1:8000
+    ```
 
 ---
 

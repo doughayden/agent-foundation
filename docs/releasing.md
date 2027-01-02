@@ -26,15 +26,15 @@ Configuration lives in `release-please-config.json` (release type, changelog sec
 Ship the fix as a new patch release:
 
 1. Revert or fix on a branch and open a pull request:
-   ```bash
-   git fetch origin main
-   git checkout -b fix/revert-bad-change origin/main
-   git revert --no-edit <bad-commit>
-   git commit --amend -m "fix: revert <bad change>"
-   git push origin fix/revert-bad-change
-   gh pr create --fill
-   ```
-   Retitle the revert commit: `git revert` and the GitHub Revert button both title it `Revert "..."`, which is not a Conventional Commit, so release-please skips it and the fix never releases. Until the repo defaults squash titles to the PR title, a one-commit pull request squash-merges under the commit's title, not the pull request's.
+    ```bash
+    git fetch origin main
+    git checkout -b fix/revert-bad-change origin/main
+    git revert --no-edit <bad-commit>
+    git commit --amend -m "fix: revert <bad change>"
+    git push origin fix/revert-bad-change
+    gh pr create --fill
+    ```
+    Retitle the revert commit: `git revert` and the GitHub Revert button both title it `Revert "..."`, which is not a Conventional Commit, so release-please skips it and the fix never releases. Until the repo defaults squash titles to the PR title, a one-commit pull request squash-merges under the commit's title, not the pull request's.
 2. Merge it after approval. release-please updates the release pull request: a patch version, or a minor version if `feat` commits are already waiting on `main`.
 3. Merge the release pull request ([Cut a release](#cut-a-release)).
 
@@ -66,16 +66,16 @@ Without `RELEASE_APP_CLIENT_ID`, the release job is skipped: a consumer without 
 
 1. In a pull request, set `version` in `pyproject.toml` and `.release-please-manifest.json`, run `uv lock`, and add the version's entries to `CHANGELOG.md`. Keeping the manifest current lets release-please continue from this version if you install the App later.
 2. Merge it, then look up the version and the merge commit from the manifest on `main`, and check that the printed commit is your release pull request:
-   ```bash
-   git fetch origin main
-   VERSION=v$(git show origin/main:.release-please-manifest.json | jq -r '."."')
-   COMMIT=$(git log -1 --format=%H origin/main -- .release-please-manifest.json)
-   git --no-pager log -1 --format="Release ${VERSION}: %h %s" "${COMMIT}"
-   ```
+    ```bash
+    git fetch origin main
+    VERSION=v$(git show origin/main:.release-please-manifest.json | jq -r '."."')
+    COMMIT=$(git log -1 --format=%H origin/main -- .release-please-manifest.json)
+    git --no-pager log -1 --format="Release ${VERSION}: %h %s" "${COMMIT}"
+    ```
 3. Tag the commit and push the tag in the same shell:
-   ```bash
-   git tag -a "${VERSION}" "${COMMIT}" -m "Release ${VERSION}"
-   git push origin "${VERSION}"
-   ```
+    ```bash
+    git tag -a "${VERSION}" "${COMMIT}" -m "Release ${VERSION}"
+    git push origin "${VERSION}"
+    ```
 
 ← [Back to Documentation](README.md)

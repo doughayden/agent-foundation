@@ -111,8 +111,8 @@ For detailed job-level dependency graphs, see [CI/CD workflows: Workflow flows](
 
 **Merge to main:**
 - Build Docker image, then in parallel:
-  - Deploy to dev → Smoke
-  - Deploy to stage → Smoke
+    - Deploy to dev → Smoke
+    - Deploy to stage → Smoke
 
 **Promotion tag push (`prod-vX.Y.Z`):**
 - Verify staged image exists and stage run passed (parallel gates) → Deploy to prod (manual approval) → Smoke
@@ -135,10 +135,10 @@ Production mode uses **image promotion** (pull from source, push to target) inst
 **Process:**
 1. Build job pushes image to dev registry: `us-central1-docker.pkg.dev/dev-project/agent-dev/image@sha256:abc123`
 2. stage-promote job:
-   - Authenticates to dev and stage registries via WIF
-   - Pulls image from dev registry by digest
-   - Re-tags with all source tags
-   - Pushes to stage registry: `us-central1-docker.pkg.dev/stage-project/agent-stage/image@sha256:abc123`
+    - Authenticates to dev and stage registries via WIF
+    - Pulls image from dev registry by digest
+    - Re-tags with all source tags
+    - Pushes to stage registry: `us-central1-docker.pkg.dev/stage-project/agent-stage/image@sha256:abc123`
 
 **Cross-project IAM:**
 - Stage WIF principal has `roles/artifactregistry.reader` on dev registry
@@ -150,16 +150,16 @@ Production mode uses **image promotion** (pull from source, push to target) inst
 
 **Process:**
 1. resolve-digest job:
-   - Queries stage registry for the image by the commit's `{sha}` tag
-   - Extracts digest: `sha256:abc123`
+    - Queries stage registry for the image by the commit's `{sha}` tag
+    - Extracts digest: `sha256:abc123`
 2. require-stage-success job (gates prod-promote):
-   - Confirms the tagged commit's merge run had `Apply Stage`, `Smoke Stage`, and `Judge Eval` all succeed
-   - Fails closed otherwise, halting the tag run before the `prod-apply` approval
+    - Confirms the tagged commit's merge run had `Apply Stage`, `Smoke Stage`, and `Judge Eval` all succeed
+    - Fails closed otherwise, halting the tag run before the `prod-apply` approval
 3. prod-promote job:
-   - Authenticates to stage and prod registries via WIF
-   - Pulls image from stage registry by digest
-   - Re-tags with all source tags
-   - Pushes to prod registry: `us-central1-docker.pkg.dev/prod-project/agent-prod/image@sha256:abc123`
+    - Authenticates to stage and prod registries via WIF
+    - Pulls image from stage registry by digest
+    - Re-tags with all source tags
+    - Pushes to prod registry: `us-central1-docker.pkg.dev/prod-project/agent-prod/image@sha256:abc123`
 
 **Cross-project IAM:**
 - Prod WIF principal has `roles/artifactregistry.reader` on stage registry

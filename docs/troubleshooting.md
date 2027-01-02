@@ -46,9 +46,9 @@ lsof -i :8000
 **Windows path compatibility:**
 - `compose.yml` uses `${HOME}` (Unix/Mac specific)
 - Windows users need to update volume paths:
-  - App container ADC: Replace `${HOME}/.config/gcloud/application_default_credentials.json` with Windows equivalent
-  - IAP tunnel gcloud config: Replace `${HOME}/.config/gcloud` with Windows equivalent
-  - Or use `%USERPROFILE%` in PowerShell
+    - App container ADC: Replace `${HOME}/.config/gcloud/application_default_credentials.json` with Windows equivalent
+    - IAP tunnel gcloud config: Replace `${HOME}/.config/gcloud` with Windows equivalent
+    - Or use `%USERPROFILE%` in PowerShell
 
 ### Customized Dockerfile
 
@@ -209,9 +209,9 @@ gcloud run services describe <service-name> --region <region> --format="value(sp
 2. Verify Cloud SQL instance is running with private IP enabled
 3. Verify Cloud Run direct VPC egress is configured (check `vpc_access` in Terraform)
 4. Check proxy sidecar logs for connection errors:
-   ```bash
-   gcloud run services logs read <service-name> --region <region> --limit 50
-   ```
+    ```bash
+    gcloud run services logs read <service-name> --region <region> --limit 50
+    ```
 5. If connection timeouts occur under load, upgrade the instance tier in `database.tf` or enable managed connection pooling (Enterprise Plus edition); see [Cloud SQL scaling](./infrastructure.md#cloud-sql-scaling)
 
 ### Bastion host health

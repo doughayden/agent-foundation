@@ -86,64 +86,64 @@ For every file diff shown, use this consistent interaction pattern:
 **Goal:** Build a mental model of what changed before diving into file-level diffs.
 
 1. **Verify foundation remote:**
-   ```bash
-   git remote -v | grep foundation
-   ```
-   If missing, help user set it up:
-   ```bash
-   git remote add foundation <upstream-url>
-   ```
+    ```bash
+    git remote -v | grep foundation
+    ```
+    If missing, help user set it up:
+    ```bash
+    git remote add foundation <upstream-url>
+    ```
 
 2. **Detect diff tool:** Check which IDE CLI is available and set `DIFF_CMD` for the session:
-   ```bash
-   # Detect in preference order
-   if command -v code &>/dev/null; then DIFF_CMD="code --diff"
-   elif command -v cursor &>/dev/null; then DIFF_CMD="cursor --diff"
-   elif command -v idea &>/dev/null; then DIFF_CMD="idea diff"
-   elif command -v pycharm &>/dev/null; then DIFF_CMD="pycharm diff"
-   else DIFF_CMD="diff --color -u"; fi
-   echo "Diff tool: $DIFF_CMD"
-   ```
-   If auto-detection picks the wrong tool, ask the user which to use.
+    ```bash
+    # Detect in preference order
+    if command -v code &>/dev/null; then DIFF_CMD="code --diff"
+    elif command -v cursor &>/dev/null; then DIFF_CMD="cursor --diff"
+    elif command -v idea &>/dev/null; then DIFF_CMD="idea diff"
+    elif command -v pycharm &>/dev/null; then DIFF_CMD="pycharm diff"
+    else DIFF_CMD="diff --color -u"; fi
+    echo "Diff tool: $DIFF_CMD"
+    ```
+    If auto-detection picks the wrong tool, ask the user which to use.
 
 3. **Fetch foundation tags:**
-   ```bash
-   git fetch foundation 'refs/tags/*:refs/foundation-tags/*' --no-tags
-   ```
+    ```bash
+    git fetch foundation 'refs/tags/*:refs/foundation-tags/*' --no-tags
+    ```
 
 4. **List available versions:**
-   ```bash
-   git for-each-ref refs/foundation-tags --format='%(refname:short) | %(creatordate:short)' --sort=-version:refname | head -10
-   ```
+    ```bash
+    git for-each-ref refs/foundation-tags --format='%(refname:short) | %(creatordate:short)' --sort=-version:refname | head -10
+    ```
 
 5. **Set target version:**
-   - If user provided `$ARGUMENTS`, use that as `VERSION`
-   - Otherwise, **STOP** and ask user which version to sync
+    - If user provided `$ARGUMENTS`, use that as `VERSION`
+    - Otherwise, **STOP** and ask user which version to sync
 
 6. **Identify last sync point:**
-   ```bash
-   git log --oneline --grep="foundation" --grep="sync" --all-match -5
-   ```
+    ```bash
+    git log --oneline --grep="foundation" --grep="sync" --all-match -5
+    ```
 
 7. **Show what changed** (changelog + commit log):
-   ```bash
-   # Show changelog for this version
-   git show foundation-tags/$VERSION:CHANGELOG.md
+    ```bash
+    # Show changelog for this version
+    git show foundation-tags/$VERSION:CHANGELOG.md
 
-   # Show commits since previous sync version
-   git log --oneline foundation-tags/<previous>..foundation-tags/$VERSION
-   ```
+    # Show commits since previous sync version
+    git log --oneline foundation-tags/<previous>..foundation-tags/$VERSION
+    ```
 
 8. **Show high-level diff stats** (everything except src/ and tests/):
-   ```bash
-   git diff --stat HEAD..foundation-tags/$VERSION -- . ':!src/' ':!tests/'
-   ```
+    ```bash
+    git diff --stat HEAD..foundation-tags/$VERSION -- . ':!src/' ':!tests/'
+    ```
 
 9. **Identify downstream package name** by inspecting `src/`:
-   ```bash
-   ls src/
-   ```
-   Store as `DOWNSTREAM_PKG` for cross-package diffs in Phases 1-3.
+    ```bash
+    ls src/
+    ```
+    Store as `DOWNSTREAM_PKG` for cross-package diffs in Phases 1-3.
 
 10. **Identify downstream-specific files** that will show as deletions but must be preserved. List these explicitly in the orientation summary.
 
@@ -327,24 +327,24 @@ git restore --staged docs/
 ### Phase 9: Wrap-up
 
 1. **Run full quality suite and fix any failures:**
-   ```bash
-   uv run pre-commit run --all-files && uv run pytest --cov
-   ```
-   Common failures after a sync:
-   - A fix-in-place hook rewrote files (ruff, `terraform fmt`, whitespace) — review the diff and rerun; the second pass passes
-   - Test assertions referencing renamed fields/env vars — update test expectations
-   - Missing test coverage for new code — add tests (check foundation's test files for reference)
-   - Import errors from renamed constants — update imports
+    ```bash
+    uv run pre-commit run --all-files && uv run pytest --cov
+    ```
+    Common failures after a sync:
+    - A fix-in-place hook rewrote files (ruff, `terraform fmt`, whitespace) — review the diff and rerun; the second pass passes
+    - Test assertions referencing renamed fields/env vars — update test expectations
+    - Missing test coverage for new code — add tests (check foundation's test files for reference)
+    - Import errors from renamed constants — update imports
 
 2. **Summary:** List all sync decisions by phase:
-   - Files edited (manual adaptation from foundation patterns)
-   - Directories synced (checked out from foundation)
-   - Files skipped
-   - Files removed (foundation-only, not needed downstream)
+    - Files edited (manual adaptation from foundation patterns)
+    - Directories synced (checked out from foundation)
+    - Files skipped
+    - Files removed (foundation-only, not needed downstream)
 
 3. **Reminders:**
-   - "Run full quality suite one final time to confirm"
-   - "Push and create PR when ready"
+    - "Run full quality suite one final time to confirm"
+    - "Push and create PR when ready"
 
 4. **Follow-up items** from "Note for later" decisions in Phase 2
 
